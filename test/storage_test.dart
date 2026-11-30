@@ -15,9 +15,8 @@ void main() {
     });
 
     test('Loads default watchlists fallback when empty', () async {
-      final watchlists = await store.loadWatchlists();
-      expect(watchlists, contains('Watchlist 1'));
-      expect(watchlists['Watchlist 1'], contains('RELIANCE'));
+      // Storage reports "nothing saved"; defaults belong to the repository.
+      expect(await store.loadWatchlists(), isEmpty);
     });
 
     test('Saves and loads watchlists successfully', () async {
@@ -26,7 +25,7 @@ void main() {
         'Banking': ['HDFCBANK', 'ICICIBANK', 'SBIN'],
       };
 
-      final saved = await store.saveWatchLists(customWatchlists);
+      final saved = await store.saveWatchlists(customWatchlists);
       expect(saved, isTrue);
 
       final loaded = await store.loadWatchlists();
@@ -62,16 +61,14 @@ void main() {
     });
 
     test('clearAll clears versioned keys', () async {
-      await store.saveWatchLists({
+      await store.saveWatchlists({
         'Watchlist 1': ['TCS'],
       });
       await store.savePortfolio({'balancePaise': 500000});
 
       await store.clearAll();
 
-      final watchlists = await store.loadWatchlists();
-      // Should fall back to default
-      expect(watchlists['Watchlist 1'], contains('RELIANCE'));
+      expect(await store.loadWatchlists(), isEmpty);
 
       final portfolio = await store.loadPortfolio();
       expect(portfolio['balancePaise'], equals(100000000));

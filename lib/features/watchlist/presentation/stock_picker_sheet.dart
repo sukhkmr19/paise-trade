@@ -1,37 +1,38 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/core/constants.dart';
 import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
+import 'package:trading_app/core/theme/app_spacing.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/app_empty_state.dart';
-import 'package:trading_app/core/widgets/app_text_field.dart';
+import 'package:trading_app/features/watchlist/presentation/watchlist_cubit.dart';
+import 'package:trading_app/features/watchlist/presentation/watchlist_state.dart';
 
-/// Reusable Modal Bottom Sheet for selecting and adding stocks to a watchlist.
-/// Uses common design tokens and reusable widgets ([AppTextField], [AppEmptyState]).
+/// Searchable picker that toggles stocks in a watchlist.
+///
+/// The check state is read live from [WatchlistCubit] (not a snapshot), and
+/// tapping an added stock removes it (review #37).
 class StockPickerSheet extends StatefulWidget {
-  final List<String> currentSymbols;
-  final Function(String symbol) onStockToggled;
-
-  const StockPickerSheet({
-    super.key,
-    required this.currentSymbols,
-    required this.onStockToggled,
-  });
+  final String watchlistId;
+  const StockPickerSheet({super.key, required this.watchlistId});
 
   static Future<void> show(
     BuildContext context, {
-    required List<String> currentSymbols,
-    required Function(String symbol) onStockToggled,
+    required String watchlistId,
   }) {
+    final cubit = context.read<WatchlistCubit>();
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
       ),
-      builder: (ctx) => StockPickerSheet(
-        currentSymbols: currentSymbols,
-        onStockToggled: onStockToggled,
+      // Re-provide the cubit: the sheet is a separate route.
+      builder: (_) => BlocProvider.value(
+        value: cubit,
+        child: StockPickerSheet(watchlistId: watchlistId),
       ),
     );
   }
@@ -41,137 +42,143 @@ class StockPickerSheet extends StatefulWidget {
 }
 
 class _StockPickerSheetState extends State<StockPickerSheet> {
-  final TextEditingController _searchController = TextEditingController();
-  String _searchQuery = '';
+  final _search = TextEditingController();
+  String _query = '';
 
   @override
   void dispose() {
-    _searchController.dispose();
+    _search.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final allSymbols = AppConstants.availableSymbols;
-    final filteredSymbols = allSymbols.where((symbol) {
-      final fullName = AppConstants.stockFullNames[symbol] ?? '';
-      final query = _searchQuery.toLowerCase().trim();
-      if (query.isEmpty) return true;
-      return symbol.toLowerCase().contains(query) ||
-          fullName.toLowerCase().contains(query);
+    final q = _query.toLowerCase().trim();
+    final symbols = AppConstants.availableSymbols.where((s) {
+      final name = (AppConstants.stockFullNames[s] ?? '').toLowerCase();
+      return q.isEmpty || s.toLowerCase().contains(q) || name.contains(q);
     }).toList();
 
-    return DraggableScrollableSheet(
-      initialChildSize: 0.75,
-      minChildSize: 0.4,
-      maxChildSize: 0.9,
-      expand: false,
-      builder: (context, scrollController) {
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Column(
-            children: [
-              // Drag Handle
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 12),
-                decoration: BoxDecoration(
-                  color: AppColors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
+    return Padding(
+      // Keep the list above the keyboard (review #83).
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: DraggableScrollableSheet(
+        initialChildSize: 0.75,
+        minChildSize: 0.4,
+        maxChildSize: 0.95,
+        expand: false,
+        builder: (context, scrollController) => Column(
+          children: [
+            const SizedBox(height: AppSpace.md),
+            Container(
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.borderStrong,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
-              // Header Title
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.gutter,
+                AppSpace.sm,
+                AppSpace.xs,
+                AppSpace.sm,
+              ),
+              child: Row(
                 children: [
-                  Text(l10n.addStocks, style: AppTypography.h2),
+                  Expanded(
+                    child: Text(l10n.addStocks, style: AppTypography.h2),
+                  ),
                   IconButton(
+                    tooltip: l10n.done,
                     icon: const Icon(Icons.close),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              // Reusable Search Input
-              AppTextField(
-                controller: _searchController,
-                labelText: l10n.searchStocks,
-                prefixIcon: Icons.search,
-                onChanged: (value) {
-                  setState(() {
-                    _searchQuery = value;
-                  });
-                },
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
+              child: TextField(
+                controller: _search,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: l10n.searchStocks,
+                  prefixIcon: const Icon(Icons.search),
+                  isDense: true,
+                ),
+                onChanged: (v) => setState(() => _query = v),
               ),
-              const SizedBox(height: 12),
-              // Stock List
-              Expanded(
-                child: filteredSymbols.isEmpty
-                    ? AppEmptyState(
-                        icon: Icons.search_off,
-                        title: l10n.noStocksFound,
-                        description: 'No stocks matching "$_searchQuery"',
-                      )
-                    : ListView.separated(
-                        controller: scrollController,
-                        itemCount: filteredSymbols.length,
-                        separatorBuilder: (_, _) =>
-                            const Divider(height: 1, color: AppColors.border),
-                        itemBuilder: (context, index) {
-                          final symbol = filteredSymbols[index];
-                          final fullName =
-                              AppConstants.stockFullNames[symbol] ?? symbol;
-                          final isAdded = widget.currentSymbols.contains(
-                            symbol,
-                          );
-
-                          return ListTile(
-                            key: ValueKey('picker_$symbol'),
-                            title: Text(symbol, style: AppTypography.h3),
-                            subtitle: Text(
-                              fullName,
-                              style: AppTypography.bodySmall,
-                            ),
-                            trailing: isAdded
-                                ? Container(
-                                    padding: const EdgeInsets.all(4),
-                                    decoration: const BoxDecoration(
-                                      color: AppColors.gain,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Icon(
-                                      Icons.check,
-                                      color: Colors.white,
-                                      size: 16,
-                                    ),
+            ),
+            const SizedBox(height: AppSpace.sm),
+            Expanded(
+              child: symbols.isEmpty
+                  ? AppEmptyState(
+                      icon: Icons.search_off,
+                      title: l10n.noStocksFound,
+                      description: l10n.noStocksMatching(_query),
+                    )
+                  : BlocBuilder<WatchlistCubit, WatchlistState>(
+                      builder: (context, state) {
+                        final current =
+                            state.watchlists
+                                .where((w) => w.id == widget.watchlistId)
+                                .firstOrNull
+                                ?.symbols ??
+                            const <String>[];
+                        return ListView.separated(
+                          controller: scrollController,
+                          itemCount: symbols.length,
+                          separatorBuilder: (_, _) => const Divider(
+                            indent: AppSpace.gutter,
+                            endIndent: AppSpace.gutter,
+                          ),
+                          itemBuilder: (context, i) {
+                            final s = symbols[i];
+                            final added = current.contains(s);
+                            final cubit = context.read<WatchlistCubit>();
+                            void toggle() => added
+                                ? cubit.removeStockFromWatchlist(
+                                    widget.watchlistId,
+                                    s,
                                   )
-                                : OutlinedButton.icon(
-                                    style: OutlinedButton.styleFrom(
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(20),
-                                      ),
-                                    ),
-                                    onPressed: () {
-                                      widget.onStockToggled(symbol);
-                                      setState(() {});
-                                    },
-                                    icon: const Icon(Icons.add, size: 16),
-                                    label: Text(l10n.add),
-                                  ),
-                            onTap: () {
-                              widget.onStockToggled(symbol);
-                              setState(() {});
-                            },
-                          );
-                        },
-                      ),
-              ),
-            ],
-          ),
-        );
-      },
+                                : cubit.addStockToWatchlist(
+                                    widget.watchlistId,
+                                    s,
+                                  );
+                            return ListTile(
+                              key: ValueKey('picker_$s'),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: AppSpace.gutter,
+                              ),
+                              title: Text(s, style: AppTypography.h3),
+                              subtitle: Text(
+                                AppConstants.stockFullNames[s] ?? s,
+                                style: AppTypography.caption,
+                              ),
+                              trailing: Icon(
+                                added
+                                    ? Icons.check_circle
+                                    : Icons.add_circle_outline,
+                                color: added
+                                    ? AppColors.gain
+                                    : AppColors.textSecondary,
+                                semanticLabel: added
+                                    ? '$s added, tap to remove'
+                                    : 'Add $s',
+                              ),
+                              onTap: toggle,
+                            );
+                          },
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -72,5 +72,7 @@
   "sortPnlDesc": "P&L High → Low",
   "sortPnlAsc": "P&L Low → High",
   "sortSymbolAsc": "Symbol A → Z",
-  "sortValueDesc": "Market Value High → Low"
+  "sortValueDesc": "Market Value High → Low",
+  "watchlistNameHint": "Watchlist name, e.g. Banks",
+  "noStocksMatching": "No stocks matching \"{query}\""
 }

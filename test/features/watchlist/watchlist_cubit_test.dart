@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:trading_app/features/watchlist/domain/watchlist.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trading_app/core/storage/local_store.dart';
 import 'package:trading_app/features/watchlist/data/watchlist_repository_impl.dart';
@@ -56,17 +57,14 @@ void main() {
       await cubit.loadWatchlists();
       final result = await cubit.createWatchlist('   ');
       expect(result, isFalse);
-      expect(cubit.state.nameError, equals('Watchlist name cannot be empty'));
+      expect(cubit.state.nameError, equals(WatchlistNameError.empty));
     });
 
     test('createWatchlist validates duplicate name', () async {
       await cubit.loadWatchlists();
       final result = await cubit.createWatchlist('main watchlist');
       expect(result, isFalse);
-      expect(
-        cubit.state.nameError,
-        equals('Watchlist with this name already exists'),
-      );
+      expect(cubit.state.nameError, equals(WatchlistNameError.duplicate));
     });
 
     test('createWatchlist creates new list when valid', () async {
@@ -84,14 +82,11 @@ void main() {
 
       var result = await cubit.renameWatchlist(firstId, '');
       expect(result, isFalse);
-      expect(cubit.state.nameError, equals('Watchlist name cannot be empty'));
+      expect(cubit.state.nameError, equals(WatchlistNameError.empty));
 
       result = await cubit.renameWatchlist(firstId, 'Banking');
       expect(result, isFalse);
-      expect(
-        cubit.state.nameError,
-        equals('Watchlist with this name already exists'),
-      );
+      expect(cubit.state.nameError, equals(WatchlistNameError.duplicate));
     });
 
     test(

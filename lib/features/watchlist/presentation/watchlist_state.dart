@@ -8,7 +8,7 @@ class WatchlistState extends Equatable {
   final List<Watchlist> watchlists;
   final String? activeWatchlistId;
   final String? errorMessage;
-  final String? nameError;
+  final WatchlistNameError? nameError;
 
   const WatchlistState({
     this.status = WatchlistStatus.initial,
@@ -33,7 +33,7 @@ class WatchlistState extends Equatable {
     List<Watchlist>? watchlists,
     String? activeWatchlistId,
     String? errorMessage,
-    String? nameError,
+    WatchlistNameError? nameError,
     bool clearErrorMessage = false,
     bool clearNameError = false,
   }) {

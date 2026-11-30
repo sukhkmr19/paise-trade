@@ -148,4 +148,53 @@ void main() {
 
     expect(cubit.state.activeWatchlist!.symbols, contains('ITC'));
   });
+
+  testWidgets('#39 duplicate name keeps the dialog open with an inline error', (
+    tester,
+  ) async {
+    await tester.pumpWidget(buildTestApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('create_watchlist_chip')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('create_watchlist_input')),
+      'banking',
+    );
+    await tester.tap(find.byKey(const ValueKey('submit_create_watchlist')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Watchlist with this name already exists'),
+      findsOneWidget,
+    );
+    expect(find.text('Create Watchlist'), findsOneWidget); // still open
+    expect(cubit.state.watchlists.length, 2);
+  });
+
+  testWidgets(
+    '#37 picker shows live state and tapping an added stock removes it',
+    (tester) async {
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('add_stocks_fab')));
+      await tester.pumpAndSettle();
+
+      // RELIANCE is in Main Watchlist -> shown as added.
+      final rel = find.byKey(const ValueKey('picker_RELIANCE'));
+      expect(
+        find.descendant(of: rel, matching: find.byIcon(Icons.check_circle)),
+        findsOneWidget,
+      );
+      await tester.tap(rel);
+      await tester.pumpAndSettle();
+      expect(cubit.state.activeWatchlist!.symbols, isNot(contains('RELIANCE')));
+      expect(
+        find.descendant(
+          of: rel,
+          matching: find.byIcon(Icons.add_circle_outline),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 }

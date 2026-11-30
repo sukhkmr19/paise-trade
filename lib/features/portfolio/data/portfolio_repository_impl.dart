@@ -1,5 +1,4 @@
-import 'dart:async';
-
+import 'package:trading_app/core/async/serial_executor.dart';
 import 'package:trading_app/core/constants.dart';
 import 'package:trading_app/core/storage/local_store.dart';
 import 'package:trading_app/features/portfolio/domain/holding.dart';
@@ -21,21 +20,10 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
 
   /// Serialises mutations so two quick orders can never read the same
   /// balance and overwrite each other (lost update).
-  Future<void>? _tail;
+  final _serialExec = SerialExecutor();
   int _orderSeq = 0;
 
-  Future<T> _serial<T>(Future<T> Function() action) async {
-    final previous = _tail;
-    final done = Completer<void>();
-    _tail = done.future;
-    try {
-      if (previous != null) await previous;
-      return await action();
-    } finally {
-      done.complete();
-      if (identical(_tail, done.future)) _tail = null;
-    }
-  }
+  Future<T> _serial<T>(Future<T> Function() action) => _serialExec.run(action);
 
   Future<Map<String, dynamic>> _getRawPortfolioData() =>
       localStore.loadPortfolio();

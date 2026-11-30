@@ -1,3 +1,4 @@
+import 'package:trading_app/core/async/serial_executor.dart';
 import 'package:trading_app/core/storage/local_store.dart';
 import 'package:trading_app/features/watchlist/domain/watchlist.dart';
 import 'package:trading_app/features/watchlist/domain/watchlist_repository.dart';
@@ -6,6 +7,8 @@ import 'package:trading_app/features/watchlist/data/watchlist_json.dart';
 class WatchlistRepositoryImpl implements WatchlistRepository {
   final LocalStore localStore;
   List<Watchlist>? _cachedWatchlists;
+  final _serial = SerialExecutor();
+  int _idSeq = 0;
 
   WatchlistRepositoryImpl({required this.localStore});
 
@@ -72,15 +75,14 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
   Future<void> saveWatchlists(List<Watchlist> watchlists) async {
     _cachedWatchlists = List.from(watchlists);
     final payload = {'watchlists': watchlists.map((w) => w.toJson()).toList()};
-    await localStore.saveWatchLists(payload);
+    await localStore.saveWatchlists(payload);
   }
 
-  @override
-  Future<List<Watchlist>> addWatchlist(String name) async {
+  Future<List<Watchlist>> _addWatchlist(String name) async {
     final current = List<Watchlist>.from(
       _cachedWatchlists ?? await getWatchlists(),
     );
-    final newId = 'w_${DateTime.now().millisecondsSinceEpoch}';
+    final newId = 'w_${DateTime.now().microsecondsSinceEpoch}_${_idSeq++}';
     final newWatchlist = Watchlist(
       id: newId,
       name: name.trim(),
@@ -91,8 +93,7 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
     return current;
   }
 
-  @override
-  Future<List<Watchlist>> renameWatchlist(String id, String newName) async {
+  Future<List<Watchlist>> _renameWatchlist(String id, String newName) async {
     final current = List<Watchlist>.from(
       _cachedWatchlists ?? await getWatchlists(),
     );
@@ -104,8 +105,7 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
     return current;
   }
 
-  @override
-  Future<List<Watchlist>> deleteWatchlist(String id) async {
+  Future<List<Watchlist>> _deleteWatchlist(String id) async {
     final current = List<Watchlist>.from(
       _cachedWatchlists ?? await getWatchlists(),
     );
@@ -117,8 +117,7 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
     return current;
   }
 
-  @override
-  Future<List<Watchlist>> addStock(String watchlistId, String symbol) async {
+  Future<List<Watchlist>> _addStock(String watchlistId, String symbol) async {
     final current = List<Watchlist>.from(
       _cachedWatchlists ?? await getWatchlists(),
     );
@@ -135,8 +134,10 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
     return current;
   }
 
-  @override
-  Future<List<Watchlist>> removeStock(String watchlistId, String symbol) async {
+  Future<List<Watchlist>> _removeStock(
+    String watchlistId,
+    String symbol,
+  ) async {
     final current = List<Watchlist>.from(
       _cachedWatchlists ?? await getWatchlists(),
     );
@@ -151,8 +152,7 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
     return current;
   }
 
-  @override
-  Future<List<Watchlist>> reorderStocks(
+  Future<List<Watchlist>> _reorderStocks(
     String watchlistId,
     int oldIndex,
     int newIndex,
@@ -182,4 +182,33 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
     await saveWatchlists(current);
     return current;
   }
+
+  // Every mutation is serialised: read-modify-write of the cached list and
+  // the disk write can never interleave (review #12).
+  @override
+  Future<List<Watchlist>> addWatchlist(String name) =>
+      _serial.run(() => _addWatchlist(name));
+
+  @override
+  Future<List<Watchlist>> renameWatchlist(String id, String newName) =>
+      _serial.run(() => _renameWatchlist(id, newName));
+
+  @override
+  Future<List<Watchlist>> deleteWatchlist(String id) =>
+      _serial.run(() => _deleteWatchlist(id));
+
+  @override
+  Future<List<Watchlist>> addStock(String watchlistId, String symbol) =>
+      _serial.run(() => _addStock(watchlistId, symbol));
+
+  @override
+  Future<List<Watchlist>> removeStock(String watchlistId, String symbol) =>
+      _serial.run(() => _removeStock(watchlistId, symbol));
+
+  @override
+  Future<List<Watchlist>> reorderStocks(
+    String watchlistId,
+    int oldIndex,
+    int newIndex,
+  ) => _serial.run(() => _reorderStocks(watchlistId, oldIndex, newIndex));
 }

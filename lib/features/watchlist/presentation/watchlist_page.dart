@@ -7,6 +7,7 @@ import 'package:trading_app/features/market/presentation/quote_tile.dart';
 import 'package:trading_app/core/theme/app_spacing.dart';
 import 'package:trading_app/core/widgets/app_card.dart';
 import 'package:trading_app/core/widgets/app_empty_state.dart';
+import 'package:trading_app/features/watchlist/domain/watchlist.dart';
 import 'package:trading_app/features/watchlist/presentation/stock_picker_sheet.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_cubit.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_state.dart';
@@ -260,62 +261,28 @@ class WatchlistPage extends StatelessWidget {
       );
   }
 
-  void _showStockPicker(BuildContext context, List<String> currentSymbols) {
-    final activeWatchlistId = context
-        .read<WatchlistCubit>()
-        .state
-        .activeWatchlistId;
-    if (activeWatchlistId == null) return;
-
-    StockPickerSheet.show(
-      context,
-      currentSymbols: currentSymbols,
-      onStockToggled: (symbol) {
-        context.read<WatchlistCubit>().addStockToWatchlist(
-          activeWatchlistId,
-          symbol,
-        );
-      },
-    );
+  void _showStockPicker(BuildContext context, List<String> _) {
+    final id = context.read<WatchlistCubit>().state.activeWatchlistId;
+    if (id == null) return;
+    StockPickerSheet.show(context, watchlistId: id);
   }
 
+  /// Create / rename share one dialog that owns (and disposes) its
+  /// controller, awaits the cubit, shows the rejection inline and only
+  /// closes on success (review #38/#39/#57).
   void _showCreateWatchlistDialog(BuildContext context) {
-    final controller = TextEditingController();
-    final l10n = context.l10n;
-
-    showDialog(
+    final cubit = context.read<WatchlistCubit>();
+    showDialog<void>(
       context: context,
-      builder: (dialogCtx) => AlertDialog(
-        title: Text(l10n.createWatchlist),
-        content: TextField(
-          key: const ValueKey('create_watchlist_input'),
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(
-            hintText: 'Enter watchlist name (e.g. Sector Leader)',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogCtx),
-            child: Text(l10n.cancel),
-          ),
-          ElevatedButton(
-            key: const ValueKey('submit_create_watchlist'),
-            onPressed: () {
-              final name = controller.text.trim();
-              if (name.isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.watchlistNameEmpty)),
-                );
-                return;
-              }
-              context.read<WatchlistCubit>().createWatchlist(name);
-              Navigator.pop(dialogCtx);
-            },
-            child: Text(l10n.create),
-          ),
-        ],
+      builder: (_) => WatchlistNameDialog(
+        title: context.l10n.createWatchlist,
+        actionLabel: context.l10n.create,
+        inputKey: const ValueKey('create_watchlist_input'),
+        submitKey: const ValueKey('submit_create_watchlist'),
+        onSubmit: (name) async {
+          final ok = await cubit.createWatchlist(name);
+          return ok ? null : cubit.state.nameError;
+        },
       ),
     );
   }
@@ -325,40 +292,17 @@ class WatchlistPage extends StatelessWidget {
     String watchlistId,
     String currentName,
   ) {
-    final controller = TextEditingController(text: currentName);
-    final l10n = context.l10n;
-
-    showDialog(
+    final cubit = context.read<WatchlistCubit>();
+    showDialog<void>(
       context: context,
-      builder: (dialogCtx) => AlertDialog(
-        title: Text(l10n.renameWatchlist),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(
-            hintText: 'Enter new watchlist name',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogCtx),
-            child: Text(l10n.cancel),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              final name = controller.text.trim();
-              if (name.isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.watchlistNameEmpty)),
-                );
-                return;
-              }
-              context.read<WatchlistCubit>().renameWatchlist(watchlistId, name);
-              Navigator.pop(dialogCtx);
-            },
-            child: Text(l10n.save),
-          ),
-        ],
+      builder: (_) => WatchlistNameDialog(
+        title: context.l10n.renameWatchlist,
+        actionLabel: context.l10n.save,
+        initialName: currentName,
+        onSubmit: (name) async {
+          final ok = await cubit.renameWatchlist(watchlistId, name);
+          return ok ? null : cubit.state.nameError;
+        },
       ),
     );
   }
@@ -429,6 +373,99 @@ class WatchlistStockRowTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Name entry dialog for creating/renaming a watchlist.
+class WatchlistNameDialog extends StatefulWidget {
+  final String title;
+  final String actionLabel;
+  final String initialName;
+  final Key? inputKey;
+  final Key? submitKey;
+
+  /// Returns null on success, or why the name was rejected.
+  final Future<WatchlistNameError?> Function(String name) onSubmit;
+
+  const WatchlistNameDialog({
+    super.key,
+    required this.title,
+    required this.actionLabel,
+    required this.onSubmit,
+    this.initialName = '',
+    this.inputKey,
+    this.submitKey,
+  });
+
+  @override
+  State<WatchlistNameDialog> createState() => _WatchlistNameDialogState();
+}
+
+class _WatchlistNameDialogState extends State<WatchlistNameDialog> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialName,
+  );
+  WatchlistNameError? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final error = await widget.onSubmit(_controller.text);
+    if (!mounted) return;
+    if (error == null) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() {
+        _error = error;
+        _busy = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final errorText = switch (_error) {
+      WatchlistNameError.empty => l10n.watchlistNameEmpty,
+      WatchlistNameError.duplicate => l10n.watchlistNameExists,
+      null => null,
+    };
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        key: widget.inputKey,
+        controller: _controller,
+        autofocus: true,
+        maxLength: 40,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => _submit(),
+        onChanged: (_) {
+          if (_error != null) setState(() => _error = null);
+        },
+        decoration: InputDecoration(
+          hintText: l10n.watchlistNameHint,
+          errorText: errorText,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: widget.submitKey,
+          onPressed: _busy ? null : _submit,
+          child: Text(widget.actionLabel),
+        ),
+      ],
     );
   }
 }

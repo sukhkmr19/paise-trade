@@ -220,6 +220,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sortValueDesc => 'Current Value High → Low';
+
+  @override
+  String get watchlistNameHint => 'Watchlist name, e.g. Banks';
+
+  @override
+  String noStocksMatching(String query) {
+    return 'No stocks matching \"$query\"';
+  }
 }
 
 /// The translations for English, as used in India (`en_IN`).
@@ -437,6 +445,14 @@ class AppLocalizationsEnIn extends AppLocalizationsEn {
 
   @override
   String get sortValueDesc => 'Current Value High → Low';
+
+  @override
+  String get watchlistNameHint => 'Watchlist name, e.g. Banks';
+
+  @override
+  String noStocksMatching(String query) {
+    return 'No stocks matching \"$query\"';
+  }
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -654,4 +670,12 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
 
   @override
   String get sortValueDesc => 'Market Value High → Low';
+
+  @override
+  String get watchlistNameHint => 'Watchlist name, e.g. Banks';
+
+  @override
+  String noStocksMatching(String query) {
+    return 'No stocks matching \"$query\"';
+  }
 }

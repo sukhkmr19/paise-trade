@@ -517,6 +517,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current Value High → Low'**
   String get sortValueDesc;
+
+  /// No description provided for @watchlistNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlist name, e.g. Banks'**
+  String get watchlistNameHint;
+
+  /// No description provided for @noStocksMatching.
+  ///
+  /// In en, this message translates to:
+  /// **'No stocks matching \"{query}\"'**
+  String noStocksMatching(String query);
 }
 
 class _AppLocalizationsDelegate

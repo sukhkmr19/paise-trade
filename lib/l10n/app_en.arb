@@ -72,5 +72,14 @@
   "sortPnlDesc": "P&L High → Low",
   "sortPnlAsc": "P&L Low → High",
   "sortSymbolAsc": "Symbol A → Z",
-  "sortValueDesc": "Current Value High → Low"
+  "sortValueDesc": "Current Value High → Low",
+  "watchlistNameHint": "Watchlist name, e.g. Banks",
+  "noStocksMatching": "No stocks matching \"{query}\"",
+  "@noStocksMatching": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  }
 }

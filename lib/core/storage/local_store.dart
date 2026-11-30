@@ -21,17 +21,14 @@ class LocalStore {
   static Future<LocalStore> create({SharedPreferences? prefs}) async =>
       LocalStore(prefs: prefs ?? await SharedPreferences.getInstance());
 
-  Future<bool> saveWatchLists(Map<String, dynamic> data) =>
+  Future<bool> saveWatchlists(Map<String, dynamic> data) =>
       _write(watchlistsKey, data);
 
   Future<Map<String, dynamic>> loadWatchlists({
     Map<String, dynamic>? fallback,
   }) async =>
-      _read(watchlistsKey) ??
-      fallback ??
-      {
-        'Watchlist 1': ['RELIANCE', 'TCS', 'INFY', 'HDFCBANK', 'ICICIBANK'],
-      };
+      // Defaults are owned by the repository; storage just reports "none".
+      _read(watchlistsKey) ?? fallback ?? const {};
 
   Future<bool> savePortfolio(Map<String, dynamic> data) =>
       _write(portfolioKey, data);

@@ -22,3 +22,6 @@ class Watchlist extends Equatable {
   @override
   List<Object?> get props => [id, name, symbols];
 }
+
+/// Why a watchlist name was rejected (mapped to localized text in the UI).
+enum WatchlistNameError { empty, duplicate }

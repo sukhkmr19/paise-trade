@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:trading_app/features/watchlist/domain/watchlist.dart';
 import 'package:trading_app/features/watchlist/domain/watchlist_repository.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_state.dart';
 
@@ -55,7 +56,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
   Future<bool> createWatchlist(String name) async {
     final trimmedName = name.trim();
     if (trimmedName.isEmpty) {
-      emit(state.copyWith(nameError: 'Watchlist name cannot be empty'));
+      emit(state.copyWith(nameError: WatchlistNameError.empty));
       return false;
     }
 
@@ -63,9 +64,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
       (w) => w.name.trim().toLowerCase() == trimmedName.toLowerCase(),
     );
     if (isDuplicate) {
-      emit(
-        state.copyWith(nameError: 'Watchlist with this name already exists'),
-      );
+      emit(state.copyWith(nameError: WatchlistNameError.duplicate));
       return false;
     }
 
@@ -94,7 +93,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
   Future<bool> renameWatchlist(String id, String newName) async {
     final trimmedName = newName.trim();
     if (trimmedName.isEmpty) {
-      emit(state.copyWith(nameError: 'Watchlist name cannot be empty'));
+      emit(state.copyWith(nameError: WatchlistNameError.empty));
       return false;
     }
 
@@ -104,9 +103,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
           w.name.trim().toLowerCase() == trimmedName.toLowerCase(),
     );
     if (isDuplicate) {
-      emit(
-        state.copyWith(nameError: 'Watchlist with this name already exists'),
-      );
+      emit(state.copyWith(nameError: WatchlistNameError.duplicate));
       return false;
     }
 
