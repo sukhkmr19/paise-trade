@@ -52,6 +52,9 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Trade-offs / with more time
 
+See [docs/ROADMAP.md](docs/ROADMAP.md) for what was deliberately not built and why.
+
+
 - Watchlist rows do not flash (only the market screen does), to keep dense lists calm.
 - A real broker feed would add a `SocketFeed` implementing `MarketFeed` (one socket, dynamic subscriptions, snapshot + delta, backoff), with parsing in a long-lived isolate.
 - Integration tests on a device (`integration_test`) and golden tests for the dense rows.
