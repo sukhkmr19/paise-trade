@@ -44,17 +44,31 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
   int get currentPaise => _current;
   int get investedPaise => _invested;
 
+  bool _attached = false;
+
   @override
   void initState() {
     super.initState();
     _feed = context.read<MarketFeed>();
-    _attach();
+  }
+
+  /// Listens only while visible (hidden tab => detached, review: offstage
+  /// listeners); re-attaching recomputes the total from current prices.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final active = TickerMode.valuesOf(context).enabled;
+    if (active && !_attached) {
+      _attach();
+    } else if (!active && _attached) {
+      _detach();
+    }
   }
 
   @override
   void didUpdateWidget(AggregateSummaryCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.holdings, widget.holdings)) {
+    if (!identical(oldWidget.holdings, widget.holdings) && _attached) {
       _detach();
       _attach();
     }
@@ -67,6 +81,7 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
   }
 
   void _attach() {
+    _attached = true;
     _invested = 0;
     _current = 0;
     for (final h in widget.holdings) {
@@ -89,6 +104,7 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
   }
 
   void _detach() {
+    _attached = false;
     _listeners.forEach((s, l) => _feed.watch(s).removeListener(l));
     _listeners.clear();
     _mark.clear();

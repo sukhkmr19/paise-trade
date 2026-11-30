@@ -7,6 +7,7 @@ import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_spacing.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
+import 'package:trading_app/core/widgets/live_value_builder.dart';
 import 'package:trading_app/core/widgets/market_widgets.dart';
 import 'package:trading_app/features/market/domain/market_feed.dart';
 import 'package:trading_app/features/market/presentation/debug_sheet.dart';
@@ -99,12 +100,20 @@ class MarketPage extends StatelessWidget {
 
 /// Advancers vs decliners as a split bar. Listens to all symbols but is a
 /// single small widget, so a tick costs one tiny repaint.
-class _MarketBreadth extends StatelessWidget {
+class _MarketBreadth extends StatefulWidget {
   final List<String> symbols;
   const _MarketBreadth({required this.symbols});
 
   @override
+  State<_MarketBreadth> createState() => _MarketBreadthState();
+}
+
+class _MarketBreadthState extends State<_MarketBreadth> {
+  Listenable? _merged; // created once, not per build
+
+  @override
   Widget build(BuildContext context) {
+    final symbols = widget.symbols;
     final feed = context.read<MarketFeed>();
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -113,9 +122,11 @@ class _MarketBreadth extends StatelessWidget {
         AppSpace.gutter,
         AppSpace.sm,
       ),
-      child: ListenableBuilder(
-        listenable: Listenable.merge([for (final s in symbols) feed.watch(s)]),
-        builder: (context, _) {
+      child: LiveListenableBuilder(
+        listenable: _merged ??= Listenable.merge([
+          for (final s in symbols) feed.watch(s),
+        ]),
+        builder: (context) {
           final l10n = context.l10n;
           var up = 0, down = 0;
           for (final s in symbols) {

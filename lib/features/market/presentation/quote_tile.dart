@@ -6,6 +6,7 @@ import 'package:trading_app/core/money.dart';
 import 'package:trading_app/core/theme/app_spacing.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/market_widgets.dart';
+import 'package:trading_app/core/widgets/live_value_builder.dart';
 import 'package:trading_app/features/market/domain/market_feed.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 import 'package:trading_app/features/market/presentation/flash_cell.dart';
@@ -71,9 +72,9 @@ class QuoteTile extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerRight,
-                    child: ValueListenableBuilder<Quote>(
+                    child: LiveValueBuilder<Quote>(
                       valueListenable: context.read<MarketFeed>().watch(symbol),
-                      builder: (context, quote, _) => Semantics(
+                      builder: (context, quote) => Semantics(
                         // One spoken label per row (review #75).
                         label: quote.isAvailable
                             ? context.l10n.quoteSemantics(

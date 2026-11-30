@@ -7,6 +7,7 @@ import 'package:trading_app/core/money.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/market_widgets.dart';
+import 'package:trading_app/core/widgets/live_value_builder.dart';
 import 'package:trading_app/core/theme/app_spacing.dart';
 import 'package:trading_app/core/widgets/app_empty_state.dart';
 import 'package:trading_app/core/widgets/error_banner.dart';
@@ -252,9 +253,9 @@ class _HoldingRowTile extends StatelessWidget {
             horizontal: AppSpace.gutter,
             vertical: AppSpace.md,
           ),
-          child: ValueListenableBuilder<Quote>(
+          child: LiveValueBuilder<Quote>(
             valueListenable: context.read<MarketFeed>().watch(holding.symbol),
-            builder: (context, quote, _) {
+            builder: (context, quote) {
               final ltp = markPaise(holding, quote);
               final pnl = holding.unrealizedPnLPaise(ltp);
               return Row(

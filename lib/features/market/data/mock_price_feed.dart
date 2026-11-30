@@ -12,7 +12,20 @@ import 'package:trading_app/features/market/domain/quote.dart';
 /// [ValueNotifier] that can tell whether anyone is listening.
 class _QuoteNotifier extends ValueNotifier<Quote> {
   _QuoteNotifier(super.value);
+  int listeners = 0;
   bool get isObserved => hasListeners;
+
+  @override
+  void addListener(VoidCallback listener) {
+    listeners++;
+    super.addListener(listener);
+  }
+
+  @override
+  void removeListener(VoidCallback listener) {
+    listeners--;
+    super.removeListener(listener);
+  }
 }
 
 /// Simulated market data feed implementing [MarketFeed].
@@ -49,6 +62,10 @@ class PriceFeed
 
   @visibleForTesting
   int timerFires = 0;
+
+  /// Live listener count for [symbol] (leak / subscription tests).
+  @visibleForTesting
+  int listenerCount(String symbol) => _quotes[symbol]?.listeners ?? 0;
   @visibleForTesting
   int ticksGenerated = 0;
 
