@@ -8,8 +8,9 @@ import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/market_widgets.dart';
 import 'package:trading_app/core/theme/app_spacing.dart';
-import 'package:trading_app/core/widgets/app_card.dart';
 import 'package:trading_app/core/widgets/app_empty_state.dart';
+import 'package:trading_app/core/widgets/error_banner.dart';
+import 'package:trading_app/core/l10n/user_message.dart';
 import 'package:trading_app/features/market/domain/market_feed.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 import 'package:trading_app/features/portfolio/domain/holding.dart';
@@ -19,7 +20,7 @@ import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart
 import 'package:trading_app/features/trading/presentation/buy_sell_ticket_page.dart';
 
 /// Screen displaying the user's active stock portfolio positions and overall P&L.
-/// Uses common design tokens and reusable widgets ([AppCard], [AppEmptyState]).
+/// Built from design tokens and shared widgets.
 class HoldingsPage extends StatelessWidget {
   const HoldingsPage({super.key});
 
@@ -29,7 +30,7 @@ class HoldingsPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.holdingsAndPortfolio, style: AppTypography.h2),
+        title: Text(l10n.holdingsAndPortfolio),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -42,10 +43,18 @@ class HoldingsPage extends StatelessWidget {
       ),
       body: BlocBuilder<PortfolioCubit, PortfolioState>(
         builder: (context, state) {
+          final retry = context.read<PortfolioCubit>().loadPortfolio;
           if (state.isLoading && state.holdings.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
-
+          if (state.holdings.isEmpty && state.hasError) {
+            return AppEmptyState.error(
+              title: l10n.loadFailedTitle,
+              description: userMessage(l10n, state.error),
+              retryLabel: l10n.retry,
+              onRetry: retry,
+            );
+          }
           if (state.holdings.isEmpty) {
             return AppEmptyState(
               icon: Icons.account_balance_wallet_outlined,
@@ -53,8 +62,17 @@ class HoldingsPage extends StatelessWidget {
               description: l10n.emptyHoldingsDescription,
             );
           }
-
-          return _HoldingsList(state: state);
+          return Column(
+            children: [
+              if (state.hasError)
+                ErrorBanner(
+                  message: userMessage(l10n, state.error),
+                  actionLabel: l10n.retry,
+                  onAction: retry,
+                ),
+              Expanded(child: _HoldingsList(state: state)),
+            ],
+          );
         },
       ),
     );
@@ -183,6 +201,11 @@ class _HoldingsListState extends State<_HoldingsList> {
           SliverPadding(
             padding: const EdgeInsets.only(bottom: AppSpace.xl),
             sliver: SliverList.separated(
+              // Keeps row state when the live sort moves rows (review #27).
+              findItemIndexCallback: (key) {
+                final i = _ordered.indexWhere((h) => key == ValueKey(h.symbol));
+                return i < 0 ? null : i;
+              },
               separatorBuilder: (_, _) => const Divider(
                 indent: AppSpace.gutter,
                 endIndent: AppSpace.gutter,
@@ -244,7 +267,7 @@ class _HoldingRowTile extends StatelessWidget {
                         Text(holding.symbol, style: AppTypography.h3),
                         const SizedBox(height: AppSpace.xxs),
                         Text(
-                          '${holding.quantity} qty · avg '
+                          '${context.l10n.sharesCount(holding.quantity)} · avg '
                           '${PaiseMoney.fromPaise(holding.avgCostPaise).format()}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

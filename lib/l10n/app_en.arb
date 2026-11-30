@@ -66,13 +66,10 @@
   "resetFeed": "Reset Feed (Restore Seed Prices)",
   "feedResetSuccess": "Feed reset to seed prices.",
   "stressMode": "STRESS MODE",
-  "selectLanguage": "Select Region / Locale",
-  "englishIndia": "English (India - ₹)",
-  "englishUS": "English (United States - $)",
-  "sortPnlDesc": "P&L High → Low",
-  "sortPnlAsc": "P&L Low → High",
-  "sortSymbolAsc": "Symbol A → Z",
-  "sortValueDesc": "Current Value High → Low",
+  "sortPnlDesc": "P&L: high to low",
+  "sortPnlAsc": "P&L: low to high",
+  "sortSymbolAsc": "Name",
+  "sortValueDesc": "Value: high to low",
   "watchlistNameHint": "Watchlist name, e.g. Banks",
   "noStocksMatching": "No stocks matching \"{query}\"",
   "@noStocksMatching": {
@@ -83,5 +80,35 @@
     }
   },
   "priceUnavailable": "Live price unavailable for this stock",
-  "cashAvailable": "Cash available"
+  "cashAvailable": "Cash available",
+  "genericError": "Something went wrong. Please try again.",
+  "saveFailed": "Could not save your changes. Please try again.",
+  "retry": "Retry",
+  "loadFailedTitle": "Couldn't load your data",
+  "sharesCount": "{count, plural, =1{1 share} other{{count} shares}}",
+  "@sharesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersCount": "{count, plural, =1{1 order} other{{count} orders}}",
+  "@ordersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderPlacedSnack": "Order placed: {symbol}",
+  "@orderPlacedSnack": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "createFirstWatchlist": "Create a watchlist to track stocks you care about.",
+  "emptyWatchlistDescription": "Add stocks to follow their live prices here."
 }

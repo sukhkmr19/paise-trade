@@ -14,16 +14,12 @@ import 'package:trading_app/features/market/presentation/quote_tile.dart';
 class MarketPage extends StatelessWidget {
   final bool showPerformanceOverlay;
   final ValueChanged<bool>? onTogglePerformanceOverlay;
-  final Locale? currentLocale;
-  final ValueChanged<Locale>? onLocaleChanged;
   final ValueChanged<String>? onStockSelected;
 
   const MarketPage({
     super.key,
     this.showPerformanceOverlay = false,
     this.onTogglePerformanceOverlay,
-    this.currentLocale,
-    this.onLocaleChanged,
     this.onStockSelected,
   });
 
@@ -37,8 +33,6 @@ class MarketPage extends StatelessWidget {
       builder: (_) => DebugSheet(
         showPerformanceOverlay: showPerformanceOverlay,
         onTogglePerformanceOverlay: onTogglePerformanceOverlay,
-        currentLocale: currentLocale,
-        onLocaleChanged: onLocaleChanged,
       ),
     );
   }

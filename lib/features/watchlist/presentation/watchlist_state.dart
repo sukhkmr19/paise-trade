@@ -7,7 +7,9 @@ class WatchlistState extends Equatable {
   final WatchlistStatus status;
   final List<Watchlist> watchlists;
   final String? activeWatchlistId;
-  final String? errorMessage;
+
+  /// Last failure (typed); UI maps it to localized text.
+  final Object? errorMessage;
   final WatchlistNameError? nameError;
 
   const WatchlistState({
@@ -32,7 +34,7 @@ class WatchlistState extends Equatable {
     WatchlistStatus? status,
     List<Watchlist>? watchlists,
     String? activeWatchlistId,
-    String? errorMessage,
+    Object? errorMessage,
     WatchlistNameError? nameError,
     bool clearErrorMessage = false,
     bool clearNameError = false,

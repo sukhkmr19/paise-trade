@@ -75,6 +75,13 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
   }
 
   @override
+  Future<PortfolioSnapshot> getSnapshot() async {
+    final (w, h, o) = await _snapshot();
+    o.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    return PortfolioSnapshot(w, h, o);
+  }
+
+  @override
   Future<Wallet> getWallet() async => (await _snapshot()).$1;
 
   @override

@@ -40,7 +40,7 @@ void main() {
         ),
       ],
       child: MaterialApp(
-        locale: const Locale('en', 'IN'),
+        locale: const Locale('en'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: BlocProvider.value(

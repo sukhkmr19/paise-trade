@@ -1,0 +1,260 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:trading_app/app/app.dart';
+import 'package:trading_app/core/l10n/l10n_extension.dart';
+import 'package:trading_app/core/storage/local_store.dart';
+import 'package:trading_app/features/market/data/mock_price_feed.dart';
+import 'package:trading_app/features/market/domain/market_feed.dart';
+import 'package:trading_app/features/portfolio/data/portfolio_repository_impl.dart';
+import 'package:trading_app/features/portfolio/domain/holding.dart';
+import 'package:trading_app/features/portfolio/domain/order.dart';
+import 'package:trading_app/features/portfolio/domain/portfolio_repository.dart';
+import 'package:trading_app/features/portfolio/domain/wallet.dart';
+import 'package:trading_app/features/portfolio/presentation/holdings_page.dart';
+import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
+import 'package:trading_app/features/watchlist/data/watchlist_repository_impl.dart';
+
+class CountingStore extends LocalStore {
+  int loads = 0;
+  CountingStore(SharedPreferences p) : super(prefs: p);
+  @override
+  Future<Map<String, dynamic>> loadPortfolio({Map<String, dynamic>? fallback}) {
+    loads++;
+    return super.loadPortfolio(fallback: fallback);
+  }
+}
+
+/// Repository whose reads fail until [healthy] is set.
+class FlakyRepo implements PortfolioRepository {
+  final PortfolioRepository inner;
+  bool healthy = false;
+  int snapshots = 0;
+  FlakyRepo(this.inner);
+  @override
+  Future<PortfolioSnapshot> getSnapshot() async {
+    snapshots++;
+    if (!healthy) throw Exception('disk on fire: /data/secret/path');
+    return inner.getSnapshot();
+  }
+
+  @override
+  Future<Wallet> getWallet() => inner.getWallet();
+  @override
+  Future<List<Holding>> getHoldings() => inner.getHoldings();
+  @override
+  Future<List<Order>> getOrders() => inner.getOrders();
+  @override
+  Future<Order> placeBuyOrder({
+    required String symbol,
+    required int quantity,
+    required int pricePaise,
+  }) => inner.placeBuyOrder(
+    symbol: symbol,
+    quantity: quantity,
+    pricePaise: pricePaise,
+  );
+  @override
+  Future<Order> placeSellOrder({
+    required String symbol,
+    required int quantity,
+    required int pricePaise,
+  }) => inner.placeSellOrder(
+    symbol: symbol,
+    quantity: quantity,
+    pricePaise: pricePaise,
+  );
+  @override
+  Future<void> clearPortfolio() => inner.clearPortfolio();
+}
+
+/// Repository whose order placement waits for [gate].
+class GatedRepo extends FlakyRepo {
+  final gate = Completer<void>();
+  GatedRepo(super.inner) {
+    healthy = true;
+  }
+  @override
+  Future<Order> placeBuyOrder({
+    required String symbol,
+    required int quantity,
+    required int pricePaise,
+  }) async {
+    await gate.future;
+    return super.placeBuyOrder(
+      symbol: symbol,
+      quantity: quantity,
+      pricePaise: pricePaise,
+    );
+  }
+}
+
+void main() {
+  late SharedPreferences prefs;
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
+  });
+
+  test('#8/#9 a trade costs 2 storage reads (was 6)', () async {
+    final store = CountingStore(prefs);
+    final cubit = PortfolioCubit(
+      repository: PortfolioRepositoryImpl(localStore: store),
+    );
+    store.loads = 0;
+    await cubit.executeOrder(
+      symbol: 'TCS',
+      side: OrderSide.buy,
+      quantity: 1,
+      pricePaise: 100,
+    );
+    expect(store.loads, 2); // 1 inside the order, 1 snapshot refresh
+  });
+
+  test('#11 concurrent executeOrder calls all apply', () async {
+    final cubit = PortfolioCubit(
+      repository: PortfolioRepositoryImpl(localStore: LocalStore(prefs: prefs)),
+    );
+    await Future.wait([
+      for (var i = 0; i < 5; i++)
+        cubit.executeOrder(
+          symbol: 'ITC',
+          side: OrderSide.buy,
+          quantity: 2,
+          pricePaise: 1000,
+        ),
+    ]);
+    expect(cubit.state.holdings.single.quantity, 10);
+    expect(cubit.state.orders.length, 5);
+  });
+
+  group('#31 sorting', () {
+    const a = Holding(symbol: 'A', quantity: 1, totalCostPaise: 100);
+    const b = Holding(symbol: 'B', quantity: 1, totalCostPaise: 100);
+    const c = Holding(symbol: 'C', quantity: 2, totalCostPaise: 100);
+    final ltp = {
+      'A': 150,
+      'B': 90,
+      'C': 50,
+    }; // pnl: A+50 B-10 C 0 ; value A150 B90 C100
+    List<String> order(SortOption o) => PortfolioState(
+      holdings: const [b, c, a],
+      sortOption: o,
+    ).getSortedHoldings(ltp).map((h) => h.symbol).toList();
+    test('P&L desc / asc / value / name', () {
+      expect(order(SortOption.pnlDesc), ['A', 'C', 'B']);
+      expect(order(SortOption.pnlAsc), ['B', 'C', 'A']);
+      expect(order(SortOption.valueDesc), ['A', 'C', 'B']);
+      expect(order(SortOption.symbolAsc), ['A', 'B', 'C']);
+    });
+    test('ties break by symbol (stable between re-sorts)', () {
+      final s = PortfolioState(holdings: const [b, a])
+          .getSortedHoldings({'A': 100, 'B': 100});
+      expect(s.map((h) => h.symbol), ['A', 'B']);
+    });
+  });
+
+  test('#65 changing sort keeps an existing error; clear is explicit', () {
+    final s = const PortfolioState(error: 'x')
+        .copyWith(sortOption: SortOption.valueDesc);
+    expect(s.error, 'x');
+    expect(s.copyWith(clearError: true).error, isNull);
+  });
+
+  testWidgets(
+    '#40/#56 holdings shows a recoverable error, never the raw exception',
+    (tester) async {
+      final repo = FlakyRepo(
+        PortfolioRepositoryImpl(localStore: LocalStore(prefs: prefs)),
+      );
+      final cubit = PortfolioCubit(repository: repo);
+      await tester.pumpWidget(
+        MultiRepositoryProvider(
+          providers: [
+            RepositoryProvider<MarketFeed>.value(value: PriceFeed.custom()),
+          ],
+          child: BlocProvider.value(
+            value: cubit,
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const HoldingsPage(),
+            ),
+          ),
+        ),
+      );
+      await cubit.loadPortfolio();
+      await tester.pump();
+      expect(cubit.state.error, isA<Exception>());
+      expect(find.text("Couldn't load your data"), findsOneWidget);
+      expect(find.textContaining('disk on fire'), findsNothing);
+
+      repo.healthy = true;
+      await tester.tap(find.text('Retry'));
+      await tester.pump();
+      await tester.pump();
+    expect(repo.snapshots, 2);
+      expect(find.text('No Holdings Yet'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    '#49 dismissing the ticket while saving does not pop other routes',
+    (tester) async {
+      final feed = PriceFeed.custom();
+      final store = LocalStore(prefs: prefs);
+      final repo = GatedRepo(PortfolioRepositoryImpl(localStore: store));
+      await tester.pumpWidget(
+        MyApp(
+          marketFeed: feed,
+          feedControls: feed,
+          watchlistRepository: WatchlistRepositoryImpl(localStore: store),
+          portfolioRepository: repo,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('TCS').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('CONFIRM BUY ORDER'));
+      await tester.pump();
+
+      // User swipes the sheet away while the order is still saving.
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+      repo.gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Order placed: TCS'), findsOneWidget);
+      expect(
+        find.text('Markets').evaluate().isNotEmpty ||
+            find.text('ApexTrader').evaluate().isNotEmpty,
+        isTrue,
+        reason: 'home screen still there',
+      );
+      expect((await repo.getHoldings()).single.symbol, 'TCS');
+    },
+  );
+
+  testWidgets('#71 share counts are pluralised', (tester) async {
+    late AppLocalizations l10n;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (c) {
+            l10n = c.l10n;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(l10n.sharesCount(1), '1 share');
+    expect(l10n.sharesCount(12), '12 shares');
+    expect(l10n.ordersCount(1), '1 order');
+  });
+}

@@ -92,11 +92,7 @@ abstract class AppLocalizations {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('en', 'IN'),
-    Locale('en', 'US'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
 
   /// The title of the application
   ///
@@ -476,46 +472,28 @@ abstract class AppLocalizations {
   /// **'STRESS MODE'**
   String get stressMode;
 
-  /// No description provided for @selectLanguage.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Region / Locale'**
-  String get selectLanguage;
-
-  /// No description provided for @englishIndia.
-  ///
-  /// In en, this message translates to:
-  /// **'English (India - ₹)'**
-  String get englishIndia;
-
-  /// No description provided for @englishUS.
-  ///
-  /// In en, this message translates to:
-  /// **'English (United States - \$)'**
-  String get englishUS;
-
   /// No description provided for @sortPnlDesc.
   ///
   /// In en, this message translates to:
-  /// **'P&L High → Low'**
+  /// **'P&L: high to low'**
   String get sortPnlDesc;
 
   /// No description provided for @sortPnlAsc.
   ///
   /// In en, this message translates to:
-  /// **'P&L Low → High'**
+  /// **'P&L: low to high'**
   String get sortPnlAsc;
 
   /// No description provided for @sortSymbolAsc.
   ///
   /// In en, this message translates to:
-  /// **'Symbol A → Z'**
+  /// **'Name'**
   String get sortSymbolAsc;
 
   /// No description provided for @sortValueDesc.
   ///
   /// In en, this message translates to:
-  /// **'Current Value High → Low'**
+  /// **'Value: high to low'**
   String get sortValueDesc;
 
   /// No description provided for @watchlistNameHint.
@@ -541,6 +519,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cash available'**
   String get cashAvailable;
+
+  /// No description provided for @genericError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get genericError;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your changes. Please try again.'**
+  String get saveFailed;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @loadFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your data'**
+  String get loadFailedTitle;
+
+  /// No description provided for @sharesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 share} other{{count} shares}}'**
+  String sharesCount(int count);
+
+  /// No description provided for @ordersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 order} other{{count} orders}}'**
+  String ordersCount(int count);
+
+  /// No description provided for @orderPlacedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Order placed: {symbol}'**
+  String orderPlacedSnack(String symbol);
+
+  /// No description provided for @createFirstWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a watchlist to track stocks you care about.'**
+  String get createFirstWatchlist;
+
+  /// No description provided for @emptyWatchlistDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add stocks to follow their live prices here.'**
+  String get emptyWatchlistDescription;
 }
 
 class _AppLocalizationsDelegate
@@ -561,20 +593,6 @@ class _AppLocalizationsDelegate
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-  // Lookup logic when language+country codes are specified.
-  switch (locale.languageCode) {
-    case 'en':
-      {
-        switch (locale.countryCode) {
-          case 'IN':
-            return AppLocalizationsEnIn();
-          case 'US':
-            return AppLocalizationsEnUs();
-        }
-        break;
-      }
-  }
-
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
     case 'en':

@@ -10,7 +10,6 @@ import 'package:trading_app/features/market/presentation/flash_cell.dart';
 import 'package:trading_app/core/widgets/market_widgets.dart';
 import 'package:trading_app/core/theme/app_spacing.dart';
 import 'package:trading_app/core/widgets/app_button.dart';
-import 'package:trading_app/core/widgets/app_text_field.dart';
 import 'package:trading_app/features/market/domain/market_feed.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 import 'package:trading_app/features/portfolio/domain/order.dart';
@@ -20,7 +19,7 @@ import 'package:trading_app/features/trading/presentation/order_confirmation_pag
 import 'package:trading_app/features/trading/presentation/order_error_text.dart';
 
 /// Interactive Buy/Sell Order Ticket Modal Sheet/Page.
-/// Uses common components ([AppButton], [AppTextField]) and design tokens.
+/// Built from design tokens and shared widgets.
 class BuySellTicketPage extends StatefulWidget {
   final String symbol;
   final ScrollController? scrollController;
@@ -124,6 +123,14 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
         quantity: qty,
         pricePaise: ltpAtSubmit,
       );
+      // The sheet may have been dismissed while the order was saving: then
+      // only confirm via snackbar, never pop some other route (review #49).
+      if (!mounted) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.orderPlacedSnack(executedOrder.symbol))),
+        );
+        return;
+      }
       if (navigator.canPop()) navigator.pop(executedOrder);
       navigator.push(
         MaterialPageRoute(

@@ -5,8 +5,9 @@ import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/features/market/presentation/quote_tile.dart';
 import 'package:trading_app/core/theme/app_spacing.dart';
-import 'package:trading_app/core/widgets/app_card.dart';
 import 'package:trading_app/core/widgets/app_empty_state.dart';
+import 'package:trading_app/core/widgets/error_banner.dart';
+import 'package:trading_app/core/l10n/user_message.dart';
 import 'package:trading_app/features/watchlist/domain/watchlist.dart';
 import 'package:trading_app/features/watchlist/presentation/stock_picker_sheet.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_cubit.dart';
@@ -14,7 +15,7 @@ import 'package:trading_app/features/watchlist/presentation/watchlist_state.dart
 
 /// Screen for managing multiple watchlists, reordering stocks via drag-and-drop,
 /// adding stocks via modal picker, and launching order tickets.
-/// Uses common design tokens and reusable widgets ([AppCard], [AppEmptyState]).
+/// Built from design tokens and shared widgets.
 class WatchlistPage extends StatelessWidget {
   final Function(String symbol)? onTapStock;
 
@@ -42,13 +43,36 @@ class WatchlistPage extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
 
+          final cubit = context.read<WatchlistCubit>();
+          if (state.watchlists.isEmpty &&
+              state.status == WatchlistStatus.error) {
+            return AppEmptyState.error(
+              title: l10n.loadFailedTitle,
+              description: userMessage(l10n, state.errorMessage),
+              retryLabel: l10n.retry,
+              onRetry: cubit.loadWatchlists,
+            );
+          }
+
           final activeWatchlist = state.activeWatchlist;
           if (activeWatchlist == null) {
-            return Center(child: Text(l10n.noActiveWatchlist));
+            return AppEmptyState(
+              icon: Icons.star_outline,
+              title: l10n.noActiveWatchlist,
+              description: l10n.createFirstWatchlist,
+              actionLabel: l10n.createWatchlist,
+              onActionPressed: () => _showCreateWatchlistDialog(context),
+            );
           }
 
           return Column(
             children: [
+              if (state.errorMessage != null)
+                ErrorBanner(
+                  message: userMessage(l10n, state.errorMessage),
+                  actionLabel: l10n.retry,
+                  onAction: cubit.loadWatchlists,
+                ),
               // Watchlist selector tabs
               _buildWatchlistHeaderTabs(context, state),
               const Divider(height: 1, color: AppColors.border),
@@ -58,7 +82,7 @@ class WatchlistPage extends StatelessWidget {
                     ? AppEmptyState(
                         icon: Icons.star_outline,
                         title: l10n.emptyWatchlist,
-                        description: 'Add your favorite stocks to track real-time price updates.',
+                        description: l10n.emptyWatchlistDescription,
                         actionLabel: l10n.addStocks,
                         onActionPressed: () =>
                             _showStockPicker(context, activeWatchlist.symbols),
@@ -212,12 +236,12 @@ class WatchlistPage extends StatelessWidget {
                               const Icon(
                                 Icons.delete,
                                 size: 16,
-                                color: Colors.red,
+                                color: AppColors.loss,
                               ),
                               const SizedBox(width: 8),
                               Text(
                                 l10n.deleteWatchlist,
-                                style: const TextStyle(color: Colors.red),
+                                style: const TextStyle(color: AppColors.loss),
                               ),
                             ],
                           ),
@@ -327,7 +351,7 @@ class WatchlistPage extends StatelessWidget {
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.loss,
-              foregroundColor: Colors.white,
+              foregroundColor: AppColors.onPrimary,
             ),
             onPressed: () {
               context.read<WatchlistCubit>().deleteWatchlist(watchlistId);

@@ -26,12 +26,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
         ),
       );
     } catch (e) {
-      emit(
-        state.copyWith(
-          status: WatchlistStatus.error,
-          errorMessage: e.toString(),
-        ),
-      );
+      emit(state.copyWith(status: WatchlistStatus.error, errorMessage: e));
     }
   }
 
@@ -85,7 +80,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
       );
       return true;
     } catch (e) {
-      emit(state.copyWith(errorMessage: e.toString()));
+      emit(state.copyWith(errorMessage: e));
       return false;
     }
   }
@@ -118,7 +113,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
       );
       return true;
     } catch (e) {
-      emit(state.copyWith(errorMessage: e.toString()));
+      emit(state.copyWith(errorMessage: e));
       return false;
     }
   }
@@ -141,7 +136,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
         ),
       );
     } catch (e) {
-      emit(state.copyWith(errorMessage: e.toString()));
+      emit(state.copyWith(errorMessage: e));
     }
   }
 
@@ -150,7 +145,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
       final updatedList = await repository.addStock(watchlistId, symbol);
       emit(state.copyWith(watchlists: updatedList, clearErrorMessage: true));
     } catch (e) {
-      emit(state.copyWith(errorMessage: e.toString()));
+      emit(state.copyWith(errorMessage: e));
     }
   }
 
@@ -162,7 +157,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
       final updatedList = await repository.removeStock(watchlistId, symbol);
       emit(state.copyWith(watchlists: updatedList, clearErrorMessage: true));
     } catch (e) {
-      emit(state.copyWith(errorMessage: e.toString()));
+      emit(state.copyWith(errorMessage: e));
     }
   }
 
@@ -179,7 +174,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
       );
       emit(state.copyWith(watchlists: updatedList, clearErrorMessage: true));
     } catch (e) {
-      emit(state.copyWith(errorMessage: e.toString()));
+      emit(state.copyWith(errorMessage: e));
     }
   }
 }

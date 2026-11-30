@@ -8,19 +8,15 @@ import 'package:trading_app/features/market/domain/market_feed.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Modal bottom sheet for controlling debug settings, tick rate,
-/// performance overlay, locale selection, and feed state.
+/// performance overlay and feed reset.
 class DebugSheet extends StatefulWidget {
   final bool showPerformanceOverlay;
   final ValueChanged<bool>? onTogglePerformanceOverlay;
-  final Locale? currentLocale;
-  final ValueChanged<Locale>? onLocaleChanged;
 
   const DebugSheet({
     super.key,
     this.showPerformanceOverlay = false,
     this.onTogglePerformanceOverlay,
-    this.currentLocale,
-    this.onLocaleChanged,
   });
 
   @override
@@ -45,11 +41,14 @@ class _DebugSheetState extends State<DebugSheet> {
     final symbolCount = AppConstants.availableSymbols.length;
     final totalTicksPerSec = (_ticksPerSec * symbolCount).round();
     final isStressMode = _ticksPerSec >= 15;
-    final activeLocale = widget.currentLocale ?? const Locale('en', 'IN');
 
     return Padding(
       padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+        // Clear both the keyboard and the system gesture bar (review #76).
+        bottom:
+            MediaQuery.viewInsetsOf(context).bottom +
+            MediaQuery.viewPaddingOf(context).bottom +
+            16,
         top: 16,
         left: 16,
         right: 16,
@@ -69,6 +68,7 @@ class _DebugSheetState extends State<DebugSheet> {
                 ],
               ),
               IconButton(
+                tooltip: l10n.done,
                 icon: const Icon(Icons.close),
                 onPressed: () => Navigator.pop(context),
               ),
@@ -76,38 +76,6 @@ class _DebugSheetState extends State<DebugSheet> {
           ),
           const Divider(color: AppColors.border),
           const SizedBox(height: 8),
-
-          // Locale Selector
-          Text(l10n.selectLanguage, style: AppTypography.h3),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Expanded(
-                child: ChoiceChip(
-                  label: Text(l10n.englishIndia),
-                  selected: activeLocale.countryCode == 'IN',
-                  onSelected: (selected) {
-                    if (selected) {
-                      widget.onLocaleChanged?.call(const Locale('en', 'IN'));
-                    }
-                  },
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ChoiceChip(
-                  label: Text(l10n.englishUS),
-                  selected: activeLocale.countryCode == 'US',
-                  onSelected: (selected) {
-                    if (selected) {
-                      widget.onLocaleChanged?.call(const Locale('en', 'US'));
-                    }
-                  },
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
 
           // Tick Rate Controller
           Text(l10n.tickRateController, style: AppTypography.h3),

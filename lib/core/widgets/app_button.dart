@@ -27,7 +27,7 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bgColor = backgroundColor ?? AppColors.primary;
-    final fgColor = textColor ?? Colors.white;
+    final fgColor = textColor ?? AppColors.onPrimary;
 
     return SizedBox(
       width: double.infinity,
@@ -50,7 +50,7 @@ class AppButton extends StatelessWidget {
                 width: 24,
                 height: 24,
                 child: CircularProgressIndicator(
-                  color: Colors.white,
+                  color: AppColors.onPrimary,
                   strokeWidth: 2.5,
                 ),
               )

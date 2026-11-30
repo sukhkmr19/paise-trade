@@ -187,3 +187,28 @@ class ListHeader extends StatelessWidget {
     );
   }
 }
+
+/// BUY / SELL pill. Colour plus the word itself (not colour alone).
+class SidePill extends StatelessWidget {
+  final bool isBuy;
+  final String label;
+  const SidePill({super.key, required this.isBuy, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = isBuy ? AppColors.gain : AppColors.loss;
+    return Container(
+      width: 44,
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: isBuy ? AppColors.gainSubtle : AppColors.lossSubtle,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
+      child: Text(
+        label,
+        style: AppTypography.overline.copyWith(color: c, letterSpacing: 0.6),
+      ),
+    );
+  }
+}

@@ -16,7 +16,6 @@ class MyApp extends StatefulWidget {
   final FeedSimulationControls feedControls;
   final WatchlistRepository watchlistRepository;
   final PortfolioRepository portfolioRepository;
-  final Locale? initialLocale;
 
   const MyApp({
     super.key,
@@ -24,7 +23,6 @@ class MyApp extends StatefulWidget {
     required this.feedControls,
     required this.watchlistRepository,
     required this.portfolioRepository,
-    this.initialLocale,
   });
 
   @override
@@ -33,18 +31,10 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   bool _showPerformanceOverlay = false;
-  late Locale _currentLocale;
 
   @override
   void initState() {
     super.initState();
-    _currentLocale = widget.initialLocale ?? const Locale('en', 'IN');
-  }
-
-  void _changeLocale(Locale newLocale) {
-    setState(() {
-      _currentLocale = newLocale;
-    });
   }
 
   @override
@@ -81,7 +71,6 @@ class _MyAppState extends State<MyApp> {
           title: 'ApexTrader',
           debugShowCheckedModeBanner: false,
           showPerformanceOverlay: _showPerformanceOverlay,
-          locale: _currentLocale,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: [
             AppLocalizations.delegate,
@@ -89,8 +78,6 @@ class _MyAppState extends State<MyApp> {
           ],
           theme: AppTheme.dark(),
           home: MainNavigationScreen(
-            currentLocale: _currentLocale,
-            onLocaleChanged: _changeLocale,
             showPerformanceOverlay: _showPerformanceOverlay,
             onTogglePerformanceOverlay: (val) {
               setState(() {

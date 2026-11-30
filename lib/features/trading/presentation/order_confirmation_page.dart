@@ -1,17 +1,17 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/core/constants.dart';
 import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/core/money.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
+import 'package:trading_app/core/theme/app_spacing.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
-import 'package:trading_app/core/widgets/app_badge.dart';
 import 'package:trading_app/core/widgets/app_button.dart';
-import 'package:trading_app/core/widgets/app_card.dart';
+import 'package:trading_app/core/widgets/market_widgets.dart';
 import 'package:trading_app/features/portfolio/domain/order.dart';
 
-/// Screen displaying the order execution receipt confirmation.
-/// Uses common design tokens and reusable widgets ([AppCard], [AppBadge], [AppButton]).
+/// Order receipt. Plain scrollable layout (no IntrinsicHeight, review #32),
+/// pinned "Done" in a safe area.
 class OrderConfirmationPage extends StatelessWidget {
   final Order order;
   final int updatedWalletBalancePaise;
@@ -22,148 +22,144 @@ class OrderConfirmationPage extends StatelessWidget {
     required this.updatedWalletBalancePaise,
   });
 
+  static final DateFormat _time = DateFormat('d MMM yyyy, hh:mm:ss a');
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final isBuy = order.side == OrderSide.buy;
-    final themeColor = isBuy ? AppColors.gain : AppColors.loss;
-    final fullName = AppConstants.stockFullNames[order.symbol] ?? order.symbol;
-    final formattedDate = DateFormat('dd MMM yyyy, hh:mm:ss a')
-        .format(order.timestamp);
+    final color = isBuy ? AppColors.gain : AppColors.loss;
+    final name = AppConstants.stockFullNames[order.symbol] ?? order.symbol;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.orderReceipt, style: AppTypography.h2),
+        title: Text(l10n.orderReceipt),
         automaticallyImplyLeading: false,
       ),
-      // Scrollable so the receipt never overflows on small or landscape
-      // screens; spacers still centre it when there is room.
-      body: LayoutBuilder(
-        builder: (context, constraints) => SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: (constraints.maxHeight - 48).clamp(0, double.infinity),
-            ),
-            child: IntrinsicHeight(
-              child: Column(
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(AppSpace.xl),
                 children: [
-                  const Spacer(),
-
-                  // Success Icon Check
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: themeColor.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.check_circle_outline,
-                      size: 80,
-                      color: themeColor,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Execution Title
-                  Text(
-                    l10n.orderExecutedSuccessfully,
-                    style: AppTypography.h1,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-
-                  // Side Badge & Symbol
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      AppBadge(
-                        text: order.side.name.toUpperCase(),
-                        color: themeColor,
-                        fontSize: 12,
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: isBuy
+                              ? AppColors.gainSubtle
+                              : AppColors.lossSubtle,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.check,
+                          color: color,
+                          semanticLabel: l10n.orderExecutedSuccessfully,
+                        ),
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        '${order.quantity} Shares of ${order.symbol}',
-                        style: AppTypography.h2,
+                      const SizedBox(width: AppSpace.md),
+                      Expanded(
+                        child: Text(
+                          l10n.orderExecutedSuccessfully,
+                          style: AppTypography.h2,
+                        ),
                       ),
                     ],
                   ),
-                  Text(fullName, style: AppTypography.bodySmall),
-                  const SizedBox(height: 32),
-
-                  // Reusable AppCard for Receipt
-                  AppCard(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      children: [
-                        _buildReceiptRow(
-                          l10n.executedLtp,
-                          PaiseMoney.fromPaise(order.pricePaise).format(),
+                  const SizedBox(height: AppSpace.xl),
+                  Row(
+                    children: [
+                      SidePill(
+                        isBuy: isBuy,
+                        label: isBuy ? l10n.buy : l10n.sell,
+                      ),
+                      const SizedBox(width: AppSpace.sm),
+                      Expanded(
+                        child: Text(
+                          '${l10n.sharesCount(order.quantity)} · ${order.symbol}',
+                          style: AppTypography.h3,
                         ),
-                        const Divider(height: 24, color: AppColors.border),
-                        _buildReceiptRow(
-                          l10n.totalValue,
-                          PaiseMoney.fromPaise(order.totalValuePaise).format(),
-                          isBold: true,
-                        ),
-                        const Divider(height: 24, color: AppColors.border),
-                        _buildReceiptRow(
-                          l10n.updatedWalletBalance,
-                          PaiseMoney.fromPaise(updatedWalletBalancePaise)
-                              .format(),
-                        ),
-                        const Divider(height: 24, color: AppColors.border),
-                        _buildReceiptRow(
-                          l10n.timestamp,
-                          formattedDate,
-                          isSmall: true,
-                        ),
-                      ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpace.xxs),
+                  Text(name, style: AppTypography.bodySmall),
+                  const SizedBox(height: AppSpace.xl),
+                  Text(
+                    l10n.totalValue.toUpperCase(),
+                    style: AppTypography.overline,
+                  ),
+                  const SizedBox(height: AppSpace.xs),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      PaiseMoney.fromPaise(order.totalValuePaise).format(),
+                      style: AppTypography.display,
                     ),
                   ),
-
-                  const Spacer(),
-
-                  // Reusable AppButton
-                  AppButton(
-                    label: l10n.done,
-                    backgroundColor: themeColor,
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
+                  const SizedBox(height: AppSpace.xl),
+                  const Divider(),
+                  _Row(
+                    l10n.executedLtp,
+                    PaiseMoney.fromPaise(order.pricePaise).format(),
                   ),
+                  _Row(
+                    l10n.updatedWalletBalance,
+                    PaiseMoney.fromPaise(updatedWalletBalancePaise).format(),
+                  ),
+                  _Row(l10n.timestamp, _time.format(order.timestamp)),
+                  _Row('Order ID', order.id),
                 ],
               ),
             ),
-          ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.xl,
+                AppSpace.sm,
+                AppSpace.xl,
+                AppSpace.lg,
+              ),
+              child: AppButton(
+                label: l10n.done,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildReceiptRow(
-    String label,
-    String value, {
-    bool isBold = false,
-    bool isSmall = false,
-  }) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: isSmall ? AppTypography.caption : AppTypography.bodyMedium,
-        ),
-        Text(
-          value,
-          style: AppTypography.tabular(
-            isSmall
-                ? AppTypography.caption
-                : (isBold ? AppTypography.h3 : AppTypography.bodyLarge),
+class _Row extends StatelessWidget {
+  final String label;
+  final String value;
+  const _Row(this.label, this.value);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: AppTypography.bodySmall),
+          const SizedBox(width: AppSpace.lg),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: AppTypography.numSmall.copyWith(
+                color: AppColors.textPrimary,
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

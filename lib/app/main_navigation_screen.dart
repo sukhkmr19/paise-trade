@@ -16,15 +16,11 @@ import 'package:trading_app/features/watchlist/presentation/watchlist_page.dart'
 class MainNavigationScreen extends StatefulWidget {
   final bool showPerformanceOverlay;
   final ValueChanged<bool> onTogglePerformanceOverlay;
-  final Locale currentLocale;
-  final ValueChanged<Locale> onLocaleChanged;
 
   const MainNavigationScreen({
     super.key,
     required this.showPerformanceOverlay,
     required this.onTogglePerformanceOverlay,
-    required this.currentLocale,
-    required this.onLocaleChanged,
   });
 
   @override
@@ -62,8 +58,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         return MarketPage(
           showPerformanceOverlay: widget.showPerformanceOverlay,
           onTogglePerformanceOverlay: widget.onTogglePerformanceOverlay,
-          currentLocale: widget.currentLocale,
-          onLocaleChanged: widget.onLocaleChanged,
           onStockSelected: _openBuySellTicket,
         );
       case 1:

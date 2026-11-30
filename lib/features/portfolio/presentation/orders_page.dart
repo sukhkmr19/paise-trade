@@ -1,34 +1,40 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:trading_app/core/constants.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/core/l10n/l10n_extension.dart';
+import 'package:trading_app/core/l10n/user_message.dart';
 import 'package:trading_app/core/money.dart';
-import 'package:trading_app/core/theme/app_colors.dart';
+import 'package:trading_app/core/theme/app_spacing.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
-import 'package:trading_app/core/widgets/app_badge.dart';
-import 'package:trading_app/core/widgets/app_card.dart';
 import 'package:trading_app/core/widgets/app_empty_state.dart';
+import 'package:trading_app/core/widgets/error_banner.dart';
+import 'package:trading_app/core/widgets/market_widgets.dart';
 import 'package:trading_app/features/portfolio/domain/order.dart';
 import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
 
-/// Chronological order execution history log page.
-/// Uses common design tokens and reusable widgets ([AppCard], [AppBadge], [AppEmptyState]).
+/// Executed orders, newest first. Lazily built, keyed rows (review #16).
 class OrdersPage extends StatelessWidget {
   const OrdersPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.orderHistory, style: AppTypography.h2)),
+      appBar: AppBar(title: Text(l10n.orderHistory)),
       body: BlocBuilder<PortfolioCubit, PortfolioState>(
         builder: (context, state) {
+          final retry = context.read<PortfolioCubit>().loadPortfolio;
           if (state.isLoading && state.orders.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
-
+          if (state.orders.isEmpty && state.hasError) {
+            return AppEmptyState.error(
+              title: l10n.loadFailedTitle,
+              description: userMessage(l10n, state.error),
+              retryLabel: l10n.retry,
+              onRetry: retry,
+            );
+          }
           if (state.orders.isEmpty) {
             return AppEmptyState(
               icon: Icons.receipt_long_outlined,
@@ -36,16 +42,32 @@ class OrdersPage extends StatelessWidget {
               description: l10n.emptyOrdersDescription,
             );
           }
-
           final orders = state.orders;
-
-          return ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            itemCount: orders.length,
-            itemBuilder: (context, index) {
-              final order = orders[index];
-              return _OrderTile(order: order);
-            },
+          return Column(
+            children: [
+              if (state.hasError)
+                ErrorBanner(
+                  message: userMessage(l10n, state.error),
+                  actionLabel: l10n.retry,
+                  onAction: retry,
+                ),
+              ListHeader(
+                left: l10n.ordersCount(orders.length),
+                right: l10n.totalValue,
+              ),
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.only(bottom: AppSpace.xl),
+                  itemCount: orders.length,
+                  separatorBuilder: (_, _) => const Divider(
+                    indent: AppSpace.gutter,
+                    endIndent: AppSpace.gutter,
+                  ),
+                  itemBuilder: (context, i) =>
+                      OrderRow(key: ValueKey(orders[i].id), order: orders[i]),
+                ),
+              ),
+            ],
           );
         },
       ),
@@ -53,76 +75,56 @@ class OrdersPage extends StatelessWidget {
   }
 }
 
-class _OrderTile extends StatelessWidget {
+/// Order row: side pill + symbol, "qty x price", value, time.
+class OrderRow extends StatelessWidget {
   final Order order;
+  const OrderRow({super.key, required this.order});
 
-  const _OrderTile({required this.order});
+  // Shared formatter: not re-created per row per build (review #24).
+  static final DateFormat _time = DateFormat('d MMM, hh:mm a');
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isBuy = order.side == OrderSide.buy;
-    final sideColor = isBuy ? AppColors.gain : AppColors.loss;
-    final fullName = AppConstants.stockFullNames[order.symbol] ?? order.symbol;
-    final formattedDate = DateFormat('dd MMM yyyy, hh:mm a')
-        .format(order.timestamp);
-
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.gutter,
+        vertical: AppSpace.md,
+      ),
+      child: Row(
         children: [
-          // Top Row: Symbol & Reusable Side Badge vs Total Value
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  AppBadge(
-                    text: order.side.name.toUpperCase(),
-                    color: sideColor,
-                    fontSize: 11,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(order.symbol, style: AppTypography.h3),
-                ],
-              ),
-              Text(
-                PaiseMoney.fromPaise(order.totalValuePaise).format(),
-                style: AppTypography.tabular(AppTypography.h3),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-
-          // Middle Row: Full Name & Quantity @ Price
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  fullName,
-                  style: AppTypography.bodySmall,
+          SidePill(isBuy: isBuy, label: isBuy ? l10n.buy : l10n.sell),
+          const SizedBox(width: AppSpace.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(order.symbol, style: AppTypography.h3),
+                const SizedBox(height: AppSpace.xxs),
+                Text(
+                  '${l10n.sharesCount(order.quantity)} @ '
+                  '${PaiseMoney.fromPaise(order.pricePaise).format()}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                  style: AppTypography.numSmall,
                 ),
-              ),
-              Text(
-                '${order.quantity} Shares @ ${PaiseMoney.fromPaise(order.pricePaise).format()}',
-                style: AppTypography.bodyMedium.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: 8),
-          const Divider(height: 1, color: AppColors.border),
-          const SizedBox(height: 6),
-
-          // Timestamp Row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          const SizedBox(width: AppSpace.md),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text('Executed', style: AppTypography.caption),
-              Text(formattedDate, style: AppTypography.caption),
+              Text(
+                // Signed from the wallet's point of view: buy spends cash.
+                signedRupees(
+                  isBuy ? -order.totalValuePaise : order.totalValuePaise,
+                ),
+                style: AppTypography.num,
+              ),
+              const SizedBox(height: AppSpace.xxs),
+              Text(_time.format(order.timestamp), style: AppTypography.caption),
             ],
           ),
         ],

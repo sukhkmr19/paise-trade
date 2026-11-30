@@ -22,78 +22,68 @@ enum SortOption {
 
 /// Immutable state for [PortfolioCubit].
 class PortfolioState extends Equatable {
-  /// User's current wallet balance model.
   final Wallet wallet;
-
-  /// Current list of stock holdings positions.
   final List<Holding> holdings;
 
-  /// Chronological order execution history.
+  /// Newest first.
   final List<Order> orders;
-
-  /// Selected sorting option for displaying holdings.
   final SortOption sortOption;
-
-  /// Whether portfolio data is currently loading from storage.
   final bool isLoading;
 
-  /// Error message string if an operation failed, or null.
-  final String? errorMessage;
+  /// Last failure as a typed object (never a raw string); the UI maps it
+  /// to localized text (review #56).
+  final Object? error;
 
-  /// Creates a [PortfolioState] instance.
   const PortfolioState({
     this.wallet = const Wallet(),
     this.holdings = const [],
     this.orders = const [],
     this.sortOption = SortOption.pnlDesc,
     this.isLoading = false,
-    this.errorMessage,
+    this.error,
   });
 
-  /// Returns sorted list of holdings based on [sortOption] and live prices [ltpMap].
+  bool get hasError => error != null;
+
+  /// Holdings sorted by [sortOption] using live marks [ltpMap].
+  ///
+  /// Sort keys are computed once per holding (O(n)), then sorted, instead
+  /// of recomputing P&L inside the comparator (review #31). Ties break on
+  /// symbol so the order is stable between re-sorts.
   List<Holding> getSortedHoldings(Map<String, int> ltpMap) {
-    final list = List<Holding>.from(holdings);
-    switch (sortOption) {
-      case SortOption.pnlDesc:
-        list.sort((a, b) {
-          final ltpA = ltpMap[a.symbol] ?? a.avgCostPaise;
-          final ltpB = ltpMap[b.symbol] ?? b.avgCostPaise;
-          return b
-              .unrealizedPnLPaise(ltpB)
-              .compareTo(a.unrealizedPnLPaise(ltpA));
-        });
-        break;
-      case SortOption.pnlAsc:
-        list.sort((a, b) {
-          final ltpA = ltpMap[a.symbol] ?? a.avgCostPaise;
-          final ltpB = ltpMap[b.symbol] ?? b.avgCostPaise;
-          return a
-              .unrealizedPnLPaise(ltpA)
-              .compareTo(b.unrealizedPnLPaise(ltpB));
-        });
-        break;
-      case SortOption.symbolAsc:
-        list.sort((a, b) => a.symbol.compareTo(b.symbol));
-        break;
-      case SortOption.valueDesc:
-        list.sort((a, b) {
-          final ltpA = ltpMap[a.symbol] ?? a.avgCostPaise;
-          final ltpB = ltpMap[b.symbol] ?? b.avgCostPaise;
-          return b.currentValuePaise(ltpB).compareTo(a.currentValuePaise(ltpA));
-        });
-        break;
+    if (sortOption == SortOption.symbolAsc) {
+      return [...holdings]..sort((a, b) => a.symbol.compareTo(b.symbol));
     }
-    return list;
+    final keyed = [
+      for (final h in holdings)
+        (
+          h,
+          switch (sortOption) {
+            SortOption.valueDesc => h.currentValuePaise(
+              ltpMap[h.symbol] ?? h.avgCostPaise,
+            ),
+            _ => h.unrealizedPnLPaise(ltpMap[h.symbol] ?? h.avgCostPaise),
+          },
+        ),
+    ];
+    final asc = sortOption == SortOption.pnlAsc;
+    keyed.sort((a, b) {
+      final c = asc ? a.$2.compareTo(b.$2) : b.$2.compareTo(a.$2);
+      return c != 0 ? c : a.$1.symbol.compareTo(b.$1.symbol);
+    });
+    return [for (final k in keyed) k.$1];
   }
 
-  /// Creates a copy of [PortfolioState] with updated field values.
+  /// [clearError] must be explicit: changing the sort no longer silently
+  /// wipes an error (review #65).
   PortfolioState copyWith({
     Wallet? wallet,
     List<Holding>? holdings,
     List<Order>? orders,
     SortOption? sortOption,
     bool? isLoading,
-    String? errorMessage,
+    Object? error,
+    bool clearError = false,
   }) {
     return PortfolioState(
       wallet: wallet ?? this.wallet,
@@ -101,7 +91,7 @@ class PortfolioState extends Equatable {
       orders: orders ?? this.orders,
       sortOption: sortOption ?? this.sortOption,
       isLoading: isLoading ?? this.isLoading,
-      errorMessage: errorMessage,
+      error: clearError ? null : (error ?? this.error),
     );
   }
 
@@ -112,77 +102,64 @@ class PortfolioState extends Equatable {
     orders,
     sortOption,
     isLoading,
-    errorMessage,
+    error,
   ];
 }
 
-/// Cubit managing portfolio state (Wallet, Holdings, Orders, Sort).
+/// Portfolio state: wallet, holdings, orders, sort, errors.
 class PortfolioCubit extends Cubit<PortfolioState> {
-  /// Repository for portfolio storage and execution operations.
   final PortfolioRepository repository;
 
-  /// Creates a [PortfolioCubit] with [repository].
   PortfolioCubit({required this.repository}) : super(const PortfolioState());
 
-  /// Loads wallet, holdings, and order history from local storage.
+  /// One storage read for everything (review #8/#9).
   Future<void> loadPortfolio() async {
-    emit(state.copyWith(isLoading: true, errorMessage: null));
+    emit(state.copyWith(isLoading: true, clearError: true));
     try {
-      final wallet = await repository.getWallet();
-      final holdings = await repository.getHoldings();
-      final orders = await repository.getOrders();
+      final snap = await repository.getSnapshot();
       emit(
         state.copyWith(
-          wallet: wallet,
-          holdings: holdings,
-          orders: orders,
+          wallet: snap.wallet,
+          holdings: snap.holdings,
+          orders: snap.orders,
           isLoading: false,
         ),
       );
     } catch (e) {
-      emit(
-        state.copyWith(
-          isLoading: false,
-          errorMessage: 'Failed to load portfolio: ${e.toString()}',
-        ),
-      );
+      emit(state.copyWith(isLoading: false, error: e));
     }
   }
 
-  /// Updates the holdings sorting option.
-  void changeHoldingsSort(SortOption option) {
-    emit(state.copyWith(sortOption: option));
-  }
+  void changeHoldingsSort(SortOption option) =>
+      emit(state.copyWith(sortOption: option));
 
-  /// Executes a trade order (BUY or SELL) and reloads portfolio state.
+  /// Places a market order and refreshes state.
   ///
-  /// Returns the executed [Order] on success.
+  /// Concurrent calls are safe: the repository serialises them, and each
+  /// completes against the state left by the previous one (review #11).
   Future<Order> executeOrder({
     required String symbol,
     required OrderSide side,
     required int quantity,
     required int pricePaise,
   }) async {
-    emit(state.copyWith(isLoading: true, errorMessage: null));
+    emit(state.copyWith(isLoading: true, clearError: true));
     try {
-      final Order executedOrder;
-      if (side == OrderSide.buy) {
-        executedOrder = await repository.placeBuyOrder(
-          symbol: symbol,
-          quantity: quantity,
-          pricePaise: pricePaise,
-        );
-      } else {
-        executedOrder = await repository.placeSellOrder(
-          symbol: symbol,
-          quantity: quantity,
-          pricePaise: pricePaise,
-        );
-      }
+      final order = side == OrderSide.buy
+          ? await repository.placeBuyOrder(
+              symbol: symbol,
+              quantity: quantity,
+              pricePaise: pricePaise,
+            )
+          : await repository.placeSellOrder(
+              symbol: symbol,
+              quantity: quantity,
+              pricePaise: pricePaise,
+            );
       await loadPortfolio();
-      return executedOrder;
+      return order;
     } catch (e) {
-      emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
+      emit(state.copyWith(isLoading: false, error: e));
       rethrow;
     }
   }

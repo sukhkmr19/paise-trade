@@ -44,7 +44,20 @@ class InsufficientSharesException implements Exception {
 ///
 /// Ensures offline-first atomic persistence where wallet balance, holdings positions,
 /// and order execution records are mutated and stored together in local storage.
+/// Everything the portfolio screens need, read from storage in one go.
+class PortfolioSnapshot {
+  final Wallet wallet;
+  final List<Holding> holdings;
+
+  /// Newest first.
+  final List<Order> orders;
+  const PortfolioSnapshot(this.wallet, this.holdings, this.orders);
+}
+
 abstract class PortfolioRepository {
+  /// Wallet, holdings and orders from a single storage read (review #8/#9).
+  Future<PortfolioSnapshot> getSnapshot();
+
   /// Retrieves the current wallet balance record.
   Future<Wallet> getWallet();
 
