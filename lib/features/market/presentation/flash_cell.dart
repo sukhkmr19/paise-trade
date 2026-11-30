@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:trading_app/core/theme/app_colors.dart';
+import 'package:trading_app/core/theme/app_spacing.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 
-/// Animated widget that flashes its background color briefly when a quote updates.
+/// Briefly tints its background on a price tick: gain colour when the price
+/// rose, loss colour when it fell, fading out over [AppMotion.flash].
 ///
-/// Flashes green (`Colors.green.withValues(alpha: 0.22)`) when price increases (`dir > 0`).
-/// Flashes red (`Colors.red.withValues(alpha: 0.22)`) when price decreases (`dir < 0`).
-/// Smoothly fades back to transparent over 300ms.
+/// Allocation-free per tick: one controller and one curve are created in
+/// [initState]; a tick only swaps the start colour and restarts the
+/// controller. Honors the OS "reduce motion" setting (no flash).
 class FlashCell extends StatefulWidget {
   final Quote quote;
   final Widget child;
@@ -13,49 +16,49 @@ class FlashCell extends StatefulWidget {
   const FlashCell({super.key, required this.quote, required this.child});
 
   @override
-  State<FlashCell> createState() => _FlashCellState();
+  State<FlashCell> createState() => FlashCellState();
 }
 
-class _FlashCellState extends State<FlashCell>
+@visibleForTesting
+class FlashCellState extends State<FlashCell>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<Color?> _colorAnimation;
+  late final AnimationController _controller;
+  late final CurvedAnimation _curve;
+  Color _from = Colors.transparent;
   int _lastSeq = -1;
+
+  /// Current tint (exposed for tests).
+  Color get currentColor =>
+      Color.lerp(_from, Colors.transparent, _curve.value) ?? Colors.transparent;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 250),
+      duration: AppMotion.flash,
+      value: 1, // start "faded out"
     );
-    _colorAnimation = ColorTween(
-      begin: Colors.transparent,
-      end: Colors.transparent,
-    ).animate(_controller);
+    _curve = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
     _lastSeq = widget.quote.seq;
   }
 
   @override
   void didUpdateWidget(FlashCell oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.quote.seq != _lastSeq && widget.quote.dir != 0) {
-      _lastSeq = widget.quote.seq;
-      final flashColor = widget.quote.dir > 0
-          ? Colors.green.withValues(alpha: 0.22)
-          : Colors.red.withValues(alpha: 0.22);
-
-      _colorAnimation = ColorTween(
-        begin: flashColor,
-        end: Colors.transparent,
-      ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
-
-      _controller.forward(from: 0.0);
-    }
+    final q = widget.quote;
+    if (q.seq == _lastSeq || q.dir == 0) return;
+    _lastSeq = q.seq;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
+    _from = (q.dir > 0 ? AppColors.gain : AppColors.loss).withValues(
+      alpha: 0.28,
+    );
+    _controller.forward(from: 0);
   }
 
   @override
   void dispose() {
+    _curve.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -63,16 +66,14 @@ class _FlashCellState extends State<FlashCell>
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: _colorAnimation,
-      builder: (context, child) {
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: _colorAnimation.value,
-            borderRadius: BorderRadius.circular(4),
-          ),
-          child: child,
-        );
-      },
+      animation: _curve,
+      builder: (context, child) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: currentColor,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+        ),
+        child: child,
+      ),
       child: widget.child,
     );
   }

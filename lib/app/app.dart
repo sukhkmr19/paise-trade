@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/app/main_navigation_screen.dart';
+import 'package:trading_app/core/theme/app_theme.dart';
 import 'package:trading_app/features/market/domain/market_feed.dart';
 import 'package:trading_app/features/portfolio/domain/portfolio_repository.dart';
 import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
@@ -86,18 +87,7 @@ class _MyAppState extends State<MyApp> {
             AppLocalizations.delegate,
             ...GlobalMaterialLocalizations.delegates,
           ],
-          theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: const Color(0xFF0F6E56),
-              brightness: Brightness.dark,
-            ),
-            useMaterial3: true,
-            scaffoldBackgroundColor: const Color(0xFF161614),
-            cardTheme: const CardThemeData(
-              color: Color(0xFF1F1F1C),
-              elevation: 0,
-            ),
-          ),
+          theme: AppTheme.dark(),
           home: MainNavigationScreen(
             currentLocale: _currentLocale,
             onLocaleChanged: _changeLocale,

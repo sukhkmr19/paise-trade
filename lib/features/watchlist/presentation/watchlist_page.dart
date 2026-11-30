@@ -1,14 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:trading_app/core/constants.dart';
 import 'package:trading_app/core/l10n/l10n_extension.dart';
-import 'package:trading_app/core/money.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
+import 'package:trading_app/features/market/presentation/quote_tile.dart';
+import 'package:trading_app/core/theme/app_spacing.dart';
 import 'package:trading_app/core/widgets/app_card.dart';
 import 'package:trading_app/core/widgets/app_empty_state.dart';
-import 'package:trading_app/features/market/domain/market_feed.dart';
-import 'package:trading_app/features/market/domain/quote.dart';
 import 'package:trading_app/features/watchlist/presentation/stock_picker_sheet.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_cubit.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_state.dart';
@@ -65,7 +63,8 @@ class WatchlistPage extends StatelessWidget {
                             _showStockPicker(context, activeWatchlist.symbols),
                       )
                     : ReorderableListView.builder(
-                        padding: const EdgeInsets.only(bottom: 80, top: 8),
+                        padding: const EdgeInsets.only(bottom: 96),
+                        buildDefaultDragHandles: false,
                         itemCount: activeWatchlist.symbols.length,
                         onReorderItem: (oldIndex, newIndex) {
                           context.read<WatchlistCubit>().reorderStocks(
@@ -81,37 +80,36 @@ class WatchlistPage extends StatelessWidget {
                             direction: DismissDirection.endToStart,
                             background: Container(
                               alignment: Alignment.centerRight,
-                              padding: const EdgeInsets.only(right: 20),
-                              color: AppColors.loss,
-                              child: const Icon(
-                                Icons.delete,
-                                color: Colors.white,
+                              padding: const EdgeInsets.only(
+                                right: AppSpace.xl,
+                              ),
+                              color: AppColors.lossSubtle,
+                              child: Text(
+                                l10n.remove,
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: AppColors.loss,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
-                            onDismissed: (_) {
-                              context
-                                  .read<WatchlistCubit>()
-                                  .removeStockFromWatchlist(
-                                    activeWatchlist.id,
-                                    symbol,
-                                  );
-                            },
-                            child: WatchlistStockRowTile(
-                              key: ValueKey('stock_row_$symbol'),
-                              symbol: symbol,
-                              onTap: () {
-                                if (onTapStock != null) {
-                                  onTapStock!(symbol);
-                                }
-                              },
-                              onRemove: () {
-                                context
-                                    .read<WatchlistCubit>()
-                                    .removeStockFromWatchlist(
-                                      activeWatchlist.id,
-                                      symbol,
-                                    );
-                              },
+                            onDismissed: (_) => _removeWithUndo(
+                              context,
+                              activeWatchlist.id,
+                              symbol,
+                              index,
+                            ),
+                            child: DecoratedBox(
+                              decoration: const BoxDecoration(
+                                border: Border(
+                                  bottom: BorderSide(color: AppColors.border),
+                                ),
+                              ),
+                              child: WatchlistStockRowTile(
+                                key: ValueKey('stock_row_$symbol'),
+                                symbol: symbol,
+                                index: index,
+                                onTap: () => onTapStock?.call(symbol),
+                              ),
                             ),
                           );
                         },
@@ -128,6 +126,9 @@ class WatchlistPage extends StatelessWidget {
           final activeSymbols = state.activeWatchlist?.symbols ?? [];
 
           return FloatingActionButton.extended(
+            backgroundColor: AppColors.primary,
+            foregroundColor: AppColors.onPrimary,
+            elevation: 0,
             key: const ValueKey('add_stocks_fab'),
             onPressed: () => _showStockPicker(context, activeSymbols),
             icon: const Icon(Icons.add),
@@ -166,7 +167,9 @@ class WatchlistPage extends StatelessWidget {
             key: ValueKey('tab_${watchlist.id}'),
             selected: isSelected,
             label: Text(watchlist.name),
-            selectedColor: AppColors.primary.withValues(alpha: 0.3),
+            side: BorderSide(
+              color: isSelected ? AppColors.textSecondary : AppColors.border,
+            ),
             onSelected: (_) {
               context.read<WatchlistCubit>().selectWatchlist(watchlist.id);
             },
@@ -225,6 +228,36 @@ class WatchlistPage extends StatelessWidget {
         },
       ),
     );
+  }
+
+  /// Removes immediately (the swipe already happened) and offers undo,
+  /// restoring the stock at its original position.
+  Future<void> _removeWithUndo(
+    BuildContext context,
+    String watchlistId,
+    String symbol,
+    int index,
+  ) async {
+    final cubit = context.read<WatchlistCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+    await cubit.removeStockFromWatchlist(watchlistId, symbol);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('$symbol removed'),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () async {
+              await cubit.addStockToWatchlist(watchlistId, symbol);
+              final list = cubit.state.watchlists
+                  .firstWhere((w) => w.id == watchlistId)
+                  .symbols;
+              await cubit.reorderStocks(watchlistId, list.length - 1, index);
+            },
+          ),
+        ),
+      );
   }
 
   void _showStockPicker(BuildContext context, List<String> currentSymbols) {
@@ -364,91 +397,36 @@ class WatchlistPage extends StatelessWidget {
   }
 }
 
-/// Individual Stock Tile in Watchlist with Live Prices and Remove Action.
+/// Watchlist row: the shared live [QuoteTile] plus a drag handle.
+/// Removal is by swipe (with undo), so the row stays uncluttered.
 class WatchlistStockRowTile extends StatelessWidget {
   final String symbol;
+  final int index;
   final VoidCallback onTap;
-  final VoidCallback onRemove;
 
   const WatchlistStockRowTile({
     super.key,
     required this.symbol,
+    required this.index,
     required this.onTap,
-    required this.onRemove,
   });
 
   @override
   Widget build(BuildContext context) {
-    final fullName = AppConstants.stockFullNames[symbol] ?? symbol;
-
-    return AppCard(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      padding: EdgeInsets.zero,
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: ValueListenableBuilder<Quote>(
-          valueListenable: context.read<MarketFeed>().watch(symbol),
-          builder: (context, quote, _) {
-            final isPositive = quote.changePaise > 0;
-            final isNegative = quote.changePaise < 0;
-            final signText = isPositive ? '+' : (isNegative ? '-' : '');
-
-            final changeColor = isPositive
-                ? AppColors.gain
-                : (isNegative ? AppColors.loss : AppColors.textSecondary);
-
-            return Row(
-              children: [
-                // Drag Reorder Handle
-                const Icon(Icons.drag_handle, color: AppColors.textMuted),
-                const SizedBox(width: 12),
-                // Stock Symbol & Full Name
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(symbol, style: AppTypography.h3),
-                      const SizedBox(height: 2),
-                      Text(
-                        fullName,
-                        style: AppTypography.bodySmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-                // Live Price & Change %
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      PaiseMoney.fromPaise(quote.ltpPaise).format(),
-                      style: AppTypography.tabular(
-                        AppTypography.h3.copyWith(color: changeColor),
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '$signText${PaiseMoney.fromPaise(quote.changePaise.abs()).format()} (${quote.changePercent.abs().toStringAsFixed(2)}%)',
-                      style: AppTypography.tabular(
-                        AppTypography.bodySmall.copyWith(
-                          color: changeColor,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close, size: 18),
-                  color: AppColors.textMuted,
-                  onPressed: onRemove,
-                ),
-              ],
-            );
-          },
+    return QuoteTile(
+      symbol: symbol,
+      showRange: false,
+      onTap: (_) => onTap(),
+      trailing: ReorderableDragStartListener(
+        index: index,
+        child: const Padding(
+          padding: EdgeInsets.all(AppSpace.xs),
+          child: Icon(
+            Icons.drag_indicator,
+            size: 20,
+            color: AppColors.textMuted,
+            semanticLabel: 'Reorder',
+          ),
         ),
       ),
     );

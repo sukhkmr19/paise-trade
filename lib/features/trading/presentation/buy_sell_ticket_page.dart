@@ -6,6 +6,9 @@ import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/core/money.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
+import 'package:trading_app/features/market/presentation/flash_cell.dart';
+import 'package:trading_app/core/widgets/market_widgets.dart';
+import 'package:trading_app/core/theme/app_spacing.dart';
 import 'package:trading_app/core/widgets/app_button.dart';
 import 'package:trading_app/core/widgets/app_text_field.dart';
 import 'package:trading_app/features/market/domain/market_feed.dart';
@@ -20,8 +23,13 @@ import 'package:trading_app/features/trading/presentation/order_error_text.dart'
 /// Uses common components ([AppButton], [AppTextField]) and design tokens.
 class BuySellTicketPage extends StatefulWidget {
   final String symbol;
+  final ScrollController? scrollController;
 
-  const BuySellTicketPage({super.key, required this.symbol});
+  const BuySellTicketPage({
+    super.key,
+    required this.symbol,
+    this.scrollController,
+  });
 
   /// Displays the ticket as a Draggable Scrollable Modal Bottom Sheet.
   static Future<Order?> showAsModalSheet(
@@ -45,7 +53,10 @@ class BuySellTicketPage extends StatefulWidget {
                   top: Radius.circular(20),
                 ),
               ),
-              child: BuySellTicketPage(symbol: symbol),
+              child: BuySellTicketPage(
+                symbol: symbol,
+                scrollController: scrollController,
+              ),
             );
           },
         );
@@ -133,95 +144,235 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
     }
   }
 
+  void _setQty(int q) {
+    final text = q <= 0 ? '' : '$q';
+    _qtyController.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final portfolioCubit = context.watch<PortfolioCubit>();
     final portfolioState = portfolioCubit.state;
-
-    final availableWalletPaise = portfolioState.wallet.balancePaise;
-    final fullName =
-        AppConstants.stockFullNames[widget.symbol] ?? widget.symbol;
-
+    final cash = portfolioState.wallet.balancePaise;
+    final name = AppConstants.stockFullNames[widget.symbol] ?? widget.symbol;
     final isBuy = _selectedSide == OrderSide.buy;
-    final themeColor = isBuy ? AppColors.gain : AppColors.loss;
+    final sideColor = isBuy ? AppColors.gain : AppColors.loss;
+    final heldQty =
+        portfolioState.holdings
+            .where((h) => h.symbol == widget.symbol)
+            .firstOrNull
+            ?.quantity ??
+        0;
 
-    // Get held quantity for this stock
-    final holding = portfolioState.holdings
-        .where((h) => h.symbol == widget.symbol)
-        .firstOrNull;
-    final heldQty = holding?.quantity ?? 0;
+    return ValueListenableBuilder<Quote>(
+      valueListenable: context.read<MarketFeed>().watch(widget.symbol),
+      builder: (context, quote, _) {
+        final ltp = quote.ltpPaise;
+        final raw = _qtyController.text.trim();
+        final qty = int.tryParse(raw) ?? 0;
+        final orderValue = qty * ltp;
+        final rejection = _validator.validate(
+          side: _selectedSide,
+          quantity: qty,
+          ltpPaise: ltp,
+          balancePaise: cash,
+          heldQuantity: heldQty,
+        );
+        final error = raw.isEmpty
+            ? l10n.invalidQuantity
+            : (rejection == null ? null : rejectionText(l10n, rejection));
+        final maxQty = isBuy ? (ltp == 0 ? 0 : cash ~/ ltp) : heldQty;
+        final cashAfter = isBuy ? cash - orderValue : cash + orderValue;
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-        top: 12,
-        left: 20,
-        right: 20,
-      ),
-      child: ValueListenableBuilder<Quote>(
-        valueListenable: context.read<MarketFeed>().watch(widget.symbol),
-        builder: (context, quote, _) {
-          final liveLtp = quote.ltpPaise;
-          final qty = int.tryParse(_qtyController.text.trim()) ?? 0;
-          final orderValuePaise = qty * liveLtp;
-
-          // Inline validation: same domain rules as at submit time.
-          final rejection = _validator.validate(
-            side: _selectedSide,
-            quantity: qty,
-            ltpPaise: liveLtp,
-            balancePaise: availableWalletPaise,
-            heldQuantity: heldQty,
-          );
-          final inlineError = _qtyController.text.trim().isEmpty
-              ? l10n.invalidQuantity
-              : (rejection == null ? null : rejectionText(l10n, rejection));
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Drag Handle
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    color: AppColors.border,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
+        return Column(
+          children: [
+            Expanded(
+              child: ListView(
+                controller: widget.scrollController,
+                padding: EdgeInsets.fromLTRB(
+                  AppSpace.xl,
+                  AppSpace.md,
+                  AppSpace.xl,
+                  AppSpace.lg,
                 ),
-              ),
-
-              // Stock Symbol Header & Live Price
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.borderStrong,
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.lg),
+                  // Header: identity left, live price right.
+                  Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(widget.symbol, style: AppTypography.h1),
-                      Text(fullName, style: AppTypography.bodySmall),
-                    ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        PaiseMoney.fromPaise(liveLtp).format(),
-                        style: AppTypography.tabular(
-                          AppTypography.h1.copyWith(color: themeColor),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(widget.symbol, style: AppTypography.h2),
+                            const SizedBox(height: AppSpace.xxs),
+                            Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.bodySmall,
+                            ),
+                          ],
                         ),
                       ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          FlashCell(
+                            quote: quote,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpace.xs,
+                              ),
+                              child: Text(
+                                PaiseMoney.fromPaise(ltp).format(),
+                                style: AppTypography.num.copyWith(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: AppSpace.xxs),
+                          ChangeText(
+                            changePaise: quote.changePaise,
+                            changePercent: quote.changePercent,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpace.xl),
+                  _SideToggle(
+                    isBuy: isBuy,
+                    buyLabel: l10n.buy,
+                    sellLabel: l10n.sell,
+                    onChanged: (buy) => setState(() {
+                      _selectedSide = buy ? OrderSide.buy : OrderSide.sell;
+                    }),
+                  ),
+                  const SizedBox(height: AppSpace.xl),
+                  Text(
+                    l10n.quantity.toUpperCase(),
+                    style: AppTypography.overline,
+                  ),
+                  const SizedBox(height: AppSpace.sm),
+                  Row(
+                    children: [
+                      _StepButton(
+                        icon: Icons.remove,
+                        tooltip: 'Decrease quantity',
+                        onPressed: qty > 1 ? () => _setQty(qty - 1) : null,
+                      ),
+                      const SizedBox(width: AppSpace.sm),
+                      Expanded(
+                        child: TextField(
+                          controller: _qtyController,
+                          textAlign: TextAlign.center,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(7),
+                          ],
+                          style: AppTypography.num.copyWith(fontSize: 20),
+                          decoration: InputDecoration(
+                            hintText: '0',
+                            isDense: true,
+                            // Error is shown below as a full-width banner.
+                            enabledBorder: error != null && raw.isNotEmpty
+                                ? OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.md,
+                                    ),
+                                    borderSide: const BorderSide(
+                                      color: AppColors.loss,
+                                    ),
+                                  )
+                                : null,
+                          ),
+                          onChanged: (_) => setState(() {}),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpace.sm),
+                      _StepButton(
+                        icon: Icons.add,
+                        tooltip: 'Increase quantity',
+                        onPressed: () => _setQty(qty + 1),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpace.md),
+                  Wrap(
+                    spacing: AppSpace.sm,
+                    children: [
+                      for (final q in const [1, 5, 10, 25])
+                        ActionChip(
+                          label: Text('$q'),
+                          onPressed: () => _setQty(q),
+                        ),
+                      ActionChip(
+                        label: Text('Max · $maxQty'),
+                        onPressed: maxQty > 0 ? () => _setQty(maxQty) : null,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpace.lg),
+                  AnimatedSwitcher(
+                    duration: AppMotion.fast,
+                    child: error == null
+                        ? const SizedBox(width: double.infinity)
+                        : _ErrorBanner(key: ValueKey(error), text: error),
+                  ),
+                  const SizedBox(height: AppSpace.md),
+                  _InfoRow(
+                    label: 'Market price',
+                    value: PaiseMoney.fromPaise(ltp).format(),
+                  ),
+                  _InfoRow(
+                    label: isBuy ? l10n.availableBalance : 'Held quantity',
+                    value: isBuy
+                        ? PaiseMoney.fromPaise(cash).format()
+                        : '$heldQty',
+                  ),
+                  _InfoRow(
+                    label: 'Cash after order',
+                    value: error != null
+                        ? '—'
+                        : PaiseMoney.fromPaise(cashAfter).format(),
+                    muted: error != null,
+                  ),
+                  const Divider(height: AppSpace.xl),
+                  Row(
+                    children: [
                       Text(
-                        '${quote.changePaise >= 0 ? '+' : ''}${PaiseMoney.fromPaise(quote.changePaise).format()} (${quote.changePercent.toStringAsFixed(2)}%)',
-                        style: AppTypography.tabular(
-                          AppTypography.bodySmall.copyWith(
-                            color: quote.changePaise >= 0
-                                ? AppColors.gain
-                                : AppColors.loss,
-                            fontWeight: FontWeight.w600,
+                        l10n.estimatedOrderValue,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const Spacer(),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            PaiseMoney.fromPaise(orderValue).format(),
+                            style: AppTypography.display.copyWith(fontSize: 24),
                           ),
                         ),
                       ),
@@ -229,134 +380,193 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                   ),
                 ],
               ),
-              const Divider(height: 24, color: AppColors.border),
-
-              // Side Toggle: BUY / SELL Segmented Button
-              Row(
+            ),
+            // Pinned action area.
+            Container(
+              padding: EdgeInsets.fromLTRB(
+                AppSpace.xl,
+                AppSpace.md,
+                AppSpace.xl,
+                AppSpace.md + MediaQuery.of(context).viewPadding.bottom,
+              ),
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: AppColors.border)),
+              ),
+              child: Column(
                 children: [
-                  Expanded(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: isBuy
-                            ? AppColors.gain
-                            : AppColors.cardSurface,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _selectedSide = OrderSide.buy;
-                        });
-                      },
-                      child: Text(l10n.buy, style: AppTypography.h3),
-                    ),
+                  AppButton(
+                    label: isBuy ? l10n.confirmBuyOrder : l10n.confirmSellOrder,
+                    backgroundColor: sideColor,
+                    textColor: AppColors.background,
+                    isLoading: _isSubmitting,
+                    onPressed: error == null && !_isSubmitting
+                        ? () => _submit(qty, portfolioCubit)
+                        : null,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: !isBuy
-                            ? AppColors.loss
-                            : AppColors.cardSurface,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _selectedSide = OrderSide.sell;
-                        });
-                      },
-                      child: Text(l10n.sell, style: AppTypography.h3),
-                    ),
+                  const SizedBox(height: AppSpace.sm),
+                  Text(
+                    'Market order · executes at the price when you confirm',
+                    style: AppTypography.caption,
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
 
-              // Buying Power / Holding Qty Banner
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.cardSurface,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      isBuy ? l10n.availableBalance : 'Shares Held',
-                      style: AppTypography.bodySmall,
-                    ),
-                    Text(
-                      isBuy
-                          ? PaiseMoney.fromPaise(availableWalletPaise).format()
-                          : '$heldQty Shares',
-                      style: AppTypography.h3,
-                    ),
-                  ],
+/// Two-segment Buy / Sell control. Selected side gets its direction colour;
+/// the label also changes weight, so it does not rely on colour alone.
+class _SideToggle extends StatelessWidget {
+  final bool isBuy;
+  final String buyLabel;
+  final String sellLabel;
+  final ValueChanged<bool> onChanged;
+
+  const _SideToggle({
+    required this.isBuy,
+    required this.buyLabel,
+    required this.sellLabel,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    Widget seg(String label, bool buy) {
+      final selected = isBuy == buy;
+      final color = buy ? AppColors.gain : AppColors.loss;
+      return Expanded(
+        child: Semantics(
+          selected: selected,
+          button: true,
+          child: GestureDetector(
+            onTap: () => onChanged(buy),
+            child: AnimatedContainer(
+              duration: AppMotion.fast,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selected ? color : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppRadius.md - 2),
+              ),
+              child: Text(
+                label,
+                style: AppTypography.h3.copyWith(
+                  color: selected
+                      ? AppColors.background
+                      : AppColors.textSecondary,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  letterSpacing: 1,
                 ),
               ),
-              const SizedBox(height: 20),
+            ),
+          ),
+        ),
+      );
+    }
 
-              // Reusable Quantity AppTextField
-              AppTextField(
-                controller: _qtyController,
-                labelText: l10n.quantityShares,
-                hintText: 'Enter quantity',
-                errorText: inlineError,
-                suffixText: 'shares',
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                onChanged: (_) {
-                  setState(() {});
-                },
-              ),
-              const SizedBox(height: 20),
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceRaised,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Row(children: [seg(buyLabel, true), seg(sellLabel, false)]),
+    );
+  }
+}
 
-              // Order Value Summary Row
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: themeColor.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
+class _StepButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  const _StepButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton.outlined(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      icon: Icon(icon, size: 20),
+      style: IconButton.styleFrom(
+        fixedSize: const Size(48, 48),
+        side: const BorderSide(color: AppColors.borderStrong),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final bool muted;
+  const _InfoRow({
+    required this.label,
+    required this.value,
+    this.muted = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.xs + 1),
+      child: Row(
+        children: [
+          Text(label, style: AppTypography.bodySmall),
+          const Spacer(),
+          Text(
+            value,
+            style: AppTypography.numSmall.copyWith(
+              color: muted ? AppColors.textMuted : AppColors.textPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ErrorBanner extends StatelessWidget {
+  final String text;
+  const _ErrorBanner({super.key, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(AppSpace.md),
+        decoration: BoxDecoration(
+          color: AppColors.lossSubtle,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: AppColors.loss.withValues(alpha: 0.5)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.error_outline, size: 18, color: AppColors.loss),
+            const SizedBox(width: AppSpace.sm),
+            Expanded(
+              child: Text(
+                text,
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.textPrimary,
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(l10n.estimatedOrderValue, style: AppTypography.h3),
-                    Text(
-                      PaiseMoney.fromPaise(orderValuePaise).format(),
-                      style: AppTypography.tabular(
-                        AppTypography.h2.copyWith(color: themeColor),
-                      ),
-                    ),
-                  ],
-                ),
               ),
-              const SizedBox(height: 20),
-
-              // Reusable AppButton with double-tap guard
-              AppButton(
-                label: isBuy ? l10n.confirmBuyOrder : l10n.confirmSellOrder,
-                backgroundColor: themeColor,
-                isLoading: _isSubmitting,
-                onPressed: inlineError == null && !_isSubmitting
-                    ? () => _submit(qty, portfolioCubit)
-                    : null,
-              ),
-              const SizedBox(height: 10),
-            ],
-          );
-        },
+            ),
+          ],
+        ),
       ),
     );
   }

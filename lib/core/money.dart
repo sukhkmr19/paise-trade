@@ -14,14 +14,15 @@ class PaiseMoney implements Comparable<PaiseMoney> {
   double get rupees => paise / 100.0;
 
   /// Formats paise as Indian currency (e.g. ₹2,945.35).
-  String format() {
-    final formatter = NumberFormat.currency(
-      locale: 'en_IN',
-      symbol: '₹',
-      decimalDigits: 2,
-    );
-    return formatter.format(rupees);
-  }
+  // One shared formatter: format() runs several times per tick, so it must
+  // not allocate a NumberFormat each call.
+  static final NumberFormat _inr = NumberFormat.currency(
+    locale: 'en_IN',
+    symbol: '₹',
+    decimalDigits: 2,
+  );
+
+  String format() => _inr.format(rupees);
 
   PaiseMoney operator +(PaiseMoney other) =>
       PaiseMoney.fromPaise(paise + other.paise);

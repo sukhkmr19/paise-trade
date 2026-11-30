@@ -6,6 +6,8 @@ import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/core/money.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
+import 'package:trading_app/core/widgets/market_widgets.dart';
+import 'package:trading_app/core/theme/app_spacing.dart';
 import 'package:trading_app/core/widgets/app_card.dart';
 import 'package:trading_app/core/widgets/app_empty_state.dart';
 import 'package:trading_app/features/market/domain/market_feed.dart';
@@ -55,20 +57,6 @@ class HoldingsPage extends StatelessWidget {
         },
       ),
     );
-  }
-}
-
-String _getSortOptionLabel(BuildContext context, SortOption option) {
-  final l10n = context.l10n;
-  switch (option) {
-    case SortOption.pnlDesc:
-      return l10n.sortPnlDesc;
-    case SortOption.pnlAsc:
-      return l10n.sortPnlAsc;
-    case SortOption.symbolAsc:
-      return l10n.sortSymbolAsc;
-    case SortOption.valueDesc:
-      return l10n.sortValueDesc;
   }
 }
 
@@ -125,6 +113,7 @@ class _HoldingsListState extends State<_HoldingsList> {
 
   void _resortIfChanged() {
     if (widget.state.sortOption == SortOption.symbolAsc) return;
+    if (!TickerMode.valuesOf(context).enabled) return; // tab not visible
     final next = _computeOrder();
     final changed =
         next.length != _ordered.length ||
@@ -136,82 +125,67 @@ class _HoldingsListState extends State<_HoldingsList> {
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
-    final l10n = context.l10n;
     return RefreshIndicator(
       onRefresh: () => context.read<PortfolioCubit>().loadPortfolio(),
       child: CustomScrollView(
         slivers: [
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.gutter,
+              AppSpace.sm,
+              AppSpace.gutter,
+              AppSpace.md,
+            ),
             sliver: SliverToBoxAdapter(
-              child: Column(
+              child: AggregateSummaryCard(
+                holdings: state.holdings,
+                cashPaise: state.wallet.balancePaise,
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
+              child: Row(
                 children: [
-                  AggregateSummaryCard(holdings: state.holdings),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Positions (${state.holdings.length})',
-                        style: AppTypography.h3,
+                  for (final (option, label) in const [
+                    (SortOption.pnlDesc, 'Top P&L'),
+                    (SortOption.pnlAsc, 'Worst P&L'),
+                    (SortOption.valueDesc, 'Value'),
+                    (SortOption.symbolAsc, 'Name'),
+                  ]) ...[
+                    ChoiceChip(
+                      label: Text(label),
+                      selected: state.sortOption == option,
+                      side: BorderSide(
+                        color: state.sortOption == option
+                            ? AppColors.textSecondary
+                            : AppColors.border,
                       ),
-                      PopupMenuButton<SortOption>(
-                        initialValue: state.sortOption,
-                        onSelected: (option) {
-                          context.read<PortfolioCubit>().changeHoldingsSort(
-                            option,
-                          );
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: AppColors.border),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.sort, size: 16),
-                              const SizedBox(width: 4),
-                              Text(
-                                _getSortOptionLabel(context, state.sortOption),
-                                style: AppTypography.bodySmall,
-                              ),
-                              const Icon(Icons.arrow_drop_down, size: 16),
-                            ],
-                          ),
-                        ),
-                        itemBuilder: (context) => [
-                          PopupMenuItem(
-                            value: SortOption.pnlDesc,
-                            child: Text(l10n.sortPnlDesc),
-                          ),
-                          PopupMenuItem(
-                            value: SortOption.pnlAsc,
-                            child: Text(l10n.sortPnlAsc),
-                          ),
-                          PopupMenuItem(
-                            value: SortOption.symbolAsc,
-                            child: Text(l10n.sortSymbolAsc),
-                          ),
-                          PopupMenuItem(
-                            value: SortOption.valueDesc,
-                            child: Text(l10n.sortValueDesc),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                      onSelected: (_) => context
+                          .read<PortfolioCubit>()
+                          .changeHoldingsSort(option),
+                    ),
+                    const SizedBox(width: AppSpace.sm),
+                  ],
                 ],
               ),
             ),
           ),
+          SliverToBoxAdapter(
+            child: ListHeader(
+              left: 'Positions (${state.holdings.length})',
+              right: 'Value / P&L',
+            ),
+          ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            sliver: SliverList.builder(
+            padding: const EdgeInsets.only(bottom: AppSpace.xl),
+            sliver: SliverList.separated(
+              separatorBuilder: (_, _) => const Divider(
+                indent: AppSpace.gutter,
+                endIndent: AppSpace.gutter,
+              ),
               itemCount: _ordered.length,
               itemBuilder: (context, i) {
                 final holding = _ordered[i];
@@ -232,7 +206,8 @@ class _HoldingsListState extends State<_HoldingsList> {
   }
 }
 
-/// Single holding position list row displaying live values and P&L.
+/// Holding row: symbol, qty x avg, LTP | current value, P&L (Rs and %).
+/// Listens only to its own symbol.
 class _HoldingRowTile extends StatelessWidget {
   final Holding holding;
   final VoidCallback onTap;
@@ -245,57 +220,78 @@ class _HoldingRowTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-
     return RepaintBoundary(
-      child: ValueListenableBuilder<Quote>(
-        valueListenable: context.read<MarketFeed>().watch(holding.symbol),
-        builder: (context, quote, child) {
-          final liveLtpPaise = quote.ltpPaise;
-          final currentValuePaise = holding.currentValuePaise(liveLtpPaise);
-          final pnlPaise = holding.unrealizedPnLPaise(liveLtpPaise);
-          final pnlPercent = holding.unrealizedPnLPercent(liveLtpPaise);
-
-          final isProfit = pnlPaise >= 0;
-          final pnlColor = isProfit ? AppColors.gain : AppColors.loss;
-
-          return AppCard(
-            onTap: onTap,
-            child: Column(
-              children: [
-                // Top Row: Symbol + Current Market Value
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(holding.symbol, style: AppTypography.h2),
-                    Text(
-                      PaiseMoney.fromPaise(currentValuePaise).format(),
-                      style: AppTypography.tabular(AppTypography.h2),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.gutter,
+            vertical: AppSpace.md,
+          ),
+          child: ValueListenableBuilder<Quote>(
+            valueListenable: context.read<MarketFeed>().watch(holding.symbol),
+            builder: (context, quote, _) {
+              final ltp = quote.ltpPaise;
+              final pnl = holding.unrealizedPnLPaise(ltp);
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(holding.symbol, style: AppTypography.h3),
+                        const SizedBox(height: AppSpace.xxs),
+                        Text(
+                          '${holding.quantity} qty · avg '
+                          '${PaiseMoney.fromPaise(holding.avgCostPaise).format()}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.numSmall,
+                        ),
+                        const SizedBox(height: AppSpace.xxs),
+                        Text(
+                          'LTP ${PaiseMoney.fromPaise(ltp).format()}',
+                          style: AppTypography.numSmall.copyWith(
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-
-                // Bottom Row: Qty & Avg Cost vs Live P&L
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '${holding.quantity} Shares @ ${l10n.avgCost} ${PaiseMoney.fromPaise(holding.avgCostPaise).format()}',
-                      style: AppTypography.bodySmall,
-                    ),
-                    Text(
-                      '${isProfit ? '+' : ''}${PaiseMoney.fromPaise(pnlPaise).format()} (${pnlPercent.toStringAsFixed(2)}%)',
-                      style: AppTypography.tabular(
-                        AppTypography.h3.copyWith(color: pnlColor),
+                  ),
+                  const SizedBox(width: AppSpace.md),
+                  Flexible(
+                    child: Align(
+                      alignment: Alignment.topRight,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              PaiseMoney.fromPaise(
+                                holding.currentValuePaise(ltp),
+                              ).format(),
+                              style: AppTypography.num,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpace.xxs),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: ChangeText(
+                              changePaise: pnl,
+                              changePercent: holding.unrealizedPnLPercent(ltp),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        },
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
       ),
     );
   }

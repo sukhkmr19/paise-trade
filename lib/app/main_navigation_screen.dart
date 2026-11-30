@@ -84,7 +84,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     return Scaffold(
       body: IndexedStack(
         index: _selectedIndex,
-        children: List.generate(4, (index) => _buildLazyTabChild(index)),
+        children: List.generate(
+          4,
+          // Hidden tabs stop animating (flash tickers) while off-screen.
+          (index) => TickerMode(
+            enabled: index == _selectedIndex,
+            child: _buildLazyTabChild(index),
+          ),
+        ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,

@@ -126,9 +126,10 @@ class _DebugSheetState extends State<DebugSheet> {
             divisions: 19,
             label: '${_ticksPerSec.round()} ticks/sec/stock',
             activeColor: isStressMode ? AppColors.loss : AppColors.primary,
-            onChanged: (val) {
+            onChanged: (val) => setState(() => _ticksPerSec = val),
+            // Restart the feed timer once, when the drag ends.
+            onChangeEnd: (val) {
               setState(() {
-                _ticksPerSec = val;
                 context.read<FeedSimulationControls>().ticksPerSecPerStock = val
                     .round();
               });

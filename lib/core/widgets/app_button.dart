@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
+import 'package:trading_app/core/theme/app_spacing.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 
 /// Common Reusable Action Button Component for **ApexTrader**.
@@ -30,14 +31,17 @@ class AppButton extends StatelessWidget {
 
     return SizedBox(
       width: double.infinity,
-      height: 50,
+      height: 52,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
           backgroundColor: bgColor,
           foregroundColor: fgColor,
-          disabledBackgroundColor: bgColor.withValues(alpha: 0.5),
+          // Disabled reads as disabled by colour AND contrast, not opacity.
+          disabledBackgroundColor: AppColors.surfaceRaised,
+          disabledForegroundColor: AppColors.textMuted,
+          elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
         ),
         onPressed: isLoading ? null : onPressed,
@@ -60,8 +64,9 @@ class AppButton extends StatelessWidget {
                   Text(
                     label,
                     style: AppTypography.h3.copyWith(
-                      color: fgColor,
-                      fontWeight: FontWeight.bold,
+                      color: onPressed == null ? AppColors.textMuted : fgColor,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.6,
                     ),
                   ),
                 ],

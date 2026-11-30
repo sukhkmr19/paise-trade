@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:trading_app/core/widgets/market_widgets.dart';
 import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/features/market/data/mock_price_feed.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
@@ -112,8 +113,13 @@ void main() {
         expect(find.text('RELIANCE'), findsOneWidget);
         expect(find.text('Reliance Industries Ltd'), findsOneWidget);
         expect(find.text('₹2,945.35'), findsOneWidget);
-        expect(find.textContaining('H: ₹2,945.35'), findsOneWidget);
-        expect(find.textContaining('L: ₹2,945.35'), findsOneWidget);
+        // Day range is drawn as a bar (with a semantics label) instead of text.
+        expect(find.byType(DayRangeBar), findsOneWidget);
+        expect(
+          find.text('+₹0.00  0.00%'),
+          findsNothing,
+        ); // zero change: no sign
+        expect(find.text('₹0.00  0.00%'), findsOneWidget);
 
         await tester.tap(find.byType(QuoteTile));
         expect(tappedSymbol, equals('RELIANCE'));
@@ -129,7 +135,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('ApexTrader'), findsOneWidget);
-      expect(find.text('Live'), findsOneWidget);
+      expect(find.text('LIVE'), findsOneWidget);
       expect(find.text('RELIANCE'), findsOneWidget);
       expect(find.text('TCS'), findsOneWidget);
     });
