@@ -1,128 +1,73 @@
 import 'dart:convert';
 
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trading_app/core/constants.dart';
 
+/// Thin, versioned JSON store over SharedPreferences.
+///
+/// * One key per aggregate: watchlists, and the whole portfolio
+///   (wallet + holdings + orders) under ONE key, so a single write either
+///   lands completely or not at all.
+/// * Single source of truth: data is read from exactly where it is written.
+/// * Corrupt or unknown data never crashes the app; it falls back to defaults.
 class LocalStore {
   static const String watchlistsKey = 'v1_watchlists';
   static const String portfolioKey = 'v1_portfolio';
 
   final SharedPreferences prefs;
-  final FlutterSecureStorage secureStorage;
 
-  LocalStore({
-    required this.prefs,
-    this.secureStorage = const FlutterSecureStorage(),
-  });
+  LocalStore({required this.prefs});
 
-  static Future<LocalStore> create({
-    SharedPreferences? prefs,
-    FlutterSecureStorage? secureStorage,
-  }) async {
-    final p = prefs ?? await SharedPreferences.getInstance();
-    final s = secureStorage ?? const FlutterSecureStorage();
-    return LocalStore(prefs: p, secureStorage: s);
-  }
+  static Future<LocalStore> create({SharedPreferences? prefs}) async =>
+      LocalStore(prefs: prefs ?? await SharedPreferences.getInstance());
 
-  // --- Watch Lists ---
+  Future<bool> saveWatchLists(Map<String, dynamic> data) =>
+      _write(watchlistsKey, data);
 
-  /// Saves watchlists data under `v1_watchlists`.
-  Future<bool> saveWatchLists(Map<String, dynamic> watchlistsData) async {
-    try {
-      final jsonString = jsonEncode(watchlistsData);
-      return await prefs.setString(watchlistsKey, jsonString);
-    } catch (e) {
-      return false;
-    }
-  }
-
-  /// Loads watchlists data from `v1_watchlists` with safe fallback.
   Future<Map<String, dynamic>> loadWatchlists({
     Map<String, dynamic>? fallback,
-  }) async {
-    final defaultFallback =
-        fallback ??
-        {
-          'Watchlist 1': ['RELIANCE', 'TCS', 'INFY', 'HDFCBANK', 'ICICIBANK'],
-        };
-    try {
-      final raw = prefs.getString(watchlistsKey);
-      if (raw != null && raw.isNotEmpty) {
-        final decoded = jsonDecode(raw);
-        if (decoded is Map<String, dynamic>) {
-          return decoded;
-        }
-      }
-    } catch (_) {
-      // Safe decode fallback
-    }
-    return defaultFallback;
+  }) async =>
+      _read(watchlistsKey) ??
+      fallback ??
+      {
+        'Watchlist 1': ['RELIANCE', 'TCS', 'INFY', 'HDFCBANK', 'ICICIBANK'],
+      };
+
+  Future<bool> savePortfolio(Map<String, dynamic> data) =>
+      _write(portfolioKey, data);
+
+  Future<Map<String, dynamic>> loadPortfolio({
+    Map<String, dynamic>? fallback,
+  }) async =>
+      _read(portfolioKey) ??
+      fallback ??
+      {
+        'balancePaise': AppConstants.startingWalletBalancePaise,
+        'holdings': <Map<String, dynamic>>[],
+        'orders': <Map<String, dynamic>>[],
+      };
+
+  Future<void> clearAll() async {
+    await prefs.remove(watchlistsKey);
+    await prefs.remove(portfolioKey);
   }
 
-  // --- Portfolio ---
-
-  /// Saves portfolio (wallet, holdings, order history) atomically under `v1_portfolio`.
-  Future<bool> savePortfolio(Map<String, dynamic> portfolioData) async {
+  Future<bool> _write(String key, Map<String, dynamic> data) async {
     try {
-      final jsonString = jsonEncode(portfolioData);
-      final prefsResult = await prefs.setString(portfolioKey, jsonString);
-      try {
-        await secureStorage
-            .write(key: portfolioKey, value: jsonString)
-            .timeout(const Duration(milliseconds: 100), onTimeout: () {});
-      } catch (_) {
-        // Secure storage fallback if unavailable in environment
-      }
-      return prefsResult;
-    } catch (e) {
+      return await prefs.setString(key, jsonEncode(data));
+    } catch (_) {
       return false;
     }
   }
 
-  /// Loads portfolio data from `v1_portfolio` with safe fallback.
-  Future<Map<String, dynamic>> loadPortfolio({
-    Map<String, dynamic>? fallback,
-  }) async {
-    final defaultFallback =
-        fallback ??
-        {
-          'walletPaise': AppConstants.startingWalletBalancePaise,
-          'holdings': <Map<String, dynamic>>[],
-          'orders': <Map<String, dynamic>>[],
-        };
+  Map<String, dynamic>? _read(String key) {
     try {
-      String? raw;
-      try {
-        raw = await secureStorage
-            .read(key: portfolioKey)
-            .timeout(const Duration(milliseconds: 100), onTimeout: () => null);
-      } catch (_) {}
-
-      raw ??= prefs.getString(portfolioKey);
-
-      if (raw != null && raw.isNotEmpty) {
-        final decoded = jsonDecode(raw);
-        if (decoded is Map<String, dynamic>) {
-          return decoded;
-        }
-      }
+      final raw = prefs.getString(key);
+      if (raw == null || raw.isEmpty) return null;
+      final decoded = jsonDecode(raw);
+      return decoded is Map<String, dynamic> ? decoded : null;
     } catch (_) {
-      // Safe decode fallback
+      return null; // corrupt data -> caller falls back to defaults
     }
-    return defaultFallback;
-  }
-
-  /// Clears all stored versioned keys.
-  Future<void> clearAll() async {
-    try {
-      await prefs.remove(watchlistsKey);
-      await prefs.remove(portfolioKey);
-      try {
-        await secureStorage
-            .delete(key: portfolioKey)
-            .timeout(const Duration(milliseconds: 100), onTimeout: () {});
-      } catch (_) {}
-    } catch (_) {}
   }
 }

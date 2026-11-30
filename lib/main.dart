@@ -16,7 +16,7 @@ void main() async {
   // Initialize and start the real-time local price feed engine
   final feed = PriceFeed.instance..start();
 
-  // Initialize local persistent storage (SharedPreferences + FlutterSecureStorage)
+  // Initialize local persistent storage (SharedPreferences)
   final localStore = await LocalStore.create();
 
   // Instantiates data repositories (Data Layer)

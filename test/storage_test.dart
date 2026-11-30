@@ -36,7 +36,7 @@ void main() {
 
     test('Loads default portfolio fallback when empty', () async {
       final portfolio = await store.loadPortfolio();
-      expect(portfolio['walletPaise'], equals(100000000));
+      expect(portfolio['balancePaise'], equals(100000000));
       expect(portfolio['holdings'], isEmpty);
       expect(portfolio['orders'], isEmpty);
     });
@@ -65,7 +65,7 @@ void main() {
       await store.saveWatchLists({
         'Watchlist 1': ['TCS'],
       });
-      await store.savePortfolio({'walletPaise': 500000});
+      await store.savePortfolio({'balancePaise': 500000});
 
       await store.clearAll();
 
@@ -74,7 +74,7 @@ void main() {
       expect(watchlists['Watchlist 1'], contains('RELIANCE'));
 
       final portfolio = await store.loadPortfolio();
-      expect(portfolio['walletPaise'], equals(100000000));
+      expect(portfolio['balancePaise'], equals(100000000));
     });
   });
 }

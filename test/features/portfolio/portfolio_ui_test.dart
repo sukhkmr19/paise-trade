@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trading_app/core/l10n/l10n_extension.dart';
@@ -14,43 +13,6 @@ import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart
 import 'package:trading_app/features/trading/presentation/buy_sell_ticket_page.dart';
 import 'package:trading_app/features/market/domain/market_feed.dart';
 
-class TestSecureStorage extends FlutterSecureStorage {
-  const TestSecureStorage();
-
-  @override
-  Future<String?> read({
-    required String key,
-    AppleOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    MacOsOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async => null;
-
-  @override
-  Future<void> write({
-    required String key,
-    required String? value,
-    AppleOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    MacOsOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async {}
-
-  @override
-  Future<void> delete({
-    required String key,
-    AppleOptions? iOptions,
-    AndroidOptions? aOptions,
-    LinuxOptions? lOptions,
-    WebOptions? webOptions,
-    MacOsOptions? mOptions,
-    WindowsOptions? wOptions,
-  }) async {}
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -63,10 +25,7 @@ void main() {
     PriceFeed.instance.pause();
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    localStore = LocalStore(
-      prefs: prefs,
-      secureStorage: const TestSecureStorage(),
-    );
+    localStore = LocalStore(prefs: prefs);
     repository = PortfolioRepositoryImpl(localStore: localStore);
     portfolioCubit = PortfolioCubit(repository: repository);
   });
