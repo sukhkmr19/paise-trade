@@ -16,41 +16,50 @@ void main() {
     repository = PortfolioRepositoryImpl(localStore: localStore);
   });
 
-  test('Initial state: wallet balance is ₹10,00,000 (100,000,000 paise)', () async {
-    final wallet = await repository.getWallet();
-    final holdings = await repository.getHoldings();
-    final orders = await repository.getOrders();
+  test(
+    'Initial state: wallet balance is ₹10,00,000 (100,000,000 paise)',
+    () async {
+      final wallet = await repository.getWallet();
+      final holdings = await repository.getHoldings();
+      final orders = await repository.getOrders();
 
-    expect(wallet.balancePaise, equals(100000000));
-    expect(holdings, isEmpty);
-    expect(orders, isEmpty);
-  });
+      expect(wallet.balancePaise, equals(100000000));
+      expect(holdings, isEmpty);
+      expect(orders, isEmpty);
+    },
+  );
 
-  test('placeBuyOrder deducts wallet balance, adds holding, and appends order', () async {
-    // Buy 10 shares of RELIANCE @ ₹2,900.00 (290,000 paise) = 2,900,000 paise total order value
-    final order = await repository.placeBuyOrder(
-      symbol: 'RELIANCE',
-      quantity: 10,
-      pricePaise: 290000,
-    );
+  test(
+    'placeBuyOrder deducts wallet balance, adds holding, and appends order',
+    () async {
+      // Buy 10 shares of RELIANCE @ ₹2,900.00 (290,000 paise) = 2,900,000 paise total order value
+      final order = await repository.placeBuyOrder(
+        symbol: 'RELIANCE',
+        quantity: 10,
+        pricePaise: 290000,
+      );
 
-    expect(order.symbol, equals('RELIANCE'));
-    expect(order.side, equals(OrderSide.buy));
-    expect(order.quantity, equals(10));
+      expect(order.symbol, equals('RELIANCE'));
+      expect(order.side, equals(OrderSide.buy));
+      expect(order.quantity, equals(10));
 
-    final wallet = await repository.getWallet();
-    final holdings = await repository.getHoldings();
-    final orders = await repository.getOrders();
+      final wallet = await repository.getWallet();
+      final holdings = await repository.getHoldings();
+      final orders = await repository.getOrders();
 
-    expect(wallet.balancePaise, equals(100000000 - 2900000)); // 97,100,000 paise
-    expect(holdings.length, equals(1));
-    expect(holdings.first.symbol, equals('RELIANCE'));
-    expect(holdings.first.quantity, equals(10));
-    expect(holdings.first.totalCostPaise, equals(2900000));
+      expect(
+        wallet.balancePaise,
+        equals(100000000 - 2900000),
+      ); // 97,100,000 paise
+      expect(holdings.length, equals(1));
+      expect(holdings.first.symbol, equals('RELIANCE'));
+      expect(holdings.first.quantity, equals(10));
+      expect(holdings.first.totalCostPaise, equals(2900000));
 
-    expect(orders.length, equals(1));
-    expect(orders.first.symbol, equals('RELIANCE'));
-  });
+      expect(orders.length, equals(1));
+      expect(orders.first.symbol, equals('RELIANCE'));
+    },
+  );
 
   test('placeBuyOrder throws InsufficientBalanceException when funds are insufficient', () async {
     expect(
@@ -87,7 +96,10 @@ void main() {
     // Balance = (100,000,000 - 2,000,000) + 1,000,000 = 99,000,000 paise
     expect(wallet.balancePaise, equals(99000000));
     expect(holdings.first.quantity, equals(6));
-    expect(holdings.first.totalCostPaise, equals(1200000)); // 2,000,000 - 800,000
+    expect(
+      holdings.first.totalCostPaise,
+      equals(1200000),
+    ); // 2,000,000 - 800,000
 
     // 3. Sell remaining 6 shares
     await repository.placeSellOrder(

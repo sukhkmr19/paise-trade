@@ -6,7 +6,7 @@ import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/app_card.dart';
 import 'package:trading_app/core/widgets/app_empty_state.dart';
-import 'package:trading_app/features/market/data/mock_price_feed.dart';
+import 'package:trading_app/features/market/domain/market_feed.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 import 'package:trading_app/features/portfolio/domain/holding.dart';
 import 'package:trading_app/features/portfolio/presentation/aggregate_summary_card.dart';
@@ -58,12 +58,12 @@ class HoldingsPage extends StatelessWidget {
           return AnimatedBuilder(
             // Rebuild sorted list when any held price ticks
             animation: Listenable.merge(
-              symbols.map((s) => PriceFeed.instance.watch(s)).toList(),
+              symbols.map((s) => context.read<MarketFeed>().watch(s)).toList(),
             ),
             builder: (context, _) {
               final ltpMap = <String, int>{};
               for (final s in symbols) {
-                ltpMap[s] = PriceFeed.instance.latest(s).ltpPaise;
+                ltpMap[s] = context.read<MarketFeed>().latest(s).ltpPaise;
               }
 
               final sortedHoldings = state.getSortedHoldings(ltpMap);
@@ -190,7 +190,7 @@ class _HoldingRowTile extends StatelessWidget {
 
     return RepaintBoundary(
       child: ValueListenableBuilder<Quote>(
-        valueListenable: PriceFeed.instance.watch(holding.symbol),
+        valueListenable: context.read<MarketFeed>().watch(holding.symbol),
         builder: (context, quote, child) {
           final liveLtpPaise = quote.ltpPaise;
           final currentValuePaise = holding.currentValuePaise(liveLtpPaise);

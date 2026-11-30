@@ -7,7 +7,7 @@ import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/app_card.dart';
 import 'package:trading_app/core/widgets/app_empty_state.dart';
-import 'package:trading_app/features/market/data/mock_price_feed.dart';
+import 'package:trading_app/features/market/domain/market_feed.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 import 'package:trading_app/features/watchlist/presentation/stock_picker_sheet.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_cubit.dart';
@@ -386,7 +386,7 @@ class WatchlistStockRowTile extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: ValueListenableBuilder<Quote>(
-          valueListenable: PriceFeed.instance.watch(symbol),
+          valueListenable: context.read<MarketFeed>().watch(symbol),
           builder: (context, quote, _) {
             final isPositive = quote.changePaise > 0;
             final isNegative = quote.changePaise < 0;

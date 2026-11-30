@@ -4,9 +4,10 @@ import 'package:trading_app/core/money.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/app_card.dart';
-import 'package:trading_app/features/market/data/mock_price_feed.dart';
+import 'package:trading_app/features/market/domain/market_feed.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 import 'package:trading_app/features/market/presentation/flash_cell.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Represents a stock row tile in the Market Overview screen.
 /// Uses common design tokens and [AppCard] for consistent styling.
@@ -24,7 +25,7 @@ class QuoteTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return RepaintBoundary(
       child: ValueListenableBuilder<Quote>(
-        valueListenable: PriceFeed.instance.watch(symbol),
+        valueListenable: context.read<MarketFeed>().watch(symbol),
         builder: (context, quote, child) {
           final isPositive = quote.changePaise > 0;
           final isNegative = quote.changePaise < 0;

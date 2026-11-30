@@ -8,7 +8,7 @@ import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/app_button.dart';
 import 'package:trading_app/core/widgets/app_text_field.dart';
-import 'package:trading_app/features/market/data/mock_price_feed.dart';
+import 'package:trading_app/features/market/domain/market_feed.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 import 'package:trading_app/features/portfolio/domain/order.dart';
 import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
@@ -95,7 +95,7 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
         right: 20,
       ),
       child: ValueListenableBuilder<Quote>(
-        valueListenable: PriceFeed.instance.watch(widget.symbol),
+        valueListenable: context.read<MarketFeed>().watch(widget.symbol),
         builder: (context, quote, _) {
           final liveLtp = quote.ltpPaise;
           final qty = int.tryParse(_qtyController.text.trim()) ?? 0;

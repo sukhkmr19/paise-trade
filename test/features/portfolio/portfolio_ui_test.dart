@@ -12,6 +12,7 @@ import 'package:trading_app/features/portfolio/presentation/holdings_page.dart';
 import 'package:trading_app/features/portfolio/presentation/orders_page.dart';
 import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
 import 'package:trading_app/features/trading/presentation/buy_sell_ticket_page.dart';
+import 'package:trading_app/features/market/domain/market_feed.dart';
 
 class TestSecureStorage extends FlutterSecureStorage {
   const TestSecureStorage();
@@ -25,8 +26,7 @@ class TestSecureStorage extends FlutterSecureStorage {
     WebOptions? webOptions,
     MacOsOptions? mOptions,
     WindowsOptions? wOptions,
-  }) async =>
-      null;
+  }) async => null;
 
   @override
   Future<void> write({
@@ -76,20 +76,30 @@ void main() {
   });
 
   Widget createWidgetUnderTest(Widget child) {
-    return MaterialApp(
-      locale: const Locale('en', 'IN'),
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      home: Scaffold(
-        body: BlocProvider<PortfolioCubit>.value(
-          value: portfolioCubit,
-          child: child,
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<MarketFeed>.value(value: PriceFeed.instance),
+        RepositoryProvider<FeedSimulationControls>.value(
+          value: PriceFeed.instance,
+        ),
+      ],
+      child: MaterialApp(
+        locale: const Locale('en', 'IN'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(
+          body: BlocProvider<PortfolioCubit>.value(
+            value: portfolioCubit,
+            child: child,
+          ),
         ),
       ),
     );
   }
 
-  testWidgets('HoldingsPage displays empty state when portfolio is empty', (tester) async {
+  testWidgets('HoldingsPage displays empty state when portfolio is empty', (
+    tester,
+  ) async {
     await repository.getWallet(); // ensure store initialized
     await portfolioCubit.loadPortfolio();
 
@@ -99,7 +109,9 @@ void main() {
     expect(find.text('No Holdings Yet'), findsOneWidget);
   });
 
-  testWidgets('OrdersPage displays empty state when order history is empty', (tester) async {
+  testWidgets('OrdersPage displays empty state when order history is empty', (
+    tester,
+  ) async {
     await repository.getWallet();
     await portfolioCubit.loadPortfolio();
 
@@ -109,26 +121,29 @@ void main() {
     expect(find.text('No Orders Placed Yet'), findsOneWidget);
   });
 
-  testWidgets('BuySellTicketPage allows placing Buy order and updating holdings/orders', (tester) async {
-    await repository.getWallet();
-    await portfolioCubit.loadPortfolio();
+  testWidgets(
+    'BuySellTicketPage allows placing Buy order and updating holdings/orders',
+    (tester) async {
+      await repository.getWallet();
+      await portfolioCubit.loadPortfolio();
 
-    await tester.pumpWidget(createWidgetUnderTest(
-      const BuySellTicketPage(symbol: 'RELIANCE'),
-    ));
-    await tester.pump();
+      await tester.pumpWidget(
+        createWidgetUnderTest(const BuySellTicketPage(symbol: 'RELIANCE')),
+      );
+      await tester.pump();
 
-    expect(find.text('RELIANCE'), findsWidgets);
-    expect(find.text('CONFIRM BUY ORDER'), findsOneWidget);
+      expect(find.text('RELIANCE'), findsWidgets);
+      expect(find.text('CONFIRM BUY ORDER'), findsOneWidget);
 
-    // Tap submit buy order
-    await tester.tap(find.text('CONFIRM BUY ORDER'));
-    await tester.pump();
+      // Tap submit buy order
+      await tester.tap(find.text('CONFIRM BUY ORDER'));
+      await tester.pump();
 
-    // Verify executed state in cubit
-    expect(portfolioCubit.state.holdings.length, equals(1));
-    expect(portfolioCubit.state.holdings.first.symbol, equals('RELIANCE'));
-    expect(portfolioCubit.state.orders.length, equals(1));
-    expect(portfolioCubit.state.orders.first.side, equals(OrderSide.buy));
-  });
+      // Verify executed state in cubit
+      expect(portfolioCubit.state.holdings.length, equals(1));
+      expect(portfolioCubit.state.holdings.first.symbol, equals('RELIANCE'));
+      expect(portfolioCubit.state.orders.length, equals(1));
+      expect(portfolioCubit.state.orders.first.side, equals(OrderSide.buy));
+    },
+  );
 }

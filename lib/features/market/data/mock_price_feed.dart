@@ -4,9 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:trading_app/core/constants.dart';
+import 'package:trading_app/features/market/domain/market_feed.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 
-class PriceFeed with WidgetsBindingObserver {
+/// Simulated market data feed (random walk) implementing [MarketFeed].
+class PriceFeed with WidgetsBindingObserver
+    implements MarketFeed, FeedSimulationControls {
   static PriceFeed? _instance;
 
   static PriceFeed get instance => _instance ??= PriceFeed._internal();
@@ -69,6 +72,7 @@ class PriceFeed with WidgetsBindingObserver {
   }
 
   /// Resets all quotes to their initial seed prices and sequence 0.
+  @override
   void reset() {
     _pending.clear();
     for (final symbol in AppConstants.symbols) {
@@ -87,8 +91,10 @@ class PriceFeed with WidgetsBindingObserver {
     }
   }
 
+  @override
   int get ticksPerSecPerStock => _ticksPerSecPerStock;
 
+  @override
   set ticksPerSecPerStock(int value) {
     final clamped = value.clamp(1, 20);
     if (_ticksPerSecPerStock != clamped) {
@@ -102,6 +108,7 @@ class PriceFeed with WidgetsBindingObserver {
   bool get isRunning => _isRunning;
 
   /// Returns value listenable for symbol.
+  @override
   ValueListenable<Quote> watch(String symbol) {
     final notifier = _quotes[symbol];
     if (notifier == null) {
@@ -111,6 +118,7 @@ class PriceFeed with WidgetsBindingObserver {
   }
 
   /// Returns the latest quote for [symbol].
+  @override
   Quote latest(String symbol) {
     if (_pending.containsKey(symbol)) {
       return _pending[symbol]!;

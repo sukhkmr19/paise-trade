@@ -20,10 +20,7 @@ void main() {
       const liveLtp = 300000;
       expect(holding.currentValuePaise(liveLtp), equals(3000000)); // ₹30,000.00
       expect(holding.unrealizedPnLPaise(liveLtp), equals(54650)); // ₹546.50
-      expect(
-        holding.unrealizedPnLPercent(liveLtp),
-        closeTo(1.855, 0.001),
-      );
+      expect(holding.unrealizedPnLPercent(liveLtp), closeTo(1.855, 0.001));
     });
 
     test('Holding JSON serialization & deserialization', () {

@@ -21,13 +21,12 @@ void main() {
     });
 
     test('copyWith updates fields correctly', () {
-      const model = Watchlist(
-        id: 'w_1',
-        name: 'Tech Stocks',
-        symbols: ['TCS'],
-      );
+      const model = Watchlist(id: 'w_1', name: 'Tech Stocks', symbols: ['TCS']);
 
-      final updated = model.copyWith(name: 'New Name', symbols: ['TCS', 'INFY']);
+      final updated = model.copyWith(
+        name: 'New Name',
+        symbols: ['TCS', 'INFY'],
+      );
       expect(updated.id, equals('w_1'));
       expect(updated.name, equals('New Name'));
       expect(updated.symbols, equals(['TCS', 'INFY']));

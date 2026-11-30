@@ -3,8 +3,9 @@ import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/core/money.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
-import 'package:trading_app/features/market/data/mock_price_feed.dart';
+import 'package:trading_app/features/market/domain/market_feed.dart';
 import 'package:trading_app/features/portfolio/domain/holding.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Card widget displaying aggregate portfolio performance summary metrics.
 ///
@@ -56,14 +57,14 @@ class AggregateSummaryCard extends StatelessWidget {
     return AnimatedBuilder(
       // Rebuild whenever any held symbol's quote ticks
       animation: Listenable.merge(
-        symbols.map((s) => PriceFeed.instance.watch(s)).toList(),
+        symbols.map((s) => context.read<MarketFeed>().watch(s)).toList(),
       ),
       builder: (context, _) {
         int totalInvestedPaise = 0;
         int currentMarketValuePaise = 0;
 
         for (final holding in holdings) {
-          final quote = PriceFeed.instance.latest(holding.symbol);
+          final quote = context.read<MarketFeed>().latest(holding.symbol);
           totalInvestedPaise += holding.totalCostPaise;
           currentMarketValuePaise += holding.currentValuePaise(quote.ltpPaise);
         }

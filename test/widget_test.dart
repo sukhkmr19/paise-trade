@@ -11,43 +11,50 @@ import 'package:trading_app/features/watchlist/data/watchlist_repository_impl.da
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('App renders ApexTrader and navigates to Watchlists & Portfolio', (WidgetTester tester) async {
-    PriceFeed.instance.pause();
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-    final localStore = LocalStore(prefs: prefs);
-    final watchlistRepo = WatchlistRepositoryImpl(localStore: localStore);
-    final portfolioRepo = PortfolioRepositoryImpl(localStore: localStore);
+  testWidgets(
+    'App renders ApexTrader and navigates to Watchlists & Portfolio',
+    (WidgetTester tester) async {
+      PriceFeed.instance.pause();
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final localStore = LocalStore(prefs: prefs);
+      final watchlistRepo = WatchlistRepositoryImpl(localStore: localStore);
+      final portfolioRepo = PortfolioRepositoryImpl(localStore: localStore);
 
-    await tester.pumpWidget(MyApp(
-      watchlistRepository: watchlistRepo,
-      portfolioRepository: portfolioRepo,
-    ));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpWidget(
+        MyApp(
+          marketFeed: PriceFeed.instance,
+          feedControls: PriceFeed.instance,
+          watchlistRepository: watchlistRepo,
+          portfolioRepository: portfolioRepo,
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('ApexTrader'), findsOneWidget);
+      expect(find.text('ApexTrader'), findsOneWidget);
 
-    // Tap Watchlist navigation tab
-    await tester.tap(find.text('Watchlist'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+      // Tap Watchlist navigation tab
+      await tester.tap(find.text('Watchlist'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Watchlists'), findsOneWidget);
-    expect(find.text('Main Watchlist'), findsOneWidget);
+      expect(find.text('Watchlists'), findsOneWidget);
+      expect(find.text('Main Watchlist'), findsOneWidget);
 
-    // Tap Portfolio navigation tab
-    await tester.tap(find.text('Portfolio'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+      // Tap Portfolio navigation tab
+      await tester.tap(find.text('Portfolio'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Holdings & Portfolio'), findsOneWidget);
+      expect(find.text('Holdings & Portfolio'), findsOneWidget);
 
-    // Tap Orders navigation tab
-    await tester.tap(find.text('Orders'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+      // Tap Orders navigation tab
+      await tester.tap(find.text('Orders'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Order History'), findsOneWidget);
-  });
+      expect(find.text('Order History'), findsOneWidget);
+    },
+  );
 }

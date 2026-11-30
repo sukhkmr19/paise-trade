@@ -7,6 +7,8 @@ import 'package:trading_app/features/market/presentation/debug_sheet.dart';
 import 'package:trading_app/features/market/presentation/flash_cell.dart';
 import 'package:trading_app/features/market/presentation/market_page.dart';
 import 'package:trading_app/features/market/presentation/quote_tile.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:trading_app/features/market/domain/market_feed.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -23,11 +25,19 @@ void main() {
   });
 
   Widget wrapWithLocalizations(Widget child) {
-    return MaterialApp(
-      locale: const Locale('en', 'IN'),
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      home: Scaffold(body: child),
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<MarketFeed>.value(value: PriceFeed.instance),
+        RepositoryProvider<FeedSimulationControls>.value(
+          value: PriceFeed.instance,
+        ),
+      ],
+      child: MaterialApp(
+        locale: const Locale('en', 'IN'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(body: child),
+      ),
     );
   }
 
@@ -43,90 +53,79 @@ void main() {
 
       await tester.pumpWidget(
         wrapWithLocalizations(
-          const FlashCell(
-            quote: initialQuote,
-            child: Text('Test Child'),
-          ),
+          const FlashCell(quote: initialQuote, child: Text('Test Child')),
         ),
       );
 
       expect(find.text('Test Child'), findsOneWidget);
     });
 
-    testWidgets('Triggers green background animation when price increases (dir > 0)',
-        (tester) async {
-      const initialQuote = Quote(
-        symbol: 'RELIANCE',
-        ltpPaise: 294535,
-        prevClosePaise: 294535,
-        seq: 0,
-        dir: 0,
-      );
+    testWidgets(
+      'Triggers green background animation when price increases (dir > 0)',
+      (tester) async {
+        const initialQuote = Quote(
+          symbol: 'RELIANCE',
+          ltpPaise: 294535,
+          prevClosePaise: 294535,
+          seq: 0,
+          dir: 0,
+        );
 
-      await tester.pumpWidget(
-        wrapWithLocalizations(
-          const FlashCell(
-            quote: initialQuote,
-            child: Text('Test Child'),
+        await tester.pumpWidget(
+          wrapWithLocalizations(
+            const FlashCell(quote: initialQuote, child: Text('Test Child')),
           ),
-        ),
-      );
+        );
 
-      const updatedQuote = Quote(
-        symbol: 'RELIANCE',
-        ltpPaise: 295000,
-        prevClosePaise: 294535,
-        seq: 1,
-        dir: 1,
-      );
+        const updatedQuote = Quote(
+          symbol: 'RELIANCE',
+          ltpPaise: 295000,
+          prevClosePaise: 294535,
+          seq: 1,
+          dir: 1,
+        );
 
-      await tester.pumpWidget(
-        wrapWithLocalizations(
-          const FlashCell(
-            quote: updatedQuote,
-            child: Text('Test Child'),
+        await tester.pumpWidget(
+          wrapWithLocalizations(
+            const FlashCell(quote: updatedQuote, child: Text('Test Child')),
           ),
-        ),
-      );
+        );
 
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('Test Child'), findsOneWidget);
-    });
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.text('Test Child'), findsOneWidget);
+      },
+    );
   });
 
   group('QuoteTile Widget Tests', () {
-    testWidgets('Displays Symbol, Full Name, LTP, High/Low, and triggers onTap',
-        (tester) async {
-      String? tappedSymbol;
+    testWidgets(
+      'Displays Symbol, Full Name, LTP, High/Low, and triggers onTap',
+      (tester) async {
+        String? tappedSymbol;
 
-      await tester.pumpWidget(
-        wrapWithLocalizations(
-          QuoteTile(
-            symbol: 'RELIANCE',
-            onTap: (sym) => tappedSymbol = sym,
+        await tester.pumpWidget(
+          wrapWithLocalizations(
+            QuoteTile(symbol: 'RELIANCE', onTap: (sym) => tappedSymbol = sym),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('RELIANCE'), findsOneWidget);
-      expect(find.text('Reliance Industries Ltd'), findsOneWidget);
-      expect(find.text('₹2,945.35'), findsOneWidget);
-      expect(find.textContaining('H: ₹2,945.35'), findsOneWidget);
-      expect(find.textContaining('L: ₹2,945.35'), findsOneWidget);
+        expect(find.text('RELIANCE'), findsOneWidget);
+        expect(find.text('Reliance Industries Ltd'), findsOneWidget);
+        expect(find.text('₹2,945.35'), findsOneWidget);
+        expect(find.textContaining('H: ₹2,945.35'), findsOneWidget);
+        expect(find.textContaining('L: ₹2,945.35'), findsOneWidget);
 
-      await tester.tap(find.byType(QuoteTile));
-      expect(tappedSymbol, equals('RELIANCE'));
-    });
+        await tester.tap(find.byType(QuoteTile));
+        expect(tappedSymbol, equals('RELIANCE'));
+      },
+    );
   });
 
   group('MarketPage Widget Tests', () {
-    testWidgets('Renders ApexTrader title, Live badge, and symbol tiles',
-        (tester) async {
-      await tester.pumpWidget(
-        wrapWithLocalizations(
-          const MarketPage(),
-        ),
-      );
+    testWidgets('Renders ApexTrader title, Live badge, and symbol tiles', (
+      tester,
+    ) async {
+      await tester.pumpWidget(wrapWithLocalizations(const MarketPage()));
       await tester.pumpAndSettle();
 
       expect(find.text('ApexTrader'), findsOneWidget);
@@ -135,13 +134,10 @@ void main() {
       expect(find.text('TCS'), findsOneWidget);
     });
 
-    testWidgets('Opens DebugSheet when settings button is tapped',
-        (tester) async {
-      await tester.pumpWidget(
-        wrapWithLocalizations(
-          const MarketPage(),
-        ),
-      );
+    testWidgets('Opens DebugSheet when settings button is tapped', (
+      tester,
+    ) async {
+      await tester.pumpWidget(wrapWithLocalizations(const MarketPage()));
       await tester.pumpAndSettle();
 
       await tester.tap(find.byIcon(Icons.tune).first);
@@ -155,29 +151,28 @@ void main() {
   });
 
   group('DebugSheet Widget Tests', () {
-    testWidgets('Slider updates ticksPerSecPerStock and displays STRESS MODE at >=15',
-        (tester) async {
-      await tester.pumpWidget(
-        wrapWithLocalizations(
-          const DebugSheet(),
-        ),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'Slider updates ticksPerSecPerStock and displays STRESS MODE at >=15',
+      (tester) async {
+        await tester.pumpWidget(wrapWithLocalizations(const DebugSheet()));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Debug & Feed Settings'), findsOneWidget);
+        expect(find.text('Debug & Feed Settings'), findsOneWidget);
 
-      final slider = find.byType(Slider);
-      expect(slider, findsOneWidget);
+        final slider = find.byType(Slider);
+        expect(slider, findsOneWidget);
 
-      await tester.drag(slider, const Offset(200, 0));
-      await tester.pumpAndSettle();
+        await tester.drag(slider, const Offset(200, 0));
+        await tester.pumpAndSettle();
 
-      expect(PriceFeed.instance.ticksPerSecPerStock, greaterThan(1));
-      PriceFeed.instance.pause();
-    });
+        expect(PriceFeed.instance.ticksPerSecPerStock, greaterThan(1));
+        PriceFeed.instance.pause();
+      },
+    );
 
-    testWidgets('Reset feed button resets quotes to seed prices',
-        (tester) async {
+    testWidgets('Reset feed button resets quotes to seed prices', (
+      tester,
+    ) async {
       PriceFeed.instance.updateQuote(
         const Quote(
           symbol: 'TCS',
@@ -189,11 +184,7 @@ void main() {
       );
       expect(PriceFeed.instance.latest('TCS').ltpPaise, equals(500000));
 
-      await tester.pumpWidget(
-        wrapWithLocalizations(
-          const DebugSheet(),
-        ),
-      );
+      await tester.pumpWidget(wrapWithLocalizations(const DebugSheet()));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Reset Feed (Restore Seed Prices)'));

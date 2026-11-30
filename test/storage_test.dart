@@ -45,10 +45,10 @@ void main() {
       final portfolioData = {
         'walletPaise': 95000000,
         'holdings': [
-          {'symbol': 'RELIANCE', 'qty': 10, 'avgPricePaise': 290000}
+          {'symbol': 'RELIANCE', 'qty': 10, 'avgPricePaise': 290000},
         ],
         'orders': [
-          {'id': 'ord_1', 'symbol': 'RELIANCE', 'qty': 10, 'type': 'BUY'}
+          {'id': 'ord_1', 'symbol': 'RELIANCE', 'qty': 10, 'type': 'BUY'},
         ],
       };
 
@@ -62,7 +62,9 @@ void main() {
     });
 
     test('clearAll clears versioned keys', () async {
-      await store.saveWatchLists({'Watchlist 1': ['TCS']});
+      await store.saveWatchLists({
+        'Watchlist 1': ['TCS'],
+      });
       await store.savePortfolio({'walletPaise': 500000});
 
       await store.clearAll();

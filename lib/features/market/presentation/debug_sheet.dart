@@ -4,7 +4,8 @@ import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/app_button.dart';
-import 'package:trading_app/features/market/data/mock_price_feed.dart';
+import 'package:trading_app/features/market/domain/market_feed.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Modal bottom sheet for controlling debug settings, tick rate,
 /// performance overlay, locale selection, and feed state.
@@ -32,7 +33,7 @@ class _DebugSheetState extends State<DebugSheet> {
   @override
   void initState() {
     super.initState();
-    _ticksPerSec = PriceFeed.instance.ticksPerSecPerStock.toDouble();
+    _ticksPerSec = context.read<FeedSimulationControls>().ticksPerSecPerStock.toDouble();
   }
 
   @override
@@ -134,7 +135,7 @@ class _DebugSheetState extends State<DebugSheet> {
             onChanged: (val) {
               setState(() {
                 _ticksPerSec = val;
-                PriceFeed.instance.ticksPerSecPerStock = val.round();
+                context.read<FeedSimulationControls>().ticksPerSecPerStock = val.round();
               });
             },
           ),
@@ -165,7 +166,7 @@ class _DebugSheetState extends State<DebugSheet> {
             backgroundColor: AppColors.loss,
             icon: Icons.refresh,
             onPressed: () {
-              PriceFeed.instance.reset();
+              context.read<FeedSimulationControls>().reset();
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(l10n.feedResetSuccess),

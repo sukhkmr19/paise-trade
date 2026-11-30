@@ -41,7 +41,10 @@ void main() {
 
       final pendingQuote = feed.latest('TCS');
       expect(pendingQuote.seq, equals(initialQuote.seq + 1));
-      expect(pendingQuote.ltpPaise, greaterThanOrEqualTo(100)); // Price floor ₹1.00
+      expect(
+        pendingQuote.ltpPaise,
+        greaterThanOrEqualTo(100),
+      ); // Price floor ₹1.00
 
       // Snapped to 5-paise step
       final change = (pendingQuote.ltpPaise - initialQuote.ltpPaise).abs();

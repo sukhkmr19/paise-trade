@@ -26,13 +26,22 @@ void main() {
       cubit.close();
     });
 
-    test('loadWatchlists emits loaded status and sets default active Watchlist', () async {
-      await cubit.loadWatchlists();
-      expect(cubit.state.status, equals(WatchlistStatus.loaded));
-      expect(cubit.state.watchlists.length, equals(2));
-      expect(cubit.state.activeWatchlistId, equals(cubit.state.watchlists.first.id));
-      expect(cubit.state.activeWatchlist, equals(cubit.state.watchlists.first));
-    });
+    test(
+      'loadWatchlists emits loaded status and sets default active Watchlist',
+      () async {
+        await cubit.loadWatchlists();
+        expect(cubit.state.status, equals(WatchlistStatus.loaded));
+        expect(cubit.state.watchlists.length, equals(2));
+        expect(
+          cubit.state.activeWatchlistId,
+          equals(cubit.state.watchlists.first.id),
+        );
+        expect(
+          cubit.state.activeWatchlist,
+          equals(cubit.state.watchlists.first),
+        );
+      },
+    );
 
     test('selectWatchlist changes activeWatchlistId', () async {
       await cubit.loadWatchlists();
@@ -54,7 +63,10 @@ void main() {
       await cubit.loadWatchlists();
       final result = await cubit.createWatchlist('main watchlist');
       expect(result, isFalse);
-      expect(cubit.state.nameError, equals('Watchlist with this name already exists'));
+      expect(
+        cubit.state.nameError,
+        equals('Watchlist with this name already exists'),
+      );
     });
 
     test('createWatchlist creates new list when valid', () async {
@@ -76,19 +88,25 @@ void main() {
 
       result = await cubit.renameWatchlist(firstId, 'Banking');
       expect(result, isFalse);
-      expect(cubit.state.nameError, equals('Watchlist with this name already exists'));
+      expect(
+        cubit.state.nameError,
+        equals('Watchlist with this name already exists'),
+      );
     });
 
-    test('addStockToWatchlist and removeStockFromWatchlist work correctly', () async {
-      await cubit.loadWatchlists();
-      final activeId = cubit.state.activeWatchlistId!;
+    test(
+      'addStockToWatchlist and removeStockFromWatchlist work correctly',
+      () async {
+        await cubit.loadWatchlists();
+        final activeId = cubit.state.activeWatchlistId!;
 
-      await cubit.addStockToWatchlist(activeId, 'ITC');
-      expect(cubit.state.activeWatchlist!.symbols, contains('ITC'));
+        await cubit.addStockToWatchlist(activeId, 'ITC');
+        expect(cubit.state.activeWatchlist!.symbols, contains('ITC'));
 
-      await cubit.removeStockFromWatchlist(activeId, 'ITC');
-      expect(cubit.state.activeWatchlist!.symbols.contains('ITC'), isFalse);
-    });
+        await cubit.removeStockFromWatchlist(activeId, 'ITC');
+        expect(cubit.state.activeWatchlist!.symbols.contains('ITC'), isFalse);
+      },
+    );
 
     test('reorderStocks updates stock order in active watchlist', () async {
       await cubit.loadWatchlists();

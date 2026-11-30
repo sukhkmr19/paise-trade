@@ -9,6 +9,7 @@ import 'package:trading_app/features/watchlist/data/watchlist_repository_impl.da
 import 'package:trading_app/features/watchlist/presentation/watchlist_cubit.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_page.dart';
 import 'package:trading_app/features/watchlist/domain/watchlist_repository.dart';
+import 'package:trading_app/features/market/domain/market_feed.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -31,13 +32,21 @@ void main() {
   });
 
   Widget buildTestApp({Function(String symbol)? onTapStock}) {
-    return MaterialApp(
-      locale: const Locale('en', 'IN'),
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      home: BlocProvider.value(
-        value: cubit..loadWatchlists(),
-        child: WatchlistPage(onTapStock: onTapStock),
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<MarketFeed>.value(value: PriceFeed.instance),
+        RepositoryProvider<FeedSimulationControls>.value(
+          value: PriceFeed.instance,
+        ),
+      ],
+      child: MaterialApp(
+        locale: const Locale('en', 'IN'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: BlocProvider.value(
+          value: cubit..loadWatchlists(),
+          child: WatchlistPage(onTapStock: onTapStock),
+        ),
       ),
     );
   }
@@ -68,9 +77,13 @@ void main() {
 
   testWidgets('Tapping stock tile calls onTap callback', (tester) async {
     String? tappedSymbol;
-    await tester.pumpWidget(buildTestApp(onTapStock: (sym) {
-      tappedSymbol = sym;
-    }));
+    await tester.pumpWidget(
+      buildTestApp(
+        onTapStock: (sym) {
+          tappedSymbol = sym;
+        },
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('RELIANCE'));
@@ -79,7 +92,9 @@ void main() {
     expect(tappedSymbol, equals('RELIANCE'));
   });
 
-  testWidgets('Creating watchlist dialog validates and creates watchlist', (tester) async {
+  testWidgets('Creating watchlist dialog validates and creates watchlist', (
+    tester,
+  ) async {
     await tester.pumpWidget(buildTestApp());
     await tester.pumpAndSettle();
 
@@ -97,7 +112,9 @@ void main() {
 
     // Enter valid name
     await tester.enterText(
-        find.byKey(const ValueKey('create_watchlist_input')), 'My Sector');
+      find.byKey(const ValueKey('create_watchlist_input')),
+      'My Sector',
+    );
     await tester.tap(find.byKey(const ValueKey('submit_create_watchlist')));
     await tester.pumpAndSettle();
 
@@ -105,7 +122,9 @@ void main() {
     expect(cubit.state.activeWatchlist!.name, equals('My Sector'));
   });
 
-  testWidgets('Stock picker modal opens and allows adding stock', (tester) async {
+  testWidgets('Stock picker modal opens and allows adding stock', (
+    tester,
+  ) async {
     await tester.pumpWidget(buildTestApp());
     await tester.pumpAndSettle();
 

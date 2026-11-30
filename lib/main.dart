@@ -14,7 +14,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Initialize and start the real-time local price feed engine
-  PriceFeed.instance.start();
+  final feed = PriceFeed.instance..start();
 
   // Initialize local persistent storage (SharedPreferences + FlutterSecureStorage)
   final localStore = await LocalStore.create();
@@ -25,6 +25,8 @@ void main() async {
 
   // Launch Root App Widget (Presentation Layer)
   runApp(MyApp(
+    marketFeed: feed,
+    feedControls: feed,
     watchlistRepository: watchlistRepository,
     portfolioRepository: portfolioRepository,
   ));
