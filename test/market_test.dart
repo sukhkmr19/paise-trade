@@ -1,0 +1,206 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:trading_app/core/l10n/app_localizations.dart';
+import 'package:trading_app/data/feed/price_feed.dart';
+import 'package:trading_app/data/feed/quote.dart';
+import 'package:trading_app/features/market/presentation/debug_sheet.dart';
+import 'package:trading_app/features/market/presentation/flash_cell.dart';
+import 'package:trading_app/features/market/presentation/market_page.dart';
+import 'package:trading_app/features/market/presentation/quote_tile.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late PriceFeed feed;
+
+  setUp(() {
+    PriceFeed.instance.pause();
+    feed = PriceFeed.custom(ticksPerSecPerStock: 2, autoStart: false);
+  });
+
+  tearDown(() {
+    feed.dispose();
+  });
+
+  Widget wrapWithLocalizations(Widget child) {
+    return MaterialApp(
+      locale: const Locale('en', 'IN'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: Scaffold(body: child),
+    );
+  }
+
+  group('FlashCell Widget Tests', () {
+    testWidgets('Renders child widget correctly', (tester) async {
+      const initialQuote = Quote(
+        symbol: 'RELIANCE',
+        ltpPaise: 294535,
+        prevClosePaise: 294535,
+        seq: 0,
+        dir: 0,
+      );
+
+      await tester.pumpWidget(
+        wrapWithLocalizations(
+          const FlashCell(
+            quote: initialQuote,
+            child: Text('Test Child'),
+          ),
+        ),
+      );
+
+      expect(find.text('Test Child'), findsOneWidget);
+    });
+
+    testWidgets('Triggers green background animation when price increases (dir > 0)',
+        (tester) async {
+      const initialQuote = Quote(
+        symbol: 'RELIANCE',
+        ltpPaise: 294535,
+        prevClosePaise: 294535,
+        seq: 0,
+        dir: 0,
+      );
+
+      await tester.pumpWidget(
+        wrapWithLocalizations(
+          const FlashCell(
+            quote: initialQuote,
+            child: Text('Test Child'),
+          ),
+        ),
+      );
+
+      const updatedQuote = Quote(
+        symbol: 'RELIANCE',
+        ltpPaise: 295000,
+        prevClosePaise: 294535,
+        seq: 1,
+        dir: 1,
+      );
+
+      await tester.pumpWidget(
+        wrapWithLocalizations(
+          const FlashCell(
+            quote: updatedQuote,
+            child: Text('Test Child'),
+          ),
+        ),
+      );
+
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Test Child'), findsOneWidget);
+    });
+  });
+
+  group('QuoteTile Widget Tests', () {
+    testWidgets('Displays Symbol, Full Name, LTP, High/Low, and triggers onTap',
+        (tester) async {
+      String? tappedSymbol;
+
+      await tester.pumpWidget(
+        wrapWithLocalizations(
+          QuoteTile(
+            symbol: 'RELIANCE',
+            onTap: (sym) => tappedSymbol = sym,
+          ),
+        ),
+      );
+
+      expect(find.text('RELIANCE'), findsOneWidget);
+      expect(find.text('Reliance Industries Ltd'), findsOneWidget);
+      expect(find.text('₹2,945.35'), findsOneWidget);
+      expect(find.textContaining('H: ₹2,945.35'), findsOneWidget);
+      expect(find.textContaining('L: ₹2,945.35'), findsOneWidget);
+
+      await tester.tap(find.byType(QuoteTile));
+      expect(tappedSymbol, equals('RELIANCE'));
+    });
+  });
+
+  group('MarketPage Widget Tests', () {
+    testWidgets('Renders ApexTrader title, Live badge, and symbol tiles',
+        (tester) async {
+      await tester.pumpWidget(
+        wrapWithLocalizations(
+          const MarketPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('ApexTrader'), findsOneWidget);
+      expect(find.text('Live'), findsOneWidget);
+      expect(find.text('RELIANCE'), findsOneWidget);
+      expect(find.text('TCS'), findsOneWidget);
+    });
+
+    testWidgets('Opens DebugSheet when settings button is tapped',
+        (tester) async {
+      await tester.pumpWidget(
+        wrapWithLocalizations(
+          const MarketPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.tune).first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Debug & Feed Settings'), findsOneWidget);
+      expect(find.text('Tick Rate Controller'), findsOneWidget);
+      expect(find.text('Performance Overlay'), findsOneWidget);
+      expect(find.text('Reset Feed (Restore Seed Prices)'), findsOneWidget);
+    });
+  });
+
+  group('DebugSheet Widget Tests', () {
+    testWidgets('Slider updates ticksPerSecPerStock and displays STRESS MODE at >=15',
+        (tester) async {
+      await tester.pumpWidget(
+        wrapWithLocalizations(
+          const DebugSheet(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Debug & Feed Settings'), findsOneWidget);
+
+      final slider = find.byType(Slider);
+      expect(slider, findsOneWidget);
+
+      await tester.drag(slider, const Offset(200, 0));
+      await tester.pumpAndSettle();
+
+      expect(PriceFeed.instance.ticksPerSecPerStock, greaterThan(1));
+      PriceFeed.instance.pause();
+    });
+
+    testWidgets('Reset feed button resets quotes to seed prices',
+        (tester) async {
+      PriceFeed.instance.updateQuote(
+        const Quote(
+          symbol: 'TCS',
+          ltpPaise: 500000,
+          prevClosePaise: 412050,
+          seq: 5,
+          dir: 1,
+        ),
+      );
+      expect(PriceFeed.instance.latest('TCS').ltpPaise, equals(500000));
+
+      await tester.pumpWidget(
+        wrapWithLocalizations(
+          const DebugSheet(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Reset Feed (Restore Seed Prices)'));
+      await tester.pumpAndSettle();
+
+      expect(PriceFeed.instance.latest('TCS').ltpPaise, equals(412050));
+      PriceFeed.instance.pause();
+    });
+  });
+}

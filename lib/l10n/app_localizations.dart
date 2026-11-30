@@ -1,0 +1,566 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('en', 'IN'),
+    Locale('en', 'US'),
+  ];
+
+  /// The title of the application
+  ///
+  /// In en, this message translates to:
+  /// **'ApexTrader'**
+  String get appTitle;
+
+  /// No description provided for @market.
+  ///
+  /// In en, this message translates to:
+  /// **'Market'**
+  String get market;
+
+  /// No description provided for @watchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlist'**
+  String get watchlist;
+
+  /// No description provided for @watchlists.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlists'**
+  String get watchlists;
+
+  /// No description provided for @portfolio.
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio'**
+  String get portfolio;
+
+  /// No description provided for @orders.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get orders;
+
+  /// No description provided for @live.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get live;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @addStocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Stocks'**
+  String get addStocks;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @newList.
+  ///
+  /// In en, this message translates to:
+  /// **'New List'**
+  String get newList;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @createWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Watchlist'**
+  String get createWatchlist;
+
+  /// No description provided for @renameWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename Watchlist'**
+  String get renameWatchlist;
+
+  /// No description provided for @deleteWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Watchlist'**
+  String get deleteWatchlist;
+
+  /// No description provided for @emptyWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlist is empty. Tap \"+\" to add stocks.'**
+  String get emptyWatchlist;
+
+  /// No description provided for @noActiveWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'No active watchlist found'**
+  String get noActiveWatchlist;
+
+  /// No description provided for @watchlistNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlist name cannot be empty'**
+  String get watchlistNameEmpty;
+
+  /// No description provided for @watchlistNameExists.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlist with this name already exists'**
+  String get watchlistNameExists;
+
+  /// No description provided for @searchStocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Search stocks by symbol or name...'**
+  String get searchStocks;
+
+  /// No description provided for @noStocksFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No stocks found'**
+  String get noStocksFound;
+
+  /// No description provided for @buy.
+  ///
+  /// In en, this message translates to:
+  /// **'BUY'**
+  String get buy;
+
+  /// No description provided for @sell.
+  ///
+  /// In en, this message translates to:
+  /// **'SELL'**
+  String get sell;
+
+  /// No description provided for @quantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get quantity;
+
+  /// No description provided for @quantityShares.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity (Shares)'**
+  String get quantityShares;
+
+  /// No description provided for @totalValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Value'**
+  String get totalValue;
+
+  /// No description provided for @estimatedOrderValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated Order Value'**
+  String get estimatedOrderValue;
+
+  /// No description provided for @availableBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Available Balance'**
+  String get availableBalance;
+
+  /// No description provided for @insufficientBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient wallet balance'**
+  String get insufficientBalance;
+
+  /// No description provided for @insufficientHolding.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot sell more than held quantity'**
+  String get insufficientHolding;
+
+  /// No description provided for @invalidQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity must be greater than 0'**
+  String get invalidQuantity;
+
+  /// No description provided for @submitOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'SUBMIT ORDER'**
+  String get submitOrder;
+
+  /// No description provided for @confirmBuyOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'CONFIRM BUY ORDER'**
+  String get confirmBuyOrder;
+
+  /// No description provided for @confirmSellOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'CONFIRM SELL ORDER'**
+  String get confirmSellOrder;
+
+  /// No description provided for @orderConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Confirmed'**
+  String get orderConfirmed;
+
+  /// No description provided for @orderReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Execution Receipt'**
+  String get orderReceipt;
+
+  /// No description provided for @orderExecutedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Executed Successfully!'**
+  String get orderExecutedSuccessfully;
+
+  /// No description provided for @executedLtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Executed LTP'**
+  String get executedLtp;
+
+  /// No description provided for @updatedWalletBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated Wallet Balance'**
+  String get updatedWalletBalance;
+
+  /// No description provided for @timestamp.
+  ///
+  /// In en, this message translates to:
+  /// **'Timestamp'**
+  String get timestamp;
+
+  /// No description provided for @orderFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Order failed'**
+  String get orderFailed;
+
+  /// No description provided for @holdingsAndPortfolio.
+  ///
+  /// In en, this message translates to:
+  /// **'Holdings & Portfolio'**
+  String get holdingsAndPortfolio;
+
+  /// No description provided for @refreshPortfolio.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Portfolio'**
+  String get refreshPortfolio;
+
+  /// No description provided for @totalInvested.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Invested'**
+  String get totalInvested;
+
+  /// No description provided for @currentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Value'**
+  String get currentValue;
+
+  /// No description provided for @totalPnL.
+  ///
+  /// In en, this message translates to:
+  /// **'Total P&L'**
+  String get totalPnL;
+
+  /// No description provided for @avgCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg Cost'**
+  String get avgCost;
+
+  /// No description provided for @noHoldingsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No Holdings Yet'**
+  String get noHoldingsYet;
+
+  /// No description provided for @emptyHoldingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your portfolio is currently empty. Buy stocks from Market or Watchlist to see them listed here.'**
+  String get emptyHoldingsDescription;
+
+  /// No description provided for @orderHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Order History'**
+  String get orderHistory;
+
+  /// No description provided for @noOrdersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No Orders Placed Yet'**
+  String get noOrdersYet;
+
+  /// No description provided for @emptyOrdersDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your executed market buy and sell orders will appear here chronologically.'**
+  String get emptyOrdersDescription;
+
+  /// No description provided for @debugFeedSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug & Feed Settings'**
+  String get debugFeedSettings;
+
+  /// No description provided for @tickRateController.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick Rate Controller'**
+  String get tickRateController;
+
+  /// No description provided for @performanceOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance Overlay'**
+  String get performanceOverlay;
+
+  /// No description provided for @displayPerfGraphs.
+  ///
+  /// In en, this message translates to:
+  /// **'Display Flutter GPU/CPU performance graphs'**
+  String get displayPerfGraphs;
+
+  /// No description provided for @resetFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Feed (Restore Seed Prices)'**
+  String get resetFeed;
+
+  /// No description provided for @feedResetSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed reset to seed prices.'**
+  String get feedResetSuccess;
+
+  /// No description provided for @stressMode.
+  ///
+  /// In en, this message translates to:
+  /// **'STRESS MODE'**
+  String get stressMode;
+
+  /// No description provided for @selectLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Region / Locale'**
+  String get selectLanguage;
+
+  /// No description provided for @englishIndia.
+  ///
+  /// In en, this message translates to:
+  /// **'English (India - ₹)'**
+  String get englishIndia;
+
+  /// No description provided for @englishUS.
+  ///
+  /// In en, this message translates to:
+  /// **'English (United States - \$)'**
+  String get englishUS;
+
+  /// No description provided for @sortPnlDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'P&L High → Low'**
+  String get sortPnlDesc;
+
+  /// No description provided for @sortPnlAsc.
+  ///
+  /// In en, this message translates to:
+  /// **'P&L Low → High'**
+  String get sortPnlAsc;
+
+  /// No description provided for @sortSymbolAsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol A → Z'**
+  String get sortSymbolAsc;
+
+  /// No description provided for @sortValueDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Value High → Low'**
+  String get sortValueDesc;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+country codes are specified.
+  switch (locale.languageCode) {
+    case 'en':
+      {
+        switch (locale.countryCode) {
+          case 'IN':
+            return AppLocalizationsEnIn();
+          case 'US':
+            return AppLocalizationsEnUs();
+        }
+        break;
+      }
+  }
+
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

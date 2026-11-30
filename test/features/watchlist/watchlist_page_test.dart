@@ -1,0 +1,131 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:trading_app/core/l10n/app_localizations.dart';
+import 'package:trading_app/data/feed/price_feed.dart';
+import 'package:trading_app/data/storage/local_store.dart';
+import 'package:trading_app/features/watchlist/data/watchlist_repository.dart';
+import 'package:trading_app/features/watchlist/presentation/watchlist_cubit.dart';
+import 'package:trading_app/features/watchlist/presentation/watchlist_page.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late LocalStore store;
+  late WatchlistRepository repo;
+  late WatchlistCubit cubit;
+
+  setUp(() async {
+    PriceFeed.instance.pause();
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    store = LocalStore(prefs: prefs);
+    repo = WatchlistRepositoryImpl(localStore: store);
+    cubit = WatchlistCubit(repository: repo);
+  });
+
+  tearDown(() {
+    cubit.close();
+  });
+
+  Widget buildTestApp({Function(String symbol)? onTapStock}) {
+    return MaterialApp(
+      locale: const Locale('en', 'IN'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: BlocProvider.value(
+        value: cubit..loadWatchlists(),
+        child: WatchlistPage(onTapStock: onTapStock),
+      ),
+    );
+  }
+
+  testWidgets('Renders watchlists tabs and stock tiles', (tester) async {
+    await tester.pumpWidget(buildTestApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Watchlists'), findsOneWidget);
+    expect(find.text('Main Watchlist'), findsOneWidget);
+    expect(find.text('Banking'), findsOneWidget);
+    expect(find.text('RELIANCE'), findsOneWidget);
+    expect(find.text('TCS'), findsOneWidget);
+  });
+
+  testWidgets('Switching tabs changes active watchlist', (tester) async {
+    await tester.pumpWidget(buildTestApp());
+    await tester.pumpAndSettle();
+
+    // Tap 'Banking' chip
+    await tester.tap(find.text('Banking'));
+    await tester.pumpAndSettle();
+
+    expect(cubit.state.activeWatchlist!.name, equals('Banking'));
+    expect(find.text('ICICIBANK'), findsOneWidget);
+    expect(find.text('SBIN'), findsOneWidget);
+  });
+
+  testWidgets('Tapping stock tile calls onTap callback', (tester) async {
+    String? tappedSymbol;
+    await tester.pumpWidget(buildTestApp(onTapStock: (sym) {
+      tappedSymbol = sym;
+    }));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('RELIANCE'));
+    await tester.pumpAndSettle();
+
+    expect(tappedSymbol, equals('RELIANCE'));
+  });
+
+  testWidgets('Creating watchlist dialog validates and creates watchlist', (tester) async {
+    await tester.pumpWidget(buildTestApp());
+    await tester.pumpAndSettle();
+
+    // Tap New List chip
+    await tester.tap(find.byKey(const ValueKey('create_watchlist_chip')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Create Watchlist'), findsOneWidget);
+
+    // Try submitting empty name
+    await tester.tap(find.byKey(const ValueKey('submit_create_watchlist')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Watchlist name cannot be empty'), findsOneWidget);
+
+    // Enter valid name
+    await tester.enterText(
+        find.byKey(const ValueKey('create_watchlist_input')), 'My Sector');
+    await tester.tap(find.byKey(const ValueKey('submit_create_watchlist')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('My Sector'), findsOneWidget);
+    expect(cubit.state.activeWatchlist!.name, equals('My Sector'));
+  });
+
+  testWidgets('Stock picker modal opens and allows adding stock', (tester) async {
+    await tester.pumpWidget(buildTestApp());
+    await tester.pumpAndSettle();
+
+    // Tap Add Stock FAB
+    await tester.tap(find.byKey(const ValueKey('add_stocks_fab')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add Stocks'), findsWidgets);
+    expect(find.byType(TextField), findsOneWidget);
+
+    // Filter stocks
+    await tester.enterText(find.byType(TextField), 'ITC');
+    await tester.pumpAndSettle();
+
+    final pickerTile = find.byKey(const ValueKey('picker_ITC'));
+    expect(pickerTile, findsOneWidget);
+
+    // Tap ITC picker tile to add
+    await tester.tap(pickerTile);
+    await tester.pumpAndSettle();
+
+    expect(cubit.state.activeWatchlist!.symbols, contains('ITC'));
+  });
+}
