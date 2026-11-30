@@ -293,4 +293,144 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get marketListRight => 'Day range · LTP';
+
+  @override
+  String get sortTopPnl => 'Top P&L';
+
+  @override
+  String get sortWorstPnl => 'Worst P&L';
+
+  @override
+  String get sortValue => 'Value';
+
+  @override
+  String get sortName => 'Name';
+
+  @override
+  String get holdingsRight => 'Value / P&L';
+
+  @override
+  String ltpValue(String price) {
+    return 'LTP $price';
+  }
+
+  @override
+  String qtyAvg(String shares, String price) {
+    return '$shares · avg $price';
+  }
+
+  @override
+  String positionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count positions',
+      one: '1 position',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get decreaseQty => 'Decrease quantity';
+
+  @override
+  String get increaseQty => 'Increase quantity';
+
+  @override
+  String maxQty(int qty) {
+    return 'Max · $qty';
+  }
+
+  @override
+  String get marketPrice => 'Market price';
+
+  @override
+  String get heldQuantity => 'Held quantity';
+
+  @override
+  String get cashAfterOrder => 'Cash after order';
+
+  @override
+  String get marketOrderNote =>
+      'Market order · executes at the price when you confirm';
+
+  @override
+  String get orderId => 'Order ID';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String stockRemoved(String symbol) {
+    return '$symbol removed';
+  }
+
+  @override
+  String confirmDeleteWatchlist(String name) {
+    return 'Delete \"$name\"? This cannot be undone.';
+  }
+
+  @override
+  String get reorder => 'Reorder';
+
+  @override
+  String dayRangeLabel(String low, String high) {
+    return 'Day range $low to $high';
+  }
+
+  @override
+  String quoteSemantics(
+    String symbol,
+    String name,
+    String price,
+    String direction,
+    String percent,
+  ) {
+    return '$symbol, $name, $price, $direction $percent percent';
+  }
+
+  @override
+  String get up => 'up';
+
+  @override
+  String get down => 'down';
+
+  @override
+  String priceUnavailableShort(String symbol) {
+    return '$symbol, price unavailable';
+  }
+
+  @override
+  String insufficientBalanceDetail(
+    String reason,
+    String required,
+    String available,
+  ) {
+    return '$reason: need $required, available $available';
+  }
+
+  @override
+  String insufficientHoldingDetail(String reason, int held) {
+    return '$reason ($held held)';
+  }
+
+  @override
+  String pickerAdded(String symbol) {
+    return '$symbol added, tap to remove';
+  }
+
+  @override
+  String pickerAdd(String symbol) {
+    return 'Add $symbol';
+  }
+
+  @override
+  String ticksSliderLabel(int n) {
+    return '$n ticks/sec/stock';
+  }
+
+  @override
+  String ticksSummary(int perStock, int total) {
+    return '$perStock ticks/sec/stock = $total ticks/sec overall';
+  }
 }

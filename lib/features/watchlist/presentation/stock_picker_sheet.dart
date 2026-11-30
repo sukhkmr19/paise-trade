@@ -166,8 +166,8 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                                     ? AppColors.gain
                                     : AppColors.textSecondary,
                                 semanticLabel: added
-                                    ? '$s added, tap to remove'
-                                    : 'Add $s',
+                                    ? l10n.pickerAdded(s)
+                                    : l10n.pickerAdd(s),
                               ),
                               onTap: toggle,
                             );

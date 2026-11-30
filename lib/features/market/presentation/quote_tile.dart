@@ -1,3 +1,4 @@
+import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/core/constants.dart';
@@ -75,11 +76,16 @@ class QuoteTile extends StatelessWidget {
                       builder: (context, quote, _) => Semantics(
                         // One spoken label per row (review #75).
                         label: quote.isAvailable
-                            ? '$symbol, $name, '
-                                  '${PaiseMoney.fromPaise(quote.ltpPaise).format()}, '
-                                  '${quote.changePaise >= 0 ? 'up' : 'down'} '
-                                  '${quote.changePercent.abs().toStringAsFixed(2)} percent'
-                            : '$symbol, price unavailable',
+                            ? context.l10n.quoteSemantics(
+                                symbol,
+                                name,
+                                PaiseMoney.fromPaise(quote.ltpPaise).format(),
+                                quote.changePaise >= 0
+                                    ? context.l10n.up
+                                    : context.l10n.down,
+                                quote.changePercent.abs().toStringAsFixed(2),
+                              )
+                            : context.l10n.priceUnavailableShort(symbol),
                         child: ExcludeSemantics(
                           child: Row(
                             mainAxisSize: MainAxisSize.min,

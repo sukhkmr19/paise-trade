@@ -1,3 +1,4 @@
+import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/core/money.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
@@ -94,9 +95,10 @@ class DayRangeBar extends StatelessWidget {
     final span = (highPaise - lowPaise).clamp(1, 1 << 62);
     final t = ((ltpPaise - lowPaise) / span).clamp(0.0, 1.0);
     return Semantics(
-      label:
-          'Day range ${PaiseMoney.fromPaise(lowPaise).format()} to '
-          '${PaiseMoney.fromPaise(highPaise).format()}',
+      label: context.l10n.dayRangeLabel(
+        PaiseMoney.fromPaise(lowPaise).format(),
+        PaiseMoney.fromPaise(highPaise).format(),
+      ),
       child: SizedBox(
         width: width,
         height: 10,

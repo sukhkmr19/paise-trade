@@ -1,6 +1,6 @@
 # Test Cases & Testing Matrix
 
-This document details the automated unit test suite and manual verification test cases for the **021 Trading App**.
+This document details the automated unit test suite and manual verification test cases for the **ApexTrader**.
 
 ---
 

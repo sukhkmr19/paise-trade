@@ -304,7 +304,7 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                     children: [
                       _StepButton(
                         icon: Icons.remove,
-                        tooltip: 'Decrease quantity',
+                        tooltip: l10n.decreaseQty,
                         onPressed: qty > 1 ? () => _setQty(qty - 1) : null,
                       ),
                       const SizedBox(width: AppSpace.sm),
@@ -338,7 +338,7 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                       const SizedBox(width: AppSpace.sm),
                       _StepButton(
                         icon: Icons.add,
-                        tooltip: 'Increase quantity',
+                        tooltip: l10n.increaseQty,
                         onPressed: () => _setQty(qty + 1),
                       ),
                     ],
@@ -353,7 +353,7 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                           onPressed: () => _setQty(q),
                         ),
                       ActionChip(
-                        label: Text('Max · $maxQty'),
+                        label: Text(l10n.maxQty(maxQty)),
                         onPressed: maxQty > 0 ? () => _setQty(maxQty) : null,
                       ),
                     ],
@@ -367,17 +367,17 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                   ),
                   const SizedBox(height: AppSpace.md),
                   _InfoRow(
-                    label: 'Market price',
+                    label: l10n.marketPrice,
                     value: PaiseMoney.fromPaise(ltp).format(),
                   ),
                   _InfoRow(
-                    label: isBuy ? l10n.availableBalance : 'Held quantity',
+                    label: isBuy ? l10n.availableBalance : l10n.heldQuantity,
                     value: isBuy
                         ? PaiseMoney.fromPaise(cash).format()
                         : '$heldQty',
                   ),
                   _InfoRow(
-                    label: 'Cash after order',
+                    label: l10n.cashAfterOrder,
                     value: error != null
                         ? '—'
                         : PaiseMoney.fromPaise(cashAfter).format(),
@@ -432,10 +432,7 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                         : null,
                   ),
                   const SizedBox(height: AppSpace.sm),
-                  Text(
-                    'Market order · executes at the price when you confirm',
-                    style: AppTypography.caption,
-                  ),
+                  Text(l10n.marketOrderNote, style: AppTypography.caption),
                 ],
               ),
             ),

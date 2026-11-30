@@ -13,7 +13,7 @@ This document details the user stories and acceptance criteria for all 4 feature
 - **US-1.3**: As a trader, I want to reorder stocks within a watchlist via drag and drop.
   - *Acceptance Criteria*: Dragging a stock row in `ReorderableListView` preserves row key identity (`ValueKey(symbol)`) so live price ticks stay attached to the correct row.
 - **US-1.4**: As a trader, I want to remove stocks from a watchlist.
-  - *Acceptance Criteria*: Removing a stock unsubscribes that row from price updates and updates saved watchlist state.
+  - *Acceptance Criteria*: Removing a stock stops listening to that stock's price (the row's listener is disposed) and updates saved watchlist state.
 - **US-1.5**: As a trader, I want my watchlists to persist across app restarts.
   - *Acceptance Criteria*: Saved watchlists and stock orders are fully restored on app launch via `SharedPreferences`.
 - **US-1.6**: As a trader, I want to tap any watchlist row to open a pre-filled Buy/Sell order ticket.

@@ -1,6 +1,6 @@
 # AI-First Engineering Workflow: How LLMs Were Used
 
-In the development of the **021 Trading App**, LLMs were utilized as an **AI-first Pair Programming & System Architecture Co-Pilot** following a disciplined, multi-stage software engineering process rather than raw code generation.
+In the development of the **ApexTrader**, LLMs were utilized as an **AI-first Pair Programming & System Architecture Co-Pilot** following a disciplined, multi-stage software engineering process rather than raw code generation.
 
 ---
 

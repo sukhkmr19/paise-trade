@@ -81,7 +81,7 @@ class _DebugSheetState extends State<DebugSheet> {
           Text(l10n.tickRateController, style: AppTypography.h3),
           const SizedBox(height: 4),
           Text(
-            '${_ticksPerSec.round()} ticks/sec/stock = $totalTicksPerSec ticks/sec overall${isStressMode ? ' - ${l10n.stressMode}' : ''}',
+            '${l10n.ticksSummary(_ticksPerSec.round(), totalTicksPerSec)}${isStressMode ? ' · ${l10n.stressMode}' : ''}',
             style: AppTypography.bodyMedium.copyWith(
               fontWeight: FontWeight.w600,
               color: isStressMode ? AppColors.loss : AppColors.gain,
@@ -92,7 +92,7 @@ class _DebugSheetState extends State<DebugSheet> {
             min: 1,
             max: 20,
             divisions: 19,
-            label: '${_ticksPerSec.round()} ticks/sec/stock',
+            label: l10n.ticksSliderLabel(_ticksPerSec.round()),
             activeColor: isStressMode ? AppColors.loss : AppColors.primary,
             onChanged: (val) => setState(() => _ticksPerSec = val),
             // Restart the feed timer once, when the drag ends.

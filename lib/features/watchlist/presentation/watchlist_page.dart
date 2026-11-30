@@ -269,14 +269,15 @@ class WatchlistPage extends StatelessWidget {
   ) async {
     final cubit = context.read<WatchlistCubit>();
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     await cubit.removeStockFromWatchlist(watchlistId, symbol);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('$symbol removed'),
+          content: Text(l10n.stockRemoved(symbol)),
           action: SnackBarAction(
-            label: 'Undo',
+            label: l10n.undo,
             onPressed: () async {
               await cubit.addStockToWatchlist(watchlistId, symbol);
               final list = cubit.state.watchlists
@@ -347,7 +348,7 @@ class WatchlistPage extends StatelessWidget {
         context: context,
         builder: (dialogCtx) => AlertDialog(
           title: Text('${l10n.deleteWatchlist}?'),
-          content: Text('Are you sure you want to delete "$name"?'),
+          content: Text(l10n.confirmDeleteWatchlist(name)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogCtx),
@@ -395,13 +396,13 @@ class WatchlistStockRowTile extends StatelessWidget {
       onTap: (_) => onTap(),
       trailing: ReorderableDragStartListener(
         index: index,
-        child: const Padding(
-          padding: EdgeInsets.all(AppSpace.xs),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.xs),
           child: Icon(
             Icons.drag_indicator,
             size: 20,
             color: AppColors.textMuted,
-            semanticLabel: 'Reorder',
+            semanticLabel: context.l10n.reorder,
           ),
         ),
       ),

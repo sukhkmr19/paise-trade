@@ -603,6 +603,202 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Day range · LTP'**
   String get marketListRight;
+
+  /// No description provided for @sortTopPnl.
+  ///
+  /// In en, this message translates to:
+  /// **'Top P&L'**
+  String get sortTopPnl;
+
+  /// No description provided for @sortWorstPnl.
+  ///
+  /// In en, this message translates to:
+  /// **'Worst P&L'**
+  String get sortWorstPnl;
+
+  /// No description provided for @sortValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get sortValue;
+
+  /// No description provided for @sortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get sortName;
+
+  /// No description provided for @holdingsRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Value / P&L'**
+  String get holdingsRight;
+
+  /// No description provided for @ltpValue.
+  ///
+  /// In en, this message translates to:
+  /// **'LTP {price}'**
+  String ltpValue(String price);
+
+  /// No description provided for @qtyAvg.
+  ///
+  /// In en, this message translates to:
+  /// **'{shares} · avg {price}'**
+  String qtyAvg(String shares, String price);
+
+  /// No description provided for @positionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 position} other{{count} positions}}'**
+  String positionsCount(int count);
+
+  /// No description provided for @decreaseQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease quantity'**
+  String get decreaseQty;
+
+  /// No description provided for @increaseQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase quantity'**
+  String get increaseQty;
+
+  /// No description provided for @maxQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Max · {qty}'**
+  String maxQty(int qty);
+
+  /// No description provided for @marketPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Market price'**
+  String get marketPrice;
+
+  /// No description provided for @heldQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Held quantity'**
+  String get heldQuantity;
+
+  /// No description provided for @cashAfterOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash after order'**
+  String get cashAfterOrder;
+
+  /// No description provided for @marketOrderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Market order · executes at the price when you confirm'**
+  String get marketOrderNote;
+
+  /// No description provided for @orderId.
+  ///
+  /// In en, this message translates to:
+  /// **'Order ID'**
+  String get orderId;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @stockRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{symbol} removed'**
+  String stockRemoved(String symbol);
+
+  /// No description provided for @confirmDeleteWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? This cannot be undone.'**
+  String confirmDeleteWatchlist(String name);
+
+  /// No description provided for @reorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder'**
+  String get reorder;
+
+  /// No description provided for @dayRangeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Day range {low} to {high}'**
+  String dayRangeLabel(String low, String high);
+
+  /// No description provided for @quoteSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{symbol}, {name}, {price}, {direction} {percent} percent'**
+  String quoteSemantics(
+    String symbol,
+    String name,
+    String price,
+    String direction,
+    String percent,
+  );
+
+  /// No description provided for @up.
+  ///
+  /// In en, this message translates to:
+  /// **'up'**
+  String get up;
+
+  /// No description provided for @down.
+  ///
+  /// In en, this message translates to:
+  /// **'down'**
+  String get down;
+
+  /// No description provided for @priceUnavailableShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{symbol}, price unavailable'**
+  String priceUnavailableShort(String symbol);
+
+  /// No description provided for @insufficientBalanceDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason}: need {required}, available {available}'**
+  String insufficientBalanceDetail(
+    String reason,
+    String required,
+    String available,
+  );
+
+  /// No description provided for @insufficientHoldingDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason} ({held} held)'**
+  String insufficientHoldingDetail(String reason, int held);
+
+  /// No description provided for @pickerAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{symbol} added, tap to remove'**
+  String pickerAdded(String symbol);
+
+  /// No description provided for @pickerAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {symbol}'**
+  String pickerAdd(String symbol);
+
+  /// No description provided for @ticksSliderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} ticks/sec/stock'**
+  String ticksSliderLabel(int n);
+
+  /// No description provided for @ticksSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{perStock} ticks/sec/stock = {total} ticks/sec overall'**
+  String ticksSummary(int perStock, int total);
 }
 
 class _AppLocalizationsDelegate

@@ -28,7 +28,7 @@ flutter test      # unit, widget and end-to-end flow tests
 | Order price | Executed at `feed.latest(symbol)` at the instant of submit and re-validated with that price. | `buy_sell_ticket_page.dart` (`_submit`) |
 | Validation | One domain `OrderValidator` (sealed `OrderRejection`) for inline errors and submit. Messages shown in rupees. | `features/trading/domain/order_validator.dart` |
 | Holdings list | Rows listen to their own symbol; the list rebuilds only when the sort order changes (checked every 400 ms). Summary sums the same integers the rows show. | `holdings_page.dart`, `aggregate_summary_card.dart` |
-| Persistence | SharedPreferences, versioned keys. Wallet + holdings + orders saved as **one** JSON value (no partial order). Corrupt data falls back to defaults. | `core/storage/local_store.dart` |
+| Persistence | SharedPreferences, versioned keys. Wallet + holdings + orders saved as **one** JSON value (no partial order); writes serialised by a mutex. Corrupt items are skipped individually. | `core/storage/local_store.dart` |
 | Lifecycle | Feed pauses when the app is backgrounded and resumes on return; screens read current values when revisited. | `mock_price_feed.dart` |
 
 ## Expected scenarios -> where handled -> test
@@ -45,6 +45,10 @@ flutter test      # unit, widget and end-to-end flow tests
 | Sell to zero removes the holding | `placeSellOrder` | `portfolio_repository_test.dart` |
 | P&L sort reorders when a row crosses loss -> gain | `_HoldingsList` | `flows/holdings_live_sort_test.dart` |
 | Paise math precise | `PaiseMoney`, `Holding` | `money_test.dart`, `portfolio_models_test.dart` |
+
+## External review
+
+All 83 points of an external architecture review are tracked in [docs/REVIEW_83.md](docs/REVIEW_83.md) (fixed with tests, or disagreed with reasons).
 
 ## Structure
 

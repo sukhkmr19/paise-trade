@@ -136,5 +136,171 @@
     }
   },
   "marketListHeader": "NSE · 10 stocks",
-  "marketListRight": "Day range · LTP"
+  "marketListRight": "Day range · LTP",
+  "sortTopPnl": "Top P&L",
+  "sortWorstPnl": "Worst P&L",
+  "sortValue": "Value",
+  "sortName": "Name",
+  "holdingsRight": "Value / P&L",
+  "ltpValue": "LTP {price}",
+  "@ltpValue": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "qtyAvg": "{shares} · avg {price}",
+  "@qtyAvg": {
+    "placeholders": {
+      "shares": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "positionsCount": "{count, plural, =1{1 position} other{{count} positions}}",
+  "@positionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "decreaseQty": "Decrease quantity",
+  "increaseQty": "Increase quantity",
+  "maxQty": "Max · {qty}",
+  "@maxQty": {
+    "placeholders": {
+      "qty": {
+        "type": "int"
+      }
+    }
+  },
+  "marketPrice": "Market price",
+  "heldQuantity": "Held quantity",
+  "cashAfterOrder": "Cash after order",
+  "marketOrderNote": "Market order · executes at the price when you confirm",
+  "orderId": "Order ID",
+  "undo": "Undo",
+  "stockRemoved": "{symbol} removed",
+  "@stockRemoved": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmDeleteWatchlist": "Delete \"{name}\"? This cannot be undone.",
+  "@confirmDeleteWatchlist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reorder": "Reorder",
+  "dayRangeLabel": "Day range {low} to {high}",
+  "@dayRangeLabel": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "quoteSemantics": "{symbol}, {name}, {price}, {direction} {percent} percent",
+  "@quoteSemantics": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "direction": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "up": "up",
+  "down": "down",
+  "priceUnavailableShort": "{symbol}, price unavailable",
+  "@priceUnavailableShort": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "insufficientBalanceDetail": "{reason}: need {required}, available {available}",
+  "@insufficientBalanceDetail": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      },
+      "required": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      }
+    }
+  },
+  "insufficientHoldingDetail": "{reason} ({held} held)",
+  "@insufficientHoldingDetail": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      },
+      "held": {
+        "type": "int"
+      }
+    }
+  },
+  "pickerAdded": "{symbol} added, tap to remove",
+  "@pickerAdded": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "pickerAdd": "Add {symbol}",
+  "@pickerAdd": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "ticksSliderLabel": "{n} ticks/sec/stock",
+  "@ticksSliderLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ticksSummary": "{perStock} ticks/sec/stock = {total} ticks/sec overall",
+  "@ticksSummary": {
+    "placeholders": {
+      "perStock": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

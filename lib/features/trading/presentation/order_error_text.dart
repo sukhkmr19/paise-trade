@@ -7,11 +7,15 @@ import 'package:trading_app/l10n/app_localizations.dart';
 String rejectionText(AppLocalizations l10n, OrderRejection r) => switch (r) {
   InvalidQuantity() => l10n.invalidQuantity,
   InsufficientBalance(:final availablePaise, :final requiredPaise) =>
-    '${l10n.insufficientBalance}: need '
-        '${PaiseMoney.fromPaise(requiredPaise).format()}, available '
-        '${PaiseMoney.fromPaise(availablePaise).format()}',
-  InsufficientHolding(:final heldQuantity) =>
-    '${l10n.insufficientHolding} ($heldQuantity held)',
+    l10n.insufficientBalanceDetail(
+      l10n.insufficientBalance,
+      PaiseMoney.fromPaise(requiredPaise).format(),
+      PaiseMoney.fromPaise(availablePaise).format(),
+    ),
+  InsufficientHolding(:final heldQuantity) => l10n.insufficientHoldingDetail(
+    l10n.insufficientHolding,
+    heldQuantity,
+  ),
 };
 
 /// Maps repository exceptions to user-facing text.

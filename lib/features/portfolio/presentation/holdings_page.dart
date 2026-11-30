@@ -143,6 +143,7 @@ class _HoldingsListState extends State<_HoldingsList> {
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
+    final l10n = context.l10n;
     return RefreshIndicator(
       onRefresh: () => context.read<PortfolioCubit>().loadPortfolio(),
       child: CustomScrollView(
@@ -167,11 +168,11 @@ class _HoldingsListState extends State<_HoldingsList> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
               child: Row(
                 children: [
-                  for (final (option, label) in const [
-                    (SortOption.pnlDesc, 'Top P&L'),
-                    (SortOption.pnlAsc, 'Worst P&L'),
-                    (SortOption.valueDesc, 'Value'),
-                    (SortOption.symbolAsc, 'Name'),
+                  for (final (option, label) in [
+                    (SortOption.pnlDesc, l10n.sortTopPnl),
+                    (SortOption.pnlAsc, l10n.sortWorstPnl),
+                    (SortOption.valueDesc, l10n.sortValue),
+                    (SortOption.symbolAsc, l10n.sortName),
                   ]) ...[
                     ChoiceChip(
                       label: Text(label),
@@ -193,8 +194,8 @@ class _HoldingsListState extends State<_HoldingsList> {
           ),
           SliverToBoxAdapter(
             child: ListHeader(
-              left: 'Positions (${state.holdings.length})',
-              right: 'Value / P&L',
+              left: l10n.positionsCount(state.holdings.length),
+              right: l10n.holdingsRight,
             ),
           ),
           SliverPadding(
@@ -266,15 +267,19 @@ class _HoldingRowTile extends StatelessWidget {
                         Text(holding.symbol, style: AppTypography.h3),
                         const SizedBox(height: AppSpace.xxs),
                         Text(
-                          '${context.l10n.sharesCount(holding.quantity)} · avg '
-                          '${PaiseMoney.fromPaise(holding.avgCostPaise).format()}',
+                          context.l10n.qtyAvg(
+                            context.l10n.sharesCount(holding.quantity),
+                            PaiseMoney.fromPaise(holding.avgCostPaise).format(),
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.numSmall,
                         ),
                         const SizedBox(height: AppSpace.xxs),
                         Text(
-                          'LTP ${PaiseMoney.fromPaise(ltp).format()}',
+                          context.l10n.ltpValue(
+                            PaiseMoney.fromPaise(ltp).format(),
+                          ),
                           style: AppTypography.numSmall.copyWith(
                             color: AppColors.textMuted,
                           ),
