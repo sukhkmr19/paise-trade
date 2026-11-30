@@ -573,6 +573,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add stocks to follow their live prices here.'**
   String get emptyWatchlistDescription;
+
+  /// No description provided for @advancingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} advancing'**
+  String advancingCount(int count);
+
+  /// No description provided for @decliningCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} declining'**
+  String decliningCount(int count);
+
+  /// No description provided for @unchangedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unchanged'**
+  String unchangedCount(int count);
+
+  /// No description provided for @marketListHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'NSE · 10 stocks'**
+  String get marketListHeader;
+
+  /// No description provided for @marketListRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Day range · LTP'**
+  String get marketListRight;
 }
 
 class _AppLocalizationsDelegate

@@ -246,30 +246,37 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                           ],
                         ),
                       ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          FlashCell(
-                            quote: quote,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpace.xs,
-                              ),
-                              child: Text(
-                                PaiseMoney.fromPaise(ltp).format(),
-                                style: AppTypography.num.copyWith(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w600,
+                      const SizedBox(width: AppSpace.md),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.topRight,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              FlashCell(
+                                quote: quote,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpace.xs,
+                                  ),
+                                  child: Text(
+                                    PaiseMoney.fromPaise(ltp).format(),
+                                    style: AppTypography.num.copyWith(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
+                              const SizedBox(height: AppSpace.xxs),
+                              ChangeText(
+                                changePaise: quote.changePaise,
+                                changePercent: quote.changePercent,
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: AppSpace.xxs),
-                          ChangeText(
-                            changePaise: quote.changePaise,
-                            changePercent: quote.changePercent,
-                          ),
-                        ],
+                        ),
                       ),
                     ],
                   ),
@@ -374,13 +381,15 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                   const Divider(height: AppSpace.xl),
                   Row(
                     children: [
-                      Text(
-                        l10n.estimatedOrderValue,
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: AppColors.textPrimary,
+                      Expanded(
+                        child: Text(
+                          l10n.estimatedOrderValue,
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ),
-                      const Spacer(),
+                      const SizedBox(width: AppSpace.md),
                       Flexible(
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
@@ -536,12 +545,15 @@ class _InfoRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpace.xs + 1),
       child: Row(
         children: [
-          Text(label, style: AppTypography.bodySmall),
-          const Spacer(),
-          Text(
-            value,
-            style: AppTypography.numSmall.copyWith(
-              color: muted ? AppColors.textMuted : AppColors.textPrimary,
+          Expanded(child: Text(label, style: AppTypography.bodySmall)),
+          const SizedBox(width: AppSpace.md),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: AppTypography.numSmall.copyWith(
+                color: muted ? AppColors.textMuted : AppColors.textPrimary,
+              ),
             ),
           ),
         ],

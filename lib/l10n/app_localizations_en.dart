@@ -272,4 +272,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get emptyWatchlistDescription =>
       'Add stocks to follow their live prices here.';
+
+  @override
+  String advancingCount(int count) {
+    return '$count advancing';
+  }
+
+  @override
+  String decliningCount(int count) {
+    return '$count declining';
+  }
+
+  @override
+  String unchangedCount(int count) {
+    return '$count unchanged';
+  }
+
+  @override
+  String get marketListHeader => 'NSE · 10 stocks';
+
+  @override
+  String get marketListRight => 'Day range · LTP';
 }

@@ -110,5 +110,31 @@
     }
   },
   "createFirstWatchlist": "Create a watchlist to track stocks you care about.",
-  "emptyWatchlistDescription": "Add stocks to follow their live prices here."
+  "emptyWatchlistDescription": "Add stocks to follow their live prices here.",
+  "advancingCount": "{count} advancing",
+  "@advancingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "decliningCount": "{count} declining",
+  "@decliningCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unchangedCount": "{count} unchanged",
+  "@unchangedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "marketListHeader": "NSE · 10 stocks",
+  "marketListRight": "Day range · LTP"
 }

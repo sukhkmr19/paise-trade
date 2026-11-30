@@ -47,7 +47,9 @@ class MarketPage extends StatelessWidget {
         titleSpacing: AppSpace.gutter,
         title: Row(
           children: [
-            Text(l10n.appTitle),
+            Flexible(
+              child: Text(l10n.appTitle, overflow: TextOverflow.ellipsis),
+            ),
             const SizedBox(width: AppSpace.md),
             LiveDot(label: l10n.live),
           ],
@@ -64,10 +66,10 @@ class MarketPage extends StatelessWidget {
       body: CustomScrollView(
         slivers: [
           const SliverToBoxAdapter(child: _MarketBreadth(symbols: symbols)),
-          const SliverToBoxAdapter(
+          SliverToBoxAdapter(
             child: ListHeader(
-              left: 'NSE · 10 stocks',
-              right: 'Day range   LTP',
+              left: l10n.marketListHeader,
+              right: l10n.marketListRight,
             ),
           ),
           SliverList.separated(
@@ -108,6 +110,7 @@ class _MarketBreadth extends StatelessWidget {
       child: ListenableBuilder(
         listenable: Listenable.merge([for (final s in symbols) feed.watch(s)]),
         builder: (context, _) {
+          final l10n = context.l10n;
           var up = 0, down = 0;
           for (final s in symbols) {
             final c = feed.latest(s).changePaise;
@@ -118,25 +121,27 @@ class _MarketBreadth extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
+              Wrap(
+                spacing: AppSpace.md,
+                runSpacing: AppSpace.xxs,
                 children: [
                   Text(
-                    '$up advancing',
+                    l10n.advancingCount(up),
                     style: AppTypography.bodySmall.copyWith(
                       color: AppColors.gain,
                     ),
                   ),
-                  const SizedBox(width: AppSpace.md),
                   Text(
-                    '$down declining',
+                    l10n.decliningCount(down),
                     style: AppTypography.bodySmall.copyWith(
                       color: AppColors.loss,
                     ),
                   ),
-                  if (flat > 0) ...[
-                    const SizedBox(width: AppSpace.md),
-                    Text('$flat unchanged', style: AppTypography.bodySmall),
-                  ],
+                  if (flat > 0)
+                    Text(
+                      l10n.unchangedCount(flat),
+                      style: AppTypography.bodySmall,
+                    ),
                 ],
               ),
               const SizedBox(height: AppSpace.sm),

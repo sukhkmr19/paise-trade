@@ -178,10 +178,26 @@ class ListHeader extends StatelessWidget {
       padding: padding,
       child: Row(
         children: [
-          Text(left.toUpperCase(), style: AppTypography.overline),
-          const Spacer(),
-          if (right != null)
-            Text(right!.toUpperCase(), style: AppTypography.overline),
+          Expanded(
+            child: Text(
+              left.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.overline,
+            ),
+          ),
+          if (right != null) ...[
+            const SizedBox(width: AppSpace.sm),
+            Flexible(
+              child: Text(
+                right!.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: AppTypography.overline,
+              ),
+            ),
+          ],
         ],
       ),
     );

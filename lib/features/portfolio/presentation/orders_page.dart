@@ -113,19 +113,28 @@ class OrderRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpace.md),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                // Signed from the wallet's point of view: buy spends cash.
-                signedRupees(
-                  isBuy ? -order.totalValuePaise : order.totalValuePaise,
-                ),
-                style: AppTypography.num,
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    // Signed from the wallet's point of view: buy spends cash.
+                    signedRupees(
+                      isBuy ? -order.totalValuePaise : order.totalValuePaise,
+                    ),
+                    style: AppTypography.num,
+                  ),
+                  const SizedBox(height: AppSpace.xxs),
+                  Text(
+                    _time.format(order.timestamp),
+                    style: AppTypography.caption,
+                  ),
+                ],
               ),
-              const SizedBox(height: AppSpace.xxs),
-              Text(_time.format(order.timestamp), style: AppTypography.caption),
-            ],
+            ),
           ),
         ],
       ),

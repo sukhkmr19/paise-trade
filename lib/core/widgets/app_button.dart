@@ -29,9 +29,13 @@ class AppButton extends StatelessWidget {
     final bgColor = backgroundColor ?? AppColors.primary;
     final fgColor = textColor ?? AppColors.onPrimary;
 
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
+    // Min height (not fixed) so large text grows the button instead of
+    // clipping it (review #73).
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minWidth: double.infinity,
+        minHeight: 52,
+      ),
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
           backgroundColor: bgColor,
@@ -40,6 +44,10 @@ class AppButton extends StatelessWidget {
           disabledBackgroundColor: AppColors.surfaceRaised,
           disabledForegroundColor: AppColors.textMuted,
           elevation: 0,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.lg,
+            vertical: AppSpace.md,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),
@@ -56,17 +64,23 @@ class AppButton extends StatelessWidget {
               )
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   if (icon != null) ...[
                     Icon(icon, size: 20),
                     const SizedBox(width: 8),
                   ],
-                  Text(
-                    label,
-                    style: AppTypography.h3.copyWith(
-                      color: onPressed == null ? AppColors.textMuted : fgColor,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.6,
+                  Flexible(
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: AppTypography.h3.copyWith(
+                        color: onPressed == null
+                            ? AppColors.textMuted
+                            : fgColor,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.6,
+                      ),
                     ),
                   ),
                 ],

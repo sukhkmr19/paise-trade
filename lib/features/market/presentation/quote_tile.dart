@@ -30,6 +30,10 @@ class QuoteTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = AppConstants.stockFullNames[symbol] ?? symbol;
+    // Drop the range bar when space is tight (large text / narrow phone).
+    final compact =
+        MediaQuery.textScalerOf(context).scale(10) > 13 ||
+        MediaQuery.sizeOf(context).width < 360;
     return RepaintBoundary(
       child: Material(
         color: Colors.transparent,
@@ -60,62 +64,70 @@ class QuoteTile extends StatelessWidget {
                     ),
                   ),
                 ),
-                // Live part: the only subtree rebuilt by a tick.
-                ValueListenableBuilder<Quote>(
-                  valueListenable: context.read<MarketFeed>().watch(symbol),
-                  builder: (context, quote, _) => Semantics(
-                    // One spoken label per row (review #75).
-                    label: quote.isAvailable
-                        ? '$symbol, $name, '
-                              '${PaiseMoney.fromPaise(quote.ltpPaise).format()}, '
-                              '${quote.changePaise >= 0 ? 'up' : 'down'} '
-                              '${quote.changePercent.abs().toStringAsFixed(2)} percent'
-                        : '$symbol, price unavailable',
-                    child: ExcludeSemantics(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (showRange) ...[
-                            const SizedBox(width: AppSpace.md),
-                            DayRangeBar(
-                              lowPaise: quote.effectiveLow,
-                              highPaise: quote.effectiveHigh,
-                              ltpPaise: quote.ltpPaise,
-                            ),
-                          ],
-                          const SizedBox(width: AppSpace.lg),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
+                // Live part: the only subtree rebuilt by a tick. Scales down
+                // rather than overflowing on narrow / large-text screens.
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: ValueListenableBuilder<Quote>(
+                      valueListenable: context.read<MarketFeed>().watch(symbol),
+                      builder: (context, quote, _) => Semantics(
+                        // One spoken label per row (review #75).
+                        label: quote.isAvailable
+                            ? '$symbol, $name, '
+                                  '${PaiseMoney.fromPaise(quote.ltpPaise).format()}, '
+                                  '${quote.changePaise >= 0 ? 'up' : 'down'} '
+                                  '${quote.changePercent.abs().toStringAsFixed(2)} percent'
+                            : '$symbol, price unavailable',
+                        child: ExcludeSemantics(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              FlashCell(
-                                quote: quote,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpace.xs,
-                                    vertical: 1,
+                              if (showRange && !compact) ...[
+                                const SizedBox(width: AppSpace.md),
+                                DayRangeBar(
+                                  lowPaise: quote.effectiveLow,
+                                  highPaise: quote.effectiveHigh,
+                                  ltpPaise: quote.ltpPaise,
+                                ),
+                              ],
+                              const SizedBox(width: AppSpace.lg),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  FlashCell(
+                                    quote: quote,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: AppSpace.xs,
+                                        vertical: 1,
+                                      ),
+                                      child: Text(
+                                        quote.isAvailable
+                                            ? PaiseMoney.fromPaise(
+                                                quote.ltpPaise,
+                                              ).format()
+                                            : '--',
+                                        style: AppTypography.num,
+                                      ),
+                                    ),
                                   ),
-                                  child: Text(
-                                    quote.isAvailable
-                                        ? PaiseMoney.fromPaise(quote.ltpPaise)
-                                              .format()
-                                        : '--',
-                                    style: AppTypography.num,
+                                  const SizedBox(height: AppSpace.xxs),
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      right: AppSpace.xs,
+                                    ),
+                                    child: ChangeText(
+                                      changePaise: quote.changePaise,
+                                      changePercent: quote.changePercent,
+                                    ),
                                   ),
-                                ),
-                              ),
-                              const SizedBox(height: AppSpace.xxs),
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  right: AppSpace.xs,
-                                ),
-                                child: ChangeText(
-                                  changePaise: quote.changePaise,
-                                  changePercent: quote.changePercent,
-                                ),
+                                ],
                               ),
                             ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),

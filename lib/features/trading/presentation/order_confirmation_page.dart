@@ -147,7 +147,7 @@ class _Row extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: AppTypography.bodySmall),
+          Flexible(child: Text(label, style: AppTypography.bodySmall)),
           const SizedBox(width: AppSpace.lg),
           Expanded(
             child: Text(
