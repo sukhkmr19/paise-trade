@@ -205,4 +205,21 @@ void main() {
       );
     },
   );
+
+  testWidgets('Undo after the watchlist was deleted does not crash', (
+    tester,
+  ) async {
+    await cubit.loadWatchlists();
+    await tester.pumpWidget(buildTestApp());
+    await tester.pumpAndSettle();
+    final id = cubit.state.activeWatchlistId!;
+    await tester.drag(find.text('RELIANCE'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Undo'), findsOneWidget);
+    await cubit.deleteWatchlist(id);
+    await tester.pump();
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
 }

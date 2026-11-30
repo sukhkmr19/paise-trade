@@ -48,9 +48,23 @@ void main() {
       }
 
       await settle('market');
+      await tester.tap(find.byIcon(Icons.tune).first);
+      await settle('debug sheet');
+      await tester.tap(find.byTooltip('Done').last);
+      await settle('debug sheet closed');
       for (final tab in ['Watchlist', 'Portfolio', 'Orders']) {
         await tester.tap(find.text(tab).last);
         await settle(tab);
+        if (tab == 'Watchlist') {
+          await tester.tap(find.byKey(const ValueKey('add_stocks_fab')));
+          await settle('stock picker');
+          await tester.tap(find.byTooltip('Done').last);
+          await settle('picker closed');
+          await tester.tap(find.byTooltip('Create Watchlist'));
+          await settle('create dialog');
+          await tester.tap(find.text('Cancel'));
+          await settle('dialog closed');
+        }
       }
       await tester.tap(find.text('Portfolio').last);
       await settle('portfolio again');

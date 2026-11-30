@@ -197,4 +197,27 @@ void main() {
       feed.pause();
     });
   });
+
+  testWidgets(
+    'performance overlay switch visibly toggles while the sheet is open',
+    (tester) async {
+      final calls = <bool>[];
+      await tester.pumpWidget(
+        wrapWithLocalizations(
+          DebugSheet(onTogglePerformanceOverlay: calls.add),
+        ),
+      );
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isFalse,
+      );
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.pump();
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isTrue,
+      );
+      expect(calls, [true]);
+    },
+  );
 }

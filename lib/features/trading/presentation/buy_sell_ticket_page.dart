@@ -471,7 +471,8 @@ class _SideToggle extends StatelessWidget {
             onTap: () => onChanged(buy),
             child: AnimatedContainer(
               duration: AppMotion.fast,
-              height: 44,
+              constraints: const BoxConstraints(minHeight: 44),
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: selected ? color : Colors.transparent,

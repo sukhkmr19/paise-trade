@@ -147,12 +147,17 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
       );
     }
     final h = holdings[i];
-    // Proportional cost removed: totalCost * q ~/ qty (documented rule).
-    final removedCost = (h.totalCostPaise * quantity) ~/ h.quantity;
     final updated = List<Holding>.from(holdings);
     if (h.quantity == quantity) {
       updated.removeAt(i);
     } else {
+      // Proportional cost removed: totalCost * q ~/ qty. The product can
+      // exceed 2^63 (cost up to 1e15 x qty up to 1e6), so use BigInt.
+      final removedCost =
+          (BigInt.from(h.totalCostPaise) *
+                  BigInt.from(quantity) ~/
+                  BigInt.from(h.quantity))
+              .toInt();
       updated[i] = Holding(
         symbol: symbol,
         quantity: h.quantity - quantity,

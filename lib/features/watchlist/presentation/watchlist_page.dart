@@ -171,8 +171,9 @@ class WatchlistPage extends StatelessWidget {
   Widget _buildWatchlistHeaderTabs(BuildContext context, WatchlistState state) {
     final l10n = context.l10n;
 
+    // Height follows the text scale so chips are never clipped.
     return Container(
-      height: 52,
+      height: 16 + MediaQuery.textScalerOf(context).scale(36).clamp(36, 96),
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -279,11 +280,20 @@ class WatchlistPage extends StatelessWidget {
           action: SnackBarAction(
             label: l10n.undo,
             onPressed: () async {
-              await cubit.addStockToWatchlist(watchlistId, symbol);
+              // The list may have been deleted before Undo was tapped.
               final list = cubit.state.watchlists
+                  .where((w) => w.id == watchlistId)
+                  .firstOrNull;
+              if (list == null) return;
+              await cubit.addStockToWatchlist(watchlistId, symbol);
+              final symbols = cubit.state.watchlists
                   .firstWhere((w) => w.id == watchlistId)
                   .symbols;
-              await cubit.reorderStocks(watchlistId, list.length - 1, index);
+              await cubit.reorderStocks(
+                watchlistId,
+                symbols.length - 1,
+                index.clamp(0, symbols.length - 1),
+              );
             },
           ),
         ),

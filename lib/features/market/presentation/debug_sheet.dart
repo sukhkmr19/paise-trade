@@ -25,6 +25,9 @@ class DebugSheet extends StatefulWidget {
 
 class _DebugSheetState extends State<DebugSheet> {
   late double _ticksPerSec;
+  // Local copy: the sheet was opened with a snapshot of the flag, so the
+  // switch must track its own value to visibly toggle.
+  late bool _overlay = widget.showPerformanceOverlay;
 
   @override
   void initState() {
@@ -42,7 +45,8 @@ class _DebugSheetState extends State<DebugSheet> {
     final totalTicksPerSec = (_ticksPerSec * symbolCount).round();
     final isStressMode = _ticksPerSec >= 15;
 
-    return Padding(
+    // Scrollable so it never overflows on small / landscape / large-text.
+    return SingleChildScrollView(
       padding: EdgeInsets.only(
         // Clear both the keyboard and the system gesture bar (review #76).
         bottom:
@@ -60,12 +64,10 @@ class _DebugSheetState extends State<DebugSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.tune, color: AppColors.primary),
-                  const SizedBox(width: 8),
-                  Text(l10n.debugFeedSettings, style: AppTypography.h2),
-                ],
+              const Icon(Icons.tune, color: AppColors.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(l10n.debugFeedSettings, style: AppTypography.h2),
               ),
               IconButton(
                 tooltip: l10n.done,
@@ -113,9 +115,10 @@ class _DebugSheetState extends State<DebugSheet> {
               l10n.displayPerfGraphs,
               style: AppTypography.bodySmall,
             ),
-            value: widget.showPerformanceOverlay,
+            value: _overlay,
             activeTrackColor: AppColors.primary,
             onChanged: (val) {
+              setState(() => _overlay = val);
               widget.onTogglePerformanceOverlay?.call(val);
             },
           ),

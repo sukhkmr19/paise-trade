@@ -103,3 +103,16 @@ Status values:
 | 80 | Fixed | Each test creates its own `PriceFeed`; added an app-lifecycle test. |
 | 82 | Disagree | The spec needs no deep links, and `go_router` would add a dependency without any user-visible gain here. |
 | 83 | Fixed | Picker respects the keyboard inset. |
+
+## Second review round (6 findings, all fixed)
+
+| Finding | Fix | Test |
+|---|---|---|
+| The performance-overlay switch did not visibly toggle | The sheet now keeps its own copy of the flag | `market_test` (switch toggles) |
+| The debug sheet could overflow | It is now scrollable, and the title is `Expanded` | large-text flow now opens the debug sheet, picker and dialog |
+| Watchlist tabs had a fixed 52 px height | The height now follows the text scale | large-text flow |
+| Undo crashed if the watchlist had been deleted | The list lookup is guarded; Undo does nothing if the list is gone | `watchlist_page_test` (Undo after delete) |
+| The Buy/Sell toggle had a fixed 44 px height | It now uses `minHeight` | large-text flow |
+| Removed cost was computed on a full sell; `totalCost × qty` can exceed 2^63 | It is computed only on a partial sell, using `BigInt` | `portfolio_robustness_test` (huge partial sell) |
+
+`flutter build apk --debug` was verified to succeed with the new signing configuration.

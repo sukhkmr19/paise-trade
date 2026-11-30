@@ -64,4 +64,28 @@ void main() {
     );
     expect((await r.getWallet()).balancePaise, 100000000);
   });
+
+  test(
+    'partial sell of a huge position keeps exact cost (no int overflow)',
+    () async {
+      final r = await repo();
+      // Seed a position whose totalCost x qty exceeds 2^63.
+      await r.localStore.savePortfolio({
+        'balancePaise': 0,
+        'holdings': [
+          {
+            'symbol': 'LT',
+            'quantity': 1000000,
+            'totalCostPaise': 999999999000000,
+          },
+        ],
+        'orders': <Object>[],
+      });
+      await r.placeSellOrder(symbol: 'LT', quantity: 999999, pricePaise: 100);
+      final h = (await r.getHoldings()).single;
+      expect(h.quantity, 1);
+      // 999999999000000 * 999999 / 1000000 = 999998999000001 (floor) removed
+      expect(h.totalCostPaise, 999999999000000 - 999998999000001);
+    },
+  );
 }
