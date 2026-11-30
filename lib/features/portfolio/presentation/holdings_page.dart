@@ -24,10 +24,7 @@ class HoldingsPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          l10n.holdingsAndPortfolio,
-          style: AppTypography.h2,
-        ),
+        title: Text(l10n.holdingsAndPortfolio, style: AppTypography.h2),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -88,9 +85,9 @@ class HoldingsPage extends StatelessWidget {
                         PopupMenuButton<SortOption>(
                           initialValue: state.sortOption,
                           onSelected: (option) {
-                            context
-                                .read<PortfolioCubit>()
-                                .changeHoldingsSort(option);
+                            context.read<PortfolioCubit>().changeHoldingsSort(
+                              option,
+                            );
                           },
                           child: Container(
                             padding: const EdgeInsets.symmetric(
@@ -107,7 +104,10 @@ class HoldingsPage extends StatelessWidget {
                                 const Icon(Icons.sort, size: 16),
                                 const SizedBox(width: 4),
                                 Text(
-                                  _getSortOptionLabel(context, state.sortOption),
+                                  _getSortOptionLabel(
+                                    context,
+                                    state.sortOption,
+                                  ),
                                   style: AppTypography.bodySmall,
                                 ),
                                 const Icon(Icons.arrow_drop_down, size: 16),
@@ -179,10 +179,7 @@ class _HoldingRowTile extends StatelessWidget {
   final Holding holding;
   final VoidCallback onTap;
 
-  const _HoldingRowTile({
-    required this.holding,
-    required this.onTap,
-  });
+  const _HoldingRowTile({required this.holding, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -208,10 +205,7 @@ class _HoldingRowTile extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      holding.symbol,
-                      style: AppTypography.h2,
-                    ),
+                    Text(holding.symbol, style: AppTypography.h2),
                     Text(
                       PaiseMoney.fromPaise(currentValuePaise).format(),
                       style: AppTypography.tabular(AppTypography.h2),

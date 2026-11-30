@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -8,7 +9,8 @@ import 'package:trading_app/features/market/domain/market_feed.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 
 /// Simulated market data feed (random walk) implementing [MarketFeed].
-class PriceFeed with WidgetsBindingObserver
+class PriceFeed
+    with WidgetsBindingObserver
     implements MarketFeed, FeedSimulationControls {
   static PriceFeed? _instance;
 
@@ -22,12 +24,11 @@ class PriceFeed with WidgetsBindingObserver
 
   Timer? _timer;
   int _ticksPerSecPerStock = 2;
-  int _symbolIndex = 0;
   bool _isFrameScheduled = false;
   bool _isRunning = false;
 
   PriceFeed._internal({Random? random, bool autoStart = true})
-      : _random = random ?? Random() {
+    : _random = random ?? Random() {
     _initQuotes();
     if (autoStart) {
       start();
@@ -55,8 +56,7 @@ class PriceFeed with WidgetsBindingObserver
 
   void _initQuotes() {
     for (final symbol in AppConstants.symbols) {
-      final seedPrice =
-          AppConstants.initialSeedPricesPaise[symbol] ?? 100000;
+      final seedPrice = AppConstants.initialSeedPricesPaise[symbol] ?? 100000;
       _quotes[symbol] = ValueNotifier<Quote>(
         Quote(
           symbol: symbol,
@@ -76,8 +76,7 @@ class PriceFeed with WidgetsBindingObserver
   void reset() {
     _pending.clear();
     for (final symbol in AppConstants.symbols) {
-      final seedPrice =
-          AppConstants.initialSeedPricesPaise[symbol] ?? 100000;
+      final seedPrice = AppConstants.initialSeedPricesPaise[symbol] ?? 100000;
       final quote = Quote(
         symbol: symbol,
         ltpPaise: seedPrice,
@@ -158,9 +157,9 @@ class PriceFeed with WidgetsBindingObserver
     final intervalUs = (1000000 / totalTicksPerSec).round();
 
     _timer = Timer.periodic(Duration(microseconds: intervalUs), (_) {
-      final symbol = symbols[_symbolIndex % symbols.length];
-      _symbolIndex = (_symbolIndex + 1) % symbols.length;
-      generateNextTickForSymbol(symbol);
+      // Random symbol per tick (not round-robin): a fixed order made the
+      // flashes sweep down the list like a moving strip.
+      generateNextTickForSymbol(symbols[_random.nextInt(symbols.length)]);
     });
   }
 

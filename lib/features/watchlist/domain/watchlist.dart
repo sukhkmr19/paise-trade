@@ -11,11 +11,7 @@ class Watchlist extends Equatable {
     required this.symbols,
   });
 
-  Watchlist copyWith({
-    String? id,
-    String? name,
-    List<String>? symbols,
-  }) {
+  Watchlist copyWith({String? id, String? name, List<String>? symbols}) {
     return Watchlist(
       id: id ?? this.id,
       name: name ?? this.name,

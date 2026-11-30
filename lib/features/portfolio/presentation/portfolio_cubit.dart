@@ -58,14 +58,18 @@ class PortfolioState extends Equatable {
         list.sort((a, b) {
           final ltpA = ltpMap[a.symbol] ?? a.avgCostPaise;
           final ltpB = ltpMap[b.symbol] ?? b.avgCostPaise;
-          return b.unrealizedPnLPaise(ltpB).compareTo(a.unrealizedPnLPaise(ltpA));
+          return b
+              .unrealizedPnLPaise(ltpB)
+              .compareTo(a.unrealizedPnLPaise(ltpA));
         });
         break;
       case SortOption.pnlAsc:
         list.sort((a, b) {
           final ltpA = ltpMap[a.symbol] ?? a.avgCostPaise;
           final ltpB = ltpMap[b.symbol] ?? b.avgCostPaise;
-          return a.unrealizedPnLPaise(ltpA).compareTo(b.unrealizedPnLPaise(ltpB));
+          return a
+              .unrealizedPnLPaise(ltpA)
+              .compareTo(b.unrealizedPnLPaise(ltpB));
         });
         break;
       case SortOption.symbolAsc:
@@ -103,13 +107,13 @@ class PortfolioState extends Equatable {
 
   @override
   List<Object?> get props => [
-        wallet,
-        holdings,
-        orders,
-        sortOption,
-        isLoading,
-        errorMessage,
-      ];
+    wallet,
+    holdings,
+    orders,
+    sortOption,
+    isLoading,
+    errorMessage,
+  ];
 }
 
 /// Cubit managing portfolio state (Wallet, Holdings, Orders, Sort).
@@ -127,17 +131,21 @@ class PortfolioCubit extends Cubit<PortfolioState> {
       final wallet = await repository.getWallet();
       final holdings = await repository.getHoldings();
       final orders = await repository.getOrders();
-      emit(state.copyWith(
-        wallet: wallet,
-        holdings: holdings,
-        orders: orders,
-        isLoading: false,
-      ));
+      emit(
+        state.copyWith(
+          wallet: wallet,
+          holdings: holdings,
+          orders: orders,
+          isLoading: false,
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to load portfolio: ${e.toString()}',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to load portfolio: ${e.toString()}',
+        ),
+      );
     }
   }
 
@@ -174,10 +182,7 @@ class PortfolioCubit extends Cubit<PortfolioState> {
       await loadPortfolio();
       return executedOrder;
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString(),
-      ));
+      emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
       rethrow;
     }
   }

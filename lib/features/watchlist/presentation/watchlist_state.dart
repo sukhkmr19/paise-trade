@@ -41,17 +41,19 @@ class WatchlistState extends Equatable {
       status: status ?? this.status,
       watchlists: watchlists ?? this.watchlists,
       activeWatchlistId: activeWatchlistId ?? this.activeWatchlistId,
-      errorMessage: clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
+      errorMessage: clearErrorMessage
+          ? null
+          : (errorMessage ?? this.errorMessage),
       nameError: clearNameError ? null : (nameError ?? this.nameError),
     );
   }
 
   @override
   List<Object?> get props => [
-        status,
-        watchlists,
-        activeWatchlistId,
-        errorMessage,
-        nameError,
-      ];
+    status,
+    watchlists,
+    activeWatchlistId,
+    errorMessage,
+    nameError,
+  ];
 }

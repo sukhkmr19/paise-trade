@@ -52,11 +52,7 @@ class Holding extends Equatable {
   }
 
   /// Creates a copy of this [Holding] with updated field values.
-  Holding copyWith({
-    String? symbol,
-    int? quantity,
-    int? totalCostPaise,
-  }) {
+  Holding copyWith({String? symbol, int? quantity, int? totalCostPaise}) {
     return Holding(
       symbol: symbol ?? this.symbol,
       quantity: quantity ?? this.quantity,

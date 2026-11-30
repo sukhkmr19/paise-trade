@@ -7,43 +7,43 @@ import 'package:trading_app/features/portfolio/domain/wallet.dart';
 /// domain entities stay free of any persistence format.
 extension HoldingJson on Holding {
   Map<String, dynamic> toJson() => {
-        'symbol': symbol,
-        'quantity': quantity,
-        'totalCostPaise': totalCostPaise,
-      };
+    'symbol': symbol,
+    'quantity': quantity,
+    'totalCostPaise': totalCostPaise,
+  };
 
   static Holding fromJson(Map<String, dynamic> json) => Holding(
-        symbol: json['symbol'] as String,
-        quantity: json['quantity'] as int,
-        totalCostPaise: json['totalCostPaise'] as int,
-      );
+    symbol: json['symbol'] as String,
+    quantity: json['quantity'] as int,
+    totalCostPaise: json['totalCostPaise'] as int,
+  );
 }
 
 extension OrderJson on Order {
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'symbol': symbol,
-        'side': side.name,
-        'quantity': quantity,
-        'pricePaise': pricePaise,
-        'timestamp': timestamp.toIso8601String(),
-      };
+    'id': id,
+    'symbol': symbol,
+    'side': side.name,
+    'quantity': quantity,
+    'pricePaise': pricePaise,
+    'timestamp': timestamp.toIso8601String(),
+  };
 
   static Order fromJson(Map<String, dynamic> json) => Order(
-        id: json['id'] as String,
-        symbol: json['symbol'] as String,
-        side: json['side'] == 'sell' ? OrderSide.sell : OrderSide.buy,
-        quantity: json['quantity'] as int,
-        pricePaise: json['pricePaise'] as int,
-        timestamp: DateTime.parse(json['timestamp'] as String),
-      );
+    id: json['id'] as String,
+    symbol: json['symbol'] as String,
+    side: json['side'] == 'sell' ? OrderSide.sell : OrderSide.buy,
+    quantity: json['quantity'] as int,
+    pricePaise: json['pricePaise'] as int,
+    timestamp: DateTime.parse(json['timestamp'] as String),
+  );
 }
 
 extension WalletJson on Wallet {
   Map<String, dynamic> toJson() => {'balancePaise': balancePaise};
 
   static Wallet fromJson(Map<String, dynamic> json) => Wallet(
-        balancePaise: json['balancePaise'] as int? ??
-            AppConstants.startingWalletBalancePaise,
-      );
+    balancePaise:
+        json['balancePaise'] as int? ?? AppConstants.startingWalletBalancePaise,
+  );
 }

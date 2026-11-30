@@ -11,31 +11,38 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     emit(state.copyWith(status: WatchlistStatus.loading));
     try {
       final watchlists = await repository.getWatchlists();
-      final activeId = state.activeWatchlistId != null &&
+      final activeId =
+          state.activeWatchlistId != null &&
               watchlists.any((w) => w.id == state.activeWatchlistId)
           ? state.activeWatchlistId
           : (watchlists.isNotEmpty ? watchlists.first.id : null);
 
-      emit(state.copyWith(
-        status: WatchlistStatus.loaded,
-        watchlists: watchlists,
-        activeWatchlistId: activeId,
-      ));
+      emit(
+        state.copyWith(
+          status: WatchlistStatus.loaded,
+          watchlists: watchlists,
+          activeWatchlistId: activeId,
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        status: WatchlistStatus.error,
-        errorMessage: e.toString(),
-      ));
+      emit(
+        state.copyWith(
+          status: WatchlistStatus.error,
+          errorMessage: e.toString(),
+        ),
+      );
     }
   }
 
   void selectWatchlist(String id) {
     if (state.watchlists.any((w) => w.id == id)) {
-      emit(state.copyWith(
-        activeWatchlistId: id,
-        clearNameError: true,
-        clearErrorMessage: true,
-      ));
+      emit(
+        state.copyWith(
+          activeWatchlistId: id,
+          clearNameError: true,
+          clearErrorMessage: true,
+        ),
+      );
     }
   }
 
@@ -56,7 +63,9 @@ class WatchlistCubit extends Cubit<WatchlistState> {
       (w) => w.name.trim().toLowerCase() == trimmedName.toLowerCase(),
     );
     if (isDuplicate) {
-      emit(state.copyWith(nameError: 'Watchlist with this name already exists'));
+      emit(
+        state.copyWith(nameError: 'Watchlist with this name already exists'),
+      );
       return false;
     }
 
@@ -67,12 +76,14 @@ class WatchlistCubit extends Cubit<WatchlistState> {
         orElse: () => updatedList.last,
       );
 
-      emit(state.copyWith(
-        watchlists: updatedList,
-        activeWatchlistId: newWatchlist.id,
-        clearNameError: true,
-        clearErrorMessage: true,
-      ));
+      emit(
+        state.copyWith(
+          watchlists: updatedList,
+          activeWatchlistId: newWatchlist.id,
+          clearNameError: true,
+          clearErrorMessage: true,
+        ),
+      );
       return true;
     } catch (e) {
       emit(state.copyWith(errorMessage: e.toString()));
@@ -88,20 +99,26 @@ class WatchlistCubit extends Cubit<WatchlistState> {
     }
 
     final isDuplicate = state.watchlists.any(
-      (w) => w.id != id && w.name.trim().toLowerCase() == trimmedName.toLowerCase(),
+      (w) =>
+          w.id != id &&
+          w.name.trim().toLowerCase() == trimmedName.toLowerCase(),
     );
     if (isDuplicate) {
-      emit(state.copyWith(nameError: 'Watchlist with this name already exists'));
+      emit(
+        state.copyWith(nameError: 'Watchlist with this name already exists'),
+      );
       return false;
     }
 
     try {
       final updatedList = await repository.renameWatchlist(id, trimmedName);
-      emit(state.copyWith(
-        watchlists: updatedList,
-        clearNameError: true,
-        clearErrorMessage: true,
-      ));
+      emit(
+        state.copyWith(
+          watchlists: updatedList,
+          clearNameError: true,
+          clearErrorMessage: true,
+        ),
+      );
       return true;
     } catch (e) {
       emit(state.copyWith(errorMessage: e.toString()));
@@ -118,12 +135,14 @@ class WatchlistCubit extends Cubit<WatchlistState> {
         newActiveId = updatedList.isNotEmpty ? updatedList.first.id : null;
       }
 
-      emit(state.copyWith(
-        watchlists: updatedList,
-        activeWatchlistId: newActiveId,
-        clearNameError: true,
-        clearErrorMessage: true,
-      ));
+      emit(
+        state.copyWith(
+          watchlists: updatedList,
+          activeWatchlistId: newActiveId,
+          clearNameError: true,
+          clearErrorMessage: true,
+        ),
+      );
     } catch (e) {
       emit(state.copyWith(errorMessage: e.toString()));
     }
@@ -132,34 +151,36 @@ class WatchlistCubit extends Cubit<WatchlistState> {
   Future<void> addStockToWatchlist(String watchlistId, String symbol) async {
     try {
       final updatedList = await repository.addStock(watchlistId, symbol);
-      emit(state.copyWith(
-        watchlists: updatedList,
-        clearErrorMessage: true,
-      ));
+      emit(state.copyWith(watchlists: updatedList, clearErrorMessage: true));
     } catch (e) {
       emit(state.copyWith(errorMessage: e.toString()));
     }
   }
 
-  Future<void> removeStockFromWatchlist(String watchlistId, String symbol) async {
+  Future<void> removeStockFromWatchlist(
+    String watchlistId,
+    String symbol,
+  ) async {
     try {
       final updatedList = await repository.removeStock(watchlistId, symbol);
-      emit(state.copyWith(
-        watchlists: updatedList,
-        clearErrorMessage: true,
-      ));
+      emit(state.copyWith(watchlists: updatedList, clearErrorMessage: true));
     } catch (e) {
       emit(state.copyWith(errorMessage: e.toString()));
     }
   }
 
-  Future<void> reorderStocks(String watchlistId, int oldIndex, int newIndex) async {
+  Future<void> reorderStocks(
+    String watchlistId,
+    int oldIndex,
+    int newIndex,
+  ) async {
     try {
-      final updatedList = await repository.reorderStocks(watchlistId, oldIndex, newIndex);
-      emit(state.copyWith(
-        watchlists: updatedList,
-        clearErrorMessage: true,
-      ));
+      final updatedList = await repository.reorderStocks(
+        watchlistId,
+        oldIndex,
+        newIndex,
+      );
+      emit(state.copyWith(watchlists: updatedList, clearErrorMessage: true));
     } catch (e) {
       emit(state.copyWith(errorMessage: e.toString()));
     }

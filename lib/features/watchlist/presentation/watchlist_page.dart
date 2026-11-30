@@ -27,10 +27,7 @@ class WatchlistPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          l10n.watchlists,
-          style: AppTypography.h2,
-        ),
+        title: Text(l10n.watchlists, style: AppTypography.h2),
         actions: [
           IconButton(
             icon: const Icon(Icons.add),
@@ -41,7 +38,8 @@ class WatchlistPage extends StatelessWidget {
       ),
       body: BlocBuilder<WatchlistCubit, WatchlistState>(
         builder: (context, state) {
-          if (state.status == WatchlistStatus.loading && state.watchlists.isEmpty) {
+          if (state.status == WatchlistStatus.loading &&
+              state.watchlists.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
 
@@ -61,8 +59,7 @@ class WatchlistPage extends StatelessWidget {
                     ? AppEmptyState(
                         icon: Icons.star_outline,
                         title: l10n.emptyWatchlist,
-                        description:
-                            'Add your favorite stocks to track real-time price updates.',
+                        description: 'Add your favorite stocks to track real-time price updates.',
                         actionLabel: l10n.addStocks,
                         onActionPressed: () =>
                             _showStockPicker(context, activeWatchlist.symbols),
@@ -72,10 +69,10 @@ class WatchlistPage extends StatelessWidget {
                         itemCount: activeWatchlist.symbols.length,
                         onReorderItem: (oldIndex, newIndex) {
                           context.read<WatchlistCubit>().reorderStocks(
-                                activeWatchlist.id,
-                                oldIndex,
-                                newIndex,
-                              );
+                            activeWatchlist.id,
+                            oldIndex,
+                            newIndex,
+                          );
                         },
                         itemBuilder: (context, index) {
                           final symbol = activeWatchlist.symbols[index];
@@ -208,8 +205,11 @@ class WatchlistPage extends StatelessWidget {
                           value: 'delete',
                           child: Row(
                             children: [
-                              const Icon(Icons.delete,
-                                  size: 16, color: Colors.red),
+                              const Icon(
+                                Icons.delete,
+                                size: 16,
+                                color: Colors.red,
+                              ),
                               const SizedBox(width: 8),
                               Text(
                                 l10n.deleteWatchlist,
@@ -228,8 +228,10 @@ class WatchlistPage extends StatelessWidget {
   }
 
   void _showStockPicker(BuildContext context, List<String> currentSymbols) {
-    final activeWatchlistId =
-        context.read<WatchlistCubit>().state.activeWatchlistId;
+    final activeWatchlistId = context
+        .read<WatchlistCubit>()
+        .state
+        .activeWatchlistId;
     if (activeWatchlistId == null) return;
 
     StockPickerSheet.show(
@@ -237,9 +239,9 @@ class WatchlistPage extends StatelessWidget {
       currentSymbols: currentSymbols,
       onStockToggled: (symbol) {
         context.read<WatchlistCubit>().addStockToWatchlist(
-              activeWatchlistId,
-              symbol,
-            );
+          activeWatchlistId,
+          symbol,
+        );
       },
     );
   }
@@ -406,10 +408,7 @@ class WatchlistStockRowTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        symbol,
-                        style: AppTypography.h3,
-                      ),
+                      Text(symbol, style: AppTypography.h3),
                       const SizedBox(height: 2),
                       Text(
                         fullName,

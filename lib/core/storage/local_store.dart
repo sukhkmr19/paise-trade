@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trading_app/core/constants.dart';
@@ -40,9 +41,11 @@ class LocalStore {
   Future<Map<String, dynamic>> loadWatchlists({
     Map<String, dynamic>? fallback,
   }) async {
-    final defaultFallback = fallback ?? {
-      'Watchlist 1': ['RELIANCE', 'TCS', 'INFY', 'HDFCBANK', 'ICICIBANK'],
-    };
+    final defaultFallback =
+        fallback ??
+        {
+          'Watchlist 1': ['RELIANCE', 'TCS', 'INFY', 'HDFCBANK', 'ICICIBANK'],
+        };
     try {
       final raw = prefs.getString(watchlistsKey);
       if (raw != null && raw.isNotEmpty) {
@@ -65,10 +68,9 @@ class LocalStore {
       final jsonString = jsonEncode(portfolioData);
       final prefsResult = await prefs.setString(portfolioKey, jsonString);
       try {
-        await secureStorage.write(key: portfolioKey, value: jsonString).timeout(
-          const Duration(milliseconds: 100),
-          onTimeout: () {},
-        );
+        await secureStorage
+            .write(key: portfolioKey, value: jsonString)
+            .timeout(const Duration(milliseconds: 100), onTimeout: () {});
       } catch (_) {
         // Secure storage fallback if unavailable in environment
       }
@@ -82,18 +84,19 @@ class LocalStore {
   Future<Map<String, dynamic>> loadPortfolio({
     Map<String, dynamic>? fallback,
   }) async {
-    final defaultFallback = fallback ?? {
-      'walletPaise': AppConstants.startingWalletBalancePaise,
-      'holdings': <Map<String, dynamic>>[],
-      'orders': <Map<String, dynamic>>[],
-    };
+    final defaultFallback =
+        fallback ??
+        {
+          'walletPaise': AppConstants.startingWalletBalancePaise,
+          'holdings': <Map<String, dynamic>>[],
+          'orders': <Map<String, dynamic>>[],
+        };
     try {
       String? raw;
       try {
-        raw = await secureStorage.read(key: portfolioKey).timeout(
-          const Duration(milliseconds: 100),
-          onTimeout: () => null,
-        );
+        raw = await secureStorage
+            .read(key: portfolioKey)
+            .timeout(const Duration(milliseconds: 100), onTimeout: () => null);
       } catch (_) {}
 
       raw ??= prefs.getString(portfolioKey);
@@ -116,10 +119,9 @@ class LocalStore {
       await prefs.remove(watchlistsKey);
       await prefs.remove(portfolioKey);
       try {
-        await secureStorage.delete(key: portfolioKey).timeout(
-          const Duration(milliseconds: 100),
-          onTimeout: () {},
-        );
+        await secureStorage
+            .delete(key: portfolioKey)
+            .timeout(const Duration(milliseconds: 100), onTimeout: () {});
       } catch (_) {}
     } catch (_) {}
   }

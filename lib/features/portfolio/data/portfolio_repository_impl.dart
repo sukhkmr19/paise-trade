@@ -78,8 +78,7 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
     final updatedWalletPaise = currentWallet.balancePaise - orderValuePaise;
 
     // 2. Add/Update holding position
-    final holdingIndex =
-        currentHoldings.indexWhere((h) => h.symbol == symbol);
+    final holdingIndex = currentHoldings.indexWhere((h) => h.symbol == symbol);
     final updatedHoldings = List<Holding>.from(currentHoldings);
 
     if (holdingIndex >= 0) {
@@ -136,8 +135,7 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
     }
 
     final currentHoldings = await getHoldings();
-    final holdingIndex =
-        currentHoldings.indexWhere((h) => h.symbol == symbol);
+    final holdingIndex = currentHoldings.indexWhere((h) => h.symbol == symbol);
 
     if (holdingIndex < 0) {
       throw InsufficientSharesException(

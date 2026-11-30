@@ -67,9 +67,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           onStockSelected: _openBuySellTicket,
         );
       case 1:
-        return WatchlistPage(
-          onTapStock: _openBuySellTicket,
-        );
+        return WatchlistPage(onTapStock: _openBuySellTicket);
       case 2:
         return const HoldingsPage();
       case 3:

@@ -86,10 +86,7 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    l10n.addStocks,
-                    style: AppTypography.h2,
-                  ),
+                  Text(l10n.addStocks, style: AppTypography.h2),
                   IconButton(
                     icon: const Icon(Icons.close),
                     onPressed: () => Navigator.pop(context),
@@ -126,14 +123,13 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                           final symbol = filteredSymbols[index];
                           final fullName =
                               AppConstants.stockFullNames[symbol] ?? symbol;
-                          final isAdded = widget.currentSymbols.contains(symbol);
+                          final isAdded = widget.currentSymbols.contains(
+                            symbol,
+                          );
 
                           return ListTile(
                             key: ValueKey('picker_$symbol'),
-                            title: Text(
-                              symbol,
-                              style: AppTypography.h3,
-                            ),
+                            title: Text(symbol, style: AppTypography.h3),
                             subtitle: Text(
                               fullName,
                               style: AppTypography.bodySmall,

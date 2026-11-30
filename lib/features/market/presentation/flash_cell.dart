@@ -3,18 +3,14 @@ import 'package:trading_app/features/market/domain/quote.dart';
 
 /// Animated widget that flashes its background color briefly when a quote updates.
 ///
-/// Flashes green (`Colors.green.withValues(alpha: 0.25)`) when price increases (`dir > 0`).
-/// Flashes red (`Colors.red.withValues(alpha: 0.25)`) when price decreases (`dir < 0`).
+/// Flashes green (`Colors.green.withValues(alpha: 0.22)`) when price increases (`dir > 0`).
+/// Flashes red (`Colors.red.withValues(alpha: 0.22)`) when price decreases (`dir < 0`).
 /// Smoothly fades back to transparent over 300ms.
 class FlashCell extends StatefulWidget {
   final Quote quote;
   final Widget child;
 
-  const FlashCell({
-    super.key,
-    required this.quote,
-    required this.child,
-  });
+  const FlashCell({super.key, required this.quote, required this.child});
 
   @override
   State<FlashCell> createState() => _FlashCellState();
@@ -31,7 +27,7 @@ class _FlashCellState extends State<FlashCell>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: 250),
     );
     _colorAnimation = ColorTween(
       begin: Colors.transparent,
@@ -46,16 +42,13 @@ class _FlashCellState extends State<FlashCell>
     if (widget.quote.seq != _lastSeq && widget.quote.dir != 0) {
       _lastSeq = widget.quote.seq;
       final flashColor = widget.quote.dir > 0
-          ? Colors.green.withValues(alpha: 0.25)
-          : Colors.red.withValues(alpha: 0.25);
+          ? Colors.green.withValues(alpha: 0.22)
+          : Colors.red.withValues(alpha: 0.22);
 
       _colorAnimation = ColorTween(
         begin: flashColor,
         end: Colors.transparent,
-      ).animate(CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeOut,
-      ));
+      ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
 
       _controller.forward(from: 0.0);
     }
@@ -72,8 +65,11 @@ class _FlashCellState extends State<FlashCell>
     return AnimatedBuilder(
       animation: _colorAnimation,
       builder: (context, child) {
-        return Container(
-          color: _colorAnimation.value,
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: _colorAnimation.value,
+            borderRadius: BorderRadius.circular(4),
+          ),
           child: child,
         );
       },

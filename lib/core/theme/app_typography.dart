@@ -58,9 +58,7 @@ abstract class AppTypography {
   /// Applies [FontFeature.tabularFigures] to ensure digits don't jump horizontally during fast price updates.
   static TextStyle tabular(TextStyle baseStyle) {
     return baseStyle.copyWith(
-      fontFeatures: [
-        const FontFeature.tabularFigures(),
-      ],
+      fontFeatures: [const FontFeature.tabularFigures()],
     );
   }
 }

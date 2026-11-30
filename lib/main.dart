@@ -24,10 +24,12 @@ void main() async {
   final portfolioRepository = PortfolioRepositoryImpl(localStore: localStore);
 
   // Launch Root App Widget (Presentation Layer)
-  runApp(MyApp(
-    marketFeed: feed,
-    feedControls: feed,
-    watchlistRepository: watchlistRepository,
-    portfolioRepository: portfolioRepository,
-  ));
+  runApp(
+    MyApp(
+      marketFeed: feed,
+      feedControls: feed,
+      watchlistRepository: watchlistRepository,
+      portfolioRepository: portfolioRepository,
+    ),
+  );
 }

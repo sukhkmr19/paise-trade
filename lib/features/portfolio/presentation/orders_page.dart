@@ -22,12 +22,7 @@ class OrdersPage extends StatelessWidget {
     final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          l10n.orderHistory,
-          style: AppTypography.h2,
-        ),
-      ),
+      appBar: AppBar(title: Text(l10n.orderHistory, style: AppTypography.h2)),
       body: BlocBuilder<PortfolioCubit, PortfolioState>(
         builder: (context, state) {
           if (state.isLoading && state.orders.isEmpty) {
@@ -68,8 +63,8 @@ class _OrderTile extends StatelessWidget {
     final isBuy = order.side == OrderSide.buy;
     final sideColor = isBuy ? AppColors.gain : AppColors.loss;
     final fullName = AppConstants.stockFullNames[order.symbol] ?? order.symbol;
-    final formattedDate =
-        DateFormat('dd MMM yyyy, hh:mm a').format(order.timestamp);
+    final formattedDate = DateFormat('dd MMM yyyy, hh:mm a')
+        .format(order.timestamp);
 
     return AppCard(
       child: Column(
@@ -87,10 +82,7 @@ class _OrderTile extends StatelessWidget {
                     fontSize: 11,
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    order.symbol,
-                    style: AppTypography.h3,
-                  ),
+                  Text(order.symbol, style: AppTypography.h3),
                 ],
               ),
               Text(

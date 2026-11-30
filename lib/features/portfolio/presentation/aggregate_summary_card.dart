@@ -22,10 +22,7 @@ class AggregateSummaryCard extends StatelessWidget {
   final List<Holding> holdings;
 
   /// Creates an [AggregateSummaryCard] with [holdings].
-  const AggregateSummaryCard({
-    super.key,
-    required this.holdings,
-  });
+  const AggregateSummaryCard({super.key, required this.holdings});
 
   @override
   Widget build(BuildContext context) {
@@ -39,12 +36,12 @@ class AggregateSummaryCard extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           child: Column(
             children: [
-              Text(
-                l10n.portfolio,
-                style: AppTypography.h3,
-              ),
+              Text(l10n.portfolio, style: AppTypography.h3),
               const SizedBox(height: 8),
-              Text(l10n.emptyHoldingsDescription, style: AppTypography.bodyMedium),
+              Text(
+                l10n.emptyHoldingsDescription,
+                style: AppTypography.bodyMedium,
+              ),
             ],
           ),
         ),
@@ -79,16 +76,15 @@ class AggregateSummaryCard extends StatelessWidget {
 
         return Card(
           elevation: 2,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               gradient: LinearGradient(
-                colors: [
-                  Colors.blue.shade900,
-                  Colors.indigo.shade800,
-                ],
+                colors: [Colors.blue.shade900, Colors.indigo.shade800],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -135,7 +131,10 @@ class AggregateSummaryCard extends StatelessWidget {
                       children: [
                         Text(
                           l10n.totalInvested,
-                          style: const TextStyle(color: Colors.white60, fontSize: 12),
+                          style: const TextStyle(
+                            color: Colors.white60,
+                            fontSize: 12,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -157,7 +156,10 @@ class AggregateSummaryCard extends StatelessWidget {
                       children: [
                         Text(
                           l10n.totalPnL,
-                          style: const TextStyle(color: Colors.white60, fontSize: 12),
+                          style: const TextStyle(
+                            color: Colors.white60,
+                            fontSize: 12,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Container(

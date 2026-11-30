@@ -19,10 +19,7 @@ import 'package:trading_app/features/trading/presentation/order_confirmation_pag
 class BuySellTicketPage extends StatefulWidget {
   final String symbol;
 
-  const BuySellTicketPage({
-    super.key,
-    required this.symbol,
-  });
+  const BuySellTicketPage({super.key, required this.symbol});
 
   /// Displays the ticket as a Draggable Scrollable Modal Bottom Sheet.
   static Future<Order?> showAsModalSheet(
@@ -42,8 +39,9 @@ class BuySellTicketPage extends StatefulWidget {
             return Container(
               decoration: BoxDecoration(
                 color: Theme.of(sheetContext).scaffoldBackgroundColor,
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(20)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(20),
+                ),
               ),
               child: BuySellTicketPage(symbol: symbol),
             );
@@ -136,14 +134,8 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        widget.symbol,
-                        style: AppTypography.h1,
-                      ),
-                      Text(
-                        fullName,
-                        style: AppTypography.bodySmall,
-                      ),
+                      Text(widget.symbol, style: AppTypography.h1),
+                      Text(fullName, style: AppTypography.bodySmall),
                     ],
                   ),
                   Column(
@@ -178,8 +170,9 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                   Expanded(
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            isBuy ? AppColors.gain : AppColors.cardSurface,
+                        backgroundColor: isBuy
+                            ? AppColors.gain
+                            : AppColors.cardSurface,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
@@ -191,18 +184,16 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                           _selectedSide = OrderSide.buy;
                         });
                       },
-                      child: Text(
-                        l10n.buy,
-                        style: AppTypography.h3,
-                      ),
+                      child: Text(l10n.buy, style: AppTypography.h3),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            !isBuy ? AppColors.loss : AppColors.cardSurface,
+                        backgroundColor: !isBuy
+                            ? AppColors.loss
+                            : AppColors.cardSurface,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
@@ -214,10 +205,7 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                           _selectedSide = OrderSide.sell;
                         });
                       },
-                      child: Text(
-                        l10n.sell,
-                        style: AppTypography.h3,
-                      ),
+                      child: Text(l10n.sell, style: AppTypography.h3),
                     ),
                   ),
                 ],
@@ -226,8 +214,10 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
 
               // Buying Power / Holding Qty Banner
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.cardSurface,
                   borderRadius: BorderRadius.circular(8),
@@ -275,10 +265,7 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      l10n.estimatedOrderValue,
-                      style: AppTypography.h3,
-                    ),
+                    Text(l10n.estimatedOrderValue, style: AppTypography.h3),
                     Text(
                       PaiseMoney.fromPaise(orderValuePaise).format(),
                       style: AppTypography.tabular(
@@ -302,13 +289,13 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                         });
 
                         try {
-                          final executedOrder =
-                              await portfolioCubit.executeOrder(
-                            symbol: widget.symbol,
-                            side: _selectedSide,
-                            quantity: qty,
-                            pricePaise: liveLtp,
-                          );
+                          final executedOrder = await portfolioCubit
+                              .executeOrder(
+                                symbol: widget.symbol,
+                                side: _selectedSide,
+                                quantity: qty,
+                                pricePaise: liveLtp,
+                              );
 
                           if (!context.mounted) return;
                           if (Navigator.of(context).canPop()) {
@@ -332,7 +319,9 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                           });
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('${l10n.orderFailed}: ${e.toString()}'),
+                              content: Text(
+                                '${l10n.orderFailed}: ${e.toString()}',
+                              ),
                               backgroundColor: AppColors.loss,
                             ),
                           );

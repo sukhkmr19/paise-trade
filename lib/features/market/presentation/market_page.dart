@@ -51,10 +51,7 @@ class MarketPage extends StatelessWidget {
       appBar: AppBar(
         title: Row(
           children: [
-            Text(
-              l10n.appTitle,
-              style: AppTypography.h2,
-            ),
+            Text(l10n.appTitle, style: AppTypography.h2),
             const SizedBox(width: 10),
             // Reusable AppBadge for Live Status
             AppBadge(
@@ -78,10 +75,7 @@ class MarketPage extends StatelessWidget {
         itemCount: symbols.length,
         itemBuilder: (context, index) {
           final symbol = symbols[index];
-          return QuoteTile(
-            symbol: symbol,
-            onTap: onStockSelected,
-          );
+          return QuoteTile(symbol: symbol, onTap: onStockSelected);
         },
       ),
       floatingActionButton: FloatingActionButton(

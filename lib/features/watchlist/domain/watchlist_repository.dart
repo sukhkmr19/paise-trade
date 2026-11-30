@@ -9,5 +9,9 @@ abstract class WatchlistRepository {
   Future<List<Watchlist>> deleteWatchlist(String id);
   Future<List<Watchlist>> addStock(String watchlistId, String symbol);
   Future<List<Watchlist>> removeStock(String watchlistId, String symbol);
-  Future<List<Watchlist>> reorderStocks(String watchlistId, int oldIndex, int newIndex);
+  Future<List<Watchlist>> reorderStocks(
+    String watchlistId,
+    int oldIndex,
+    int newIndex,
+  );
 }

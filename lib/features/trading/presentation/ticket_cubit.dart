@@ -48,12 +48,12 @@ class TicketState extends Equatable {
 
   @override
   List<Object?> get props => [
-        side,
-        quantity,
-        isSubmitting,
-        validationError,
-        executedOrder,
-      ];
+    side,
+    quantity,
+    isSubmitting,
+    validationError,
+    executedOrder,
+  ];
 }
 
 /// Cubit managing state and validations for the Buy/Sell Ticket UI.
@@ -130,10 +130,12 @@ class TicketCubit extends Cubit<TicketState> {
       emit(state.copyWith(isSubmitting: false, executedOrder: order));
       return order;
     } catch (e) {
-      emit(state.copyWith(
-        isSubmitting: false,
-        validationError: e.toString().replaceAll('Exception: ', ''),
-      ));
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          validationError: e.toString().replaceAll('Exception: ', ''),
+        ),
+      );
       return null;
     }
   }

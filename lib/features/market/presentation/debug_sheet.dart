@@ -33,7 +33,10 @@ class _DebugSheetState extends State<DebugSheet> {
   @override
   void initState() {
     super.initState();
-    _ticksPerSec = context.read<FeedSimulationControls>().ticksPerSecPerStock.toDouble();
+    _ticksPerSec = context
+        .read<FeedSimulationControls>()
+        .ticksPerSecPerStock
+        .toDouble();
   }
 
   @override
@@ -62,10 +65,7 @@ class _DebugSheetState extends State<DebugSheet> {
                 children: [
                   const Icon(Icons.tune, color: AppColors.primary),
                   const SizedBox(width: 8),
-                  Text(
-                    l10n.debugFeedSettings,
-                    style: AppTypography.h2,
-                  ),
+                  Text(l10n.debugFeedSettings, style: AppTypography.h2),
                 ],
               ),
               IconButton(
@@ -78,10 +78,7 @@ class _DebugSheetState extends State<DebugSheet> {
           const SizedBox(height: 8),
 
           // Locale Selector
-          Text(
-            l10n.selectLanguage,
-            style: AppTypography.h3,
-          ),
+          Text(l10n.selectLanguage, style: AppTypography.h3),
           const SizedBox(height: 6),
           Row(
             children: [
@@ -113,10 +110,7 @@ class _DebugSheetState extends State<DebugSheet> {
           const SizedBox(height: 16),
 
           // Tick Rate Controller
-          Text(
-            l10n.tickRateController,
-            style: AppTypography.h3,
-          ),
+          Text(l10n.tickRateController, style: AppTypography.h3),
           const SizedBox(height: 4),
           Text(
             '${_ticksPerSec.round()} ticks/sec/stock = $totalTicksPerSec ticks/sec overall${isStressMode ? ' - ${l10n.stressMode}' : ''}',
@@ -135,7 +129,8 @@ class _DebugSheetState extends State<DebugSheet> {
             onChanged: (val) {
               setState(() {
                 _ticksPerSec = val;
-                context.read<FeedSimulationControls>().ticksPerSecPerStock = val.round();
+                context.read<FeedSimulationControls>().ticksPerSecPerStock = val
+                    .round();
               });
             },
           ),
@@ -144,10 +139,7 @@ class _DebugSheetState extends State<DebugSheet> {
           // Performance Overlay Toggle
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(
-              l10n.performanceOverlay,
-              style: AppTypography.h3,
-            ),
+            title: Text(l10n.performanceOverlay, style: AppTypography.h3),
             subtitle: Text(
               l10n.displayPerfGraphs,
               style: AppTypography.bodySmall,

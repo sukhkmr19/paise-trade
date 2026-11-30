@@ -29,17 +29,9 @@ class AppEmptyState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              size: 72,
-              color: AppColors.textMuted,
-            ),
+            Icon(icon, size: 72, color: AppColors.textMuted),
             const SizedBox(height: 16),
-            Text(
-              title,
-              style: AppTypography.h2,
-              textAlign: TextAlign.center,
-            ),
+            Text(title, style: AppTypography.h2, textAlign: TextAlign.center),
             const SizedBox(height: 8),
             Text(
               description,

@@ -49,12 +49,12 @@ class Quote extends Equatable {
 
   @override
   List<Object?> get props => [
-        symbol,
-        ltpPaise,
-        prevClosePaise,
-        seq,
-        dir,
-        highPaise,
-        lowPaise,
-      ];
+    symbol,
+    ltpPaise,
+    prevClosePaise,
+    seq,
+    dir,
+    highPaise,
+    lowPaise,
+  ];
 }

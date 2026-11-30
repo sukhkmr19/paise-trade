@@ -43,9 +43,6 @@ class AppCurrencyText extends StatelessWidget {
     final formattedText = PaiseMoney.fromPaise(paise.abs()).format();
     final signText = isPositive && showPlusSign ? '+' : (isNegative ? '-' : '');
 
-    return Text(
-      '$signText$formattedText',
-      style: effectiveStyle,
-    );
+    return Text('$signText$formattedText', style: effectiveStyle);
   }
 }

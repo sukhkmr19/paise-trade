@@ -28,8 +28,8 @@ class OrderConfirmationPage extends StatelessWidget {
     final isBuy = order.side == OrderSide.buy;
     final themeColor = isBuy ? AppColors.gain : AppColors.loss;
     final fullName = AppConstants.stockFullNames[order.symbol] ?? order.symbol;
-    final formattedDate =
-        DateFormat('dd MMM yyyy, hh:mm:ss a').format(order.timestamp);
+    final formattedDate = DateFormat('dd MMM yyyy, hh:mm:ss a')
+        .format(order.timestamp);
 
     return Scaffold(
       appBar: AppBar(
@@ -81,10 +81,7 @@ class OrderConfirmationPage extends StatelessWidget {
                 ),
               ],
             ),
-            Text(
-              fullName,
-              style: AppTypography.bodySmall,
-            ),
+            Text(fullName, style: AppTypography.bodySmall),
             const SizedBox(height: 32),
 
             // Reusable AppCard for Receipt

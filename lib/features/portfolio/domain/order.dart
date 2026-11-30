@@ -49,11 +49,11 @@ class Order extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        symbol,
-        side,
-        quantity,
-        pricePaise,
-        timestamp,
-      ];
+    id,
+    symbol,
+    side,
+    quantity,
+    pricePaise,
+    timestamp,
+  ];
 }
