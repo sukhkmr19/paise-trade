@@ -31,7 +31,7 @@ class PortfolioState extends Equatable {
   final bool isLoading;
 
   /// Last failure as a typed object (never a raw string); the UI maps it
-  /// to localized text (review #56).
+  /// to localized text.
   final Object? error;
 
   const PortfolioState({
@@ -48,7 +48,7 @@ class PortfolioState extends Equatable {
   /// Holdings sorted by [sortOption] using live marks [ltpMap].
   ///
   /// Sort keys are computed once per holding (O(n)), then sorted, instead
-  /// of recomputing P&L inside the comparator (review #31). Ties break on
+  /// of recomputing P&L inside the comparator. Ties break on
   /// symbol so the order is stable between re-sorts.
   List<Holding> getSortedHoldings(Map<String, int> ltpMap) {
     if (sortOption == SortOption.symbolAsc) {
@@ -75,7 +75,7 @@ class PortfolioState extends Equatable {
   }
 
   /// [clearError] must be explicit: changing the sort no longer silently
-  /// wipes an error (review #65).
+  /// wipes an error.
   PortfolioState copyWith({
     Wallet? wallet,
     List<Holding>? holdings,
@@ -112,7 +112,7 @@ class PortfolioCubit extends Cubit<PortfolioState> {
 
   PortfolioCubit({required this.repository}) : super(const PortfolioState());
 
-  /// One storage read for everything (review #8/#9).
+  /// One storage read for everything.
   Future<void> loadPortfolio() async {
     emit(state.copyWith(isLoading: true, clearError: true));
     try {
@@ -136,7 +136,7 @@ class PortfolioCubit extends Cubit<PortfolioState> {
   /// Places a market order and refreshes state.
   ///
   /// Concurrent calls are safe: the repository serialises them, and each
-  /// completes against the state left by the previous one (review #11).
+  /// completes against the state left by the previous one.
   Future<Order> executeOrder({
     required String symbol,
     required OrderSide side,

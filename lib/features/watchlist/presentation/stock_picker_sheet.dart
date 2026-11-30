@@ -12,7 +12,7 @@ import 'package:trading_app/features/watchlist/presentation/watchlist_state.dart
 /// Searchable picker that toggles stocks in a watchlist.
 ///
 /// The check state is read live from [WatchlistCubit] (not a snapshot), and
-/// tapping an added stock removes it (review #37).
+/// tapping an added stock removes it.
 class StockPickerSheet extends StatefulWidget {
   final String watchlistId;
   const StockPickerSheet({super.key, required this.watchlistId});
@@ -61,7 +61,7 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
     }).toList();
 
     return Padding(
-      // Keep the list above the keyboard (review #83).
+      // Keep the list above the keyboard.
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: DraggableScrollableSheet(
         initialChildSize: 0.75,

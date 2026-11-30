@@ -30,7 +30,7 @@ class AppButton extends StatelessWidget {
     final fgColor = textColor ?? AppColors.onPrimary;
 
     // Min height (not fixed) so large text grows the button instead of
-    // clipping it (review #73).
+    // clipping it.
     return ConstrainedBox(
       constraints: const BoxConstraints(
         minWidth: double.infinity,

@@ -303,5 +303,16 @@
       }
     }
   },
-  "dayPnl": "Today's P&L"
+  "dayPnl": "Today's P&L",
+  "feedDiagnostics": "Ticks generated: {ticks} · Symbols on screen: {watched}",
+  "@feedDiagnostics": {
+    "placeholders": {
+      "ticks": {
+        "type": "int"
+      },
+      "watched": {
+        "type": "int"
+      }
+    }
+  }
 }

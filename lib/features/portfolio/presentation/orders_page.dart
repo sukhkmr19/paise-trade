@@ -12,7 +12,7 @@ import 'package:trading_app/core/widgets/market_widgets.dart';
 import 'package:trading_app/features/portfolio/domain/order.dart';
 import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
 
-/// Executed orders, newest first. Lazily built, keyed rows (review #16).
+/// Executed orders, newest first. Lazily built, keyed rows.
 class OrdersPage extends StatelessWidget {
   const OrdersPage({super.key});
 
@@ -80,7 +80,7 @@ class OrderRow extends StatelessWidget {
   final Order order;
   const OrderRow({super.key, required this.order});
 
-  // Shared formatter: not re-created per row per build (review #24).
+  // Shared formatter: not re-created per row per build.
   static final DateFormat _time = DateFormat('d MMM, hh:mm a');
 
   @override

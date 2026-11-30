@@ -184,7 +184,7 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
   }
 
   // Every mutation is serialised: read-modify-write of the cached list and
-  // the disk write can never interleave (review #12).
+  // the disk write can never interleave.
   @override
   Future<List<Watchlist>> addWatchlist(String name) =>
       _serial.run(() => _addWatchlist(name));

@@ -21,4 +21,8 @@ abstract interface class FeedSimulationControls {
   int get ticksPerSecPerStock;
   set ticksPerSecPerStock(int value);
   void reset();
+
+  /// Diagnostics for the debug sheet.
+  int get ticksGenerated;
+  int get watchedSymbols;
 }

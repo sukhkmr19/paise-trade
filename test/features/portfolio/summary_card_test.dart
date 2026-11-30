@@ -9,7 +9,7 @@ import 'package:trading_app/features/portfolio/domain/holding.dart';
 import 'package:trading_app/features/portfolio/presentation/aggregate_summary_card.dart';
 
 void main() {
-  testWidgets('#21/#22 summary total equals sum of rows after many ticks', (
+  testWidgets('summary total equals sum of rows after many ticks', (
     tester,
   ) async {
     final feed = PriceFeed.custom();

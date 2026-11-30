@@ -22,7 +22,7 @@ Widget host(PriceFeed feed, Widget child, {PortfolioCubit? cubit}) {
 }
 
 void main() {
-  testWidgets('#17 a tick does not rebuild the static symbol/name part', (
+  testWidgets('a tick does not rebuild the static symbol/name part', (
     tester,
   ) async {
     final feed = PriceFeed.custom();
@@ -47,24 +47,23 @@ void main() {
     feed.dispose();
   });
 
-  testWidgets(
-    '#75 each quote row has one spoken label with price and direction',
-    (tester) async {
-      final feed = PriceFeed.custom();
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(host(feed, const QuoteTile(symbol: 'INFY')));
-      expect(
-        find.bySemanticsLabel(
-          RegExp(r'^INFY, Infosys Ltd, ₹1,865.20, up 0.00 percent$'),
-        ),
-        findsOneWidget,
-      );
-      handle.dispose();
-      feed.dispose();
-    },
-  );
+  testWidgets('each quote row has one spoken label with price and direction', (
+    tester,
+  ) async {
+    final feed = PriceFeed.custom();
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(host(feed, const QuoteTile(symbol: 'INFY')));
+    expect(
+      find.bySemanticsLabel(
+        RegExp(r'^INFY, Infosys Ltd, ₹1,865.20, up 0.00 percent$'),
+      ),
+      findsOneWidget,
+    );
+    handle.dispose();
+    feed.dispose();
+  });
 
-  testWidgets('#29 typing quantity updates the order value without setState', (
+  testWidgets('typing quantity updates the order value without setState', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});

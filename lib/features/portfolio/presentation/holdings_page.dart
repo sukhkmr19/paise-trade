@@ -202,7 +202,7 @@ class _HoldingsListState extends State<_HoldingsList> {
           SliverPadding(
             padding: const EdgeInsets.only(bottom: AppSpace.xl),
             sliver: SliverList.separated(
-              // Keeps row state when the live sort moves rows (review #27).
+              // Keeps row state when the live sort moves rows.
               findItemIndexCallback: (key) {
                 final i = _ordered.indexWhere((h) => key == ValueKey(h.symbol));
                 return i < 0 ? null : i;

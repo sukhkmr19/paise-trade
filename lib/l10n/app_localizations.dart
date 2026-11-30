@@ -805,6 +805,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today\'s P&L'**
   String get dayPnl;
+
+  /// No description provided for @feedDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticks generated: {ticks} · Symbols on screen: {watched}'**
+  String feedDiagnostics(int ticks, int watched);
 }
 
 class _AppLocalizationsDelegate

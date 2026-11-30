@@ -7,7 +7,7 @@ import 'package:trading_app/features/market/data/mock_price_feed.dart';
 import 'package:trading_app/features/portfolio/data/portfolio_repository_impl.dart';
 import 'package:trading_app/features/watchlist/data/watchlist_repository_impl.dart';
 
-/// Review #73: every screen at 320x568 with 200% text must not overflow.
+/// every screen at 320x568 with 200% text must not overflow.
 void main() {
   for (final scale in [1.0, 1.5, 2.0]) {
     testWidgets('no overflow on a 320x568 screen at ${scale}x text', (

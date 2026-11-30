@@ -308,7 +308,7 @@ class WatchlistPage extends StatelessWidget {
 
   /// Create / rename share one dialog that owns (and disposes) its
   /// controller, awaits the cubit, shows the rejection inline and only
-  /// closes on success (review #38/#39/#57).
+  /// closes on success.
   void _showCreateWatchlistDialog(BuildContext context) {
     final cubit = context.read<WatchlistCubit>();
     showDialog<void>(

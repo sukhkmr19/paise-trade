@@ -436,4 +436,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dayPnl => 'Today\'s P&L';
+
+  @override
+  String feedDiagnostics(int ticks, int watched) {
+    return 'Ticks generated: $ticks · Symbols on screen: $watched';
+  }
 }

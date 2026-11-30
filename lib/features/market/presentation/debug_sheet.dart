@@ -48,7 +48,7 @@ class _DebugSheetState extends State<DebugSheet> {
     // Scrollable so it never overflows on small / landscape / large-text.
     return SingleChildScrollView(
       padding: EdgeInsets.only(
-        // Clear both the keyboard and the system gesture bar (review #76).
+        // Clear both the keyboard and the system gesture bar.
         bottom:
             MediaQuery.viewInsetsOf(context).bottom +
             MediaQuery.viewPaddingOf(context).bottom +
@@ -122,9 +122,18 @@ class _DebugSheetState extends State<DebugSheet> {
               widget.onTogglePerformanceOverlay?.call(val);
             },
           ),
+          // Live diagnostics: proves batching and hidden-tab unsubscription.
+          StreamBuilder<void>(
+            stream: Stream<void>.periodic(const Duration(seconds: 1)),
+            builder: (context, _) {
+              final c = context.read<FeedSimulationControls>();
+              return Text(
+                l10n.feedDiagnostics(c.ticksGenerated, c.watchedSymbols),
+                style: AppTypography.caption,
+              );
+            },
+          ),
           const SizedBox(height: 12),
-
-          // Reusable Reset Feed AppButton
           AppButton(
             label: l10n.resetFeed,
             backgroundColor: AppColors.loss,

@@ -16,7 +16,7 @@ enum OrderSide {
 class Order extends Equatable {
   /// Upper bound on shares per order. Keeps qty x price far inside the
   /// exact-integer range on every platform (2^53 on web), so order value
-  /// can never overflow or lose precision (review #46).
+  /// can never overflow or lose precision.
   static const int maxQuantity = 1000000;
 
   /// Upper bound on a per-share price: Rs 1 crore.

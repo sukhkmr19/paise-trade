@@ -172,7 +172,7 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
     return order;
   });
 
-  /// Guards the data layer independently of the UI (review #46):
+  /// Guards the data layer independently of the UI:
   /// qty <= 1e6 and price <= Rs 1 crore keep qty x price < 2^53.
   static void _checkArgs(int quantity, int pricePaise) {
     if (quantity <= 0 || quantity > Order.maxQuantity) {

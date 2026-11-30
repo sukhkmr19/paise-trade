@@ -10,7 +10,7 @@ import 'package:trading_app/core/widgets/app_button.dart';
 import 'package:trading_app/core/widgets/market_widgets.dart';
 import 'package:trading_app/features/portfolio/domain/order.dart';
 
-/// Order receipt. Plain scrollable layout (no IntrinsicHeight, review #32),
+/// Order receipt. Plain scrollable layout (no IntrinsicHeight),
 /// pinned "Done" in a safe area.
 class OrderConfirmationPage extends StatelessWidget {
   final Order order;

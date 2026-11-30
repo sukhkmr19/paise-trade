@@ -99,7 +99,7 @@ void main() {
     prefs = await SharedPreferences.getInstance();
   });
 
-  test('#8/#9 a trade costs 2 storage reads (was 6)', () async {
+  test('a trade costs 2 storage reads (was 6)', () async {
     final store = CountingStore(prefs);
     final cubit = PortfolioCubit(
       repository: PortfolioRepositoryImpl(localStore: store),
@@ -114,7 +114,7 @@ void main() {
     expect(store.loads, 2); // 1 inside the order, 1 snapshot refresh
   });
 
-  test('#11 concurrent executeOrder calls all apply', () async {
+  test('concurrent executeOrder calls all apply', () async {
     final cubit = PortfolioCubit(
       repository: PortfolioRepositoryImpl(localStore: LocalStore(prefs: prefs)),
     );
@@ -131,7 +131,7 @@ void main() {
     expect(cubit.state.orders.length, 5);
   });
 
-  group('#31 sorting', () {
+  group('sorting', () {
     const a = Holding(symbol: 'A', quantity: 1, totalCostPaise: 100);
     const b = Holding(symbol: 'B', quantity: 1, totalCostPaise: 100);
     const c = Holding(symbol: 'C', quantity: 2, totalCostPaise: 100);
@@ -157,89 +157,87 @@ void main() {
     });
   });
 
-  test('#65 changing sort keeps an existing error; clear is explicit', () {
+  test('changing sort keeps an existing error; clear is explicit', () {
     final s = const PortfolioState(error: 'x')
         .copyWith(sortOption: SortOption.valueDesc);
     expect(s.error, 'x');
     expect(s.copyWith(clearError: true).error, isNull);
   });
 
-  testWidgets(
-    '#40/#56 holdings shows a recoverable error, never the raw exception',
-    (tester) async {
-      final repo = FlakyRepo(
-        PortfolioRepositoryImpl(localStore: LocalStore(prefs: prefs)),
-      );
-      final cubit = PortfolioCubit(repository: repo);
-      await tester.pumpWidget(
-        MultiRepositoryProvider(
-          providers: [
-            RepositoryProvider<MarketFeed>.value(value: PriceFeed.custom()),
-          ],
-          child: BlocProvider.value(
-            value: cubit,
-            child: MaterialApp(
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: const HoldingsPage(),
-            ),
+  testWidgets('holdings shows a recoverable error, never the raw exception', (
+    tester,
+  ) async {
+    final repo = FlakyRepo(
+      PortfolioRepositoryImpl(localStore: LocalStore(prefs: prefs)),
+    );
+    final cubit = PortfolioCubit(repository: repo);
+    await tester.pumpWidget(
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<MarketFeed>.value(value: PriceFeed.custom()),
+        ],
+        child: BlocProvider.value(
+          value: cubit,
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const HoldingsPage(),
           ),
         ),
-      );
-      await cubit.loadPortfolio();
-      await tester.pump();
-      expect(cubit.state.error, isA<Exception>());
-      expect(find.text("Couldn't load your data"), findsOneWidget);
-      expect(find.textContaining('disk on fire'), findsNothing);
+      ),
+    );
+    await cubit.loadPortfolio();
+    await tester.pump();
+    expect(cubit.state.error, isA<Exception>());
+    expect(find.text("Couldn't load your data"), findsOneWidget);
+    expect(find.textContaining('disk on fire'), findsNothing);
 
-      repo.healthy = true;
-      await tester.tap(find.text('Retry'));
-      await tester.pump();
-      await tester.pump();
-      expect(repo.snapshots, 2);
-      expect(find.text('No Holdings Yet'), findsOneWidget);
-    },
-  );
+    repo.healthy = true;
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    await tester.pump();
+    expect(repo.snapshots, 2);
+    expect(find.text('No Holdings Yet'), findsOneWidget);
+  });
 
-  testWidgets(
-    '#49 dismissing the ticket while saving does not pop other routes',
-    (tester) async {
-      final feed = PriceFeed.custom();
-      final store = LocalStore(prefs: prefs);
-      final repo = GatedRepo(PortfolioRepositoryImpl(localStore: store));
-      await tester.pumpWidget(
-        MyApp(
-          marketFeed: feed,
-          feedControls: feed,
-          watchlistRepository: WatchlistRepositoryImpl(localStore: store),
-          portfolioRepository: repo,
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.text('TCS').first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('CONFIRM BUY ORDER'));
-      await tester.pump();
+  testWidgets('dismissing the ticket while saving does not pop other routes', (
+    tester,
+  ) async {
+    final feed = PriceFeed.custom();
+    final store = LocalStore(prefs: prefs);
+    final repo = GatedRepo(PortfolioRepositoryImpl(localStore: store));
+    await tester.pumpWidget(
+      MyApp(
+        marketFeed: feed,
+        feedControls: feed,
+        watchlistRepository: WatchlistRepositoryImpl(localStore: store),
+        portfolioRepository: repo,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('TCS').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CONFIRM BUY ORDER'));
+    await tester.pump();
 
-      // User swipes the sheet away while the order is still saving.
-      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
-      await tester.pumpAndSettle();
-      repo.gate.complete();
-      await tester.pumpAndSettle();
+    // User swipes the sheet away while the order is still saving.
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
+    repo.gate.complete();
+    await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull);
-      expect(find.text('Order placed: TCS'), findsOneWidget);
-      expect(
-        find.text('Markets').evaluate().isNotEmpty ||
-            find.text('ApexTrader').evaluate().isNotEmpty,
-        isTrue,
-        reason: 'home screen still there',
-      );
-      expect((await repo.getHoldings()).single.symbol, 'TCS');
-    },
-  );
+    expect(tester.takeException(), isNull);
+    expect(find.text('Order placed: TCS'), findsOneWidget);
+    expect(
+      find.text('Markets').evaluate().isNotEmpty ||
+          find.text('ApexTrader').evaluate().isNotEmpty,
+      isTrue,
+      reason: 'home screen still there',
+    );
+    expect((await repo.getHoldings()).single.symbol, 'TCS');
+  });
 
-  testWidgets('#71 share counts are pluralised', (tester) async {
+  testWidgets('share counts are pluralised', (tester) async {
     late AppLocalizations l10n;
     await tester.pumpWidget(
       MaterialApp(

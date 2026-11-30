@@ -36,15 +36,23 @@ class _QuoteNotifier extends ValueNotifier<Quote> {
 ///
 /// * Generation runs on a fixed 50 ms cadence and produces however many
 ///   ticks the configured rate requires, so timer callbacks stay at 20/s
-///   no matter the rate or symbol count (review #1).
+///   no matter the rate or symbol count.
 /// * Pending ticks are published once per frame, and a frame is only
-///   requested when a pending symbol is actually being watched (#5).
+///   requested when a pending symbol is actually being watched.
 class PriceFeed
     with WidgetsBindingObserver
     implements MarketFeed, FeedSimulationControls {
-  static PriceFeed? _instance;
-  static PriceFeed get instance => _instance ??= PriceFeed._internal();
-  factory PriceFeed() => instance;
+  /// Creates a feed. One instance is created in `main` and injected; there
+  /// is no global singleton.
+  factory PriceFeed({
+    int ticksPerSecPerStock = 2,
+    Random? random,
+    bool autoStart = false,
+  }) => PriceFeed.custom(
+    ticksPerSecPerStock: ticksPerSecPerStock,
+    random: random,
+    autoStart: autoStart,
+  );
 
   static const Duration cadence = Duration(milliseconds: 50);
 
@@ -60,14 +68,21 @@ class PriceFeed
   bool _isRunning = false;
   bool _wasPausedByAppLifecycle = false;
 
-  @visibleForTesting
-  int timerFires = 0;
+  // Diagnostics, shown in the debug sheet (and asserted by tests).
+  int _timerFires = 0;
+  int _ticksGenerated = 0;
 
-  /// Live listener count for [symbol] (leak / subscription tests).
-  @visibleForTesting
+  /// Generator timer callbacks since creation (stays at 20/s at any rate).
+  int get timerFires => _timerFires;
+
+  @override
+  int get ticksGenerated => _ticksGenerated;
+
+  /// Widgets currently listening to [symbol].
   int listenerCount(String symbol) => _quotes[symbol]?.listeners ?? 0;
-  @visibleForTesting
-  int ticksGenerated = 0;
+
+  @override
+  int get watchedSymbols => _quotes.values.where((n) => n.isObserved).length;
 
   PriceFeed._internal({Random? random, bool autoStart = true})
     : _walk = RandomWalk(random) {
@@ -166,7 +181,7 @@ class PriceFeed
   }
 
   void _onCadence() {
-    timerFires++;
+    _timerFires++;
     final symbols = AppConstants.symbols;
     _carry +=
         symbols.length *
@@ -182,7 +197,7 @@ class PriceFeed
 
   /// Generates the next random-walk tick for [symbol] (pending until flush).
   void generateNextTickForSymbol(String symbol) {
-    ticksGenerated++;
+    _ticksGenerated++;
     _pending[symbol] = _walk.next(latest(symbol));
     _scheduleFlush();
   }
@@ -247,6 +262,5 @@ class PriceFeed
     }
     _quotes.clear();
     _pending.clear();
-    if (identical(_instance, this)) _instance = null; // #50
   }
 }

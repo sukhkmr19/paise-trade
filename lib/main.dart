@@ -14,7 +14,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Initialize and start the real-time local price feed engine
-  final feed = PriceFeed.instance..start();
+  final feed = PriceFeed(autoStart: true);
 
   // Initialize local persistent storage (SharedPreferences)
   final localStore = await LocalStore.create();

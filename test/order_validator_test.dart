@@ -38,7 +38,7 @@ void main() {
     expect(run(OrderSide.sell, 3), isNull);
   });
 
-  test('#46 absurd quantities are rejected before any multiplication', () {
+  test('absurd quantities are rejected before any multiplication', () {
     expect(
       run(OrderSide.buy, Order.maxQuantity + 1, bal: 1 << 62),
       isA<InvalidQuantity>(),

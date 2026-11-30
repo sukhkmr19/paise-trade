@@ -52,7 +52,7 @@ void main() {
     expect((await r.getWallet()).balancePaise, 5000);
   });
 
-  test('#46 repository rejects out-of-range quantity/price itself', () async {
+  test('repository rejects out-of-range quantity/price itself', () async {
     final r = await repo();
     expect(
       () => r.placeBuyOrder(symbol: 'TCS', quantity: 1 << 62, pricePaise: 4),

@@ -46,10 +46,6 @@ flutter test      # unit, widget and end-to-end flow tests
 | P&L sort reorders when a row crosses loss -> gain | `_HoldingsList` | `flows/holdings_live_sort_test.dart` |
 | Paise math precise | `PaiseMoney`, `Holding` | `money_test.dart`, `portfolio_models_test.dart` |
 
-## External review
-
-All 83 points of an external architecture review are tracked in [docs/REVIEW_83.md](docs/REVIEW_83.md) (fixed with tests, or disagreed with reasons).
-
 ## Structure
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

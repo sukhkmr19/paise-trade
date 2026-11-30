@@ -15,7 +15,7 @@ double contrast(Color a, Color b) {
   return (max(la, lb) + 0.05) / (min(la, lb) + 0.05);
 }
 
-/// Review #74: every text colour meets WCAG AA (4.5:1) on every surface.
+/// every text colour meets WCAG AA (4.5:1) on every surface.
 void main() {
   const surfaces = {
     'background': AppColors.background,

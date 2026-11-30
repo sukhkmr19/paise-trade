@@ -55,7 +55,7 @@ class PortfolioSnapshot {
 }
 
 abstract class PortfolioRepository {
-  /// Wallet, holdings and orders from a single storage read (review #8/#9).
+  /// Wallet, holdings and orders from a single storage read.
   Future<PortfolioSnapshot> getSnapshot();
 
   /// Retrieves the current wallet balance record.

@@ -13,7 +13,7 @@ void main() {
     );
   }
 
-  test('#12 concurrent edits are serialised (no lost update)', () async {
+  test('concurrent edits are serialised (no lost update)', () async {
     final r = await repo();
     final id = (await r.getWatchlists()).first.id;
     await Future.wait([
@@ -33,14 +33,14 @@ void main() {
     );
   });
 
-  test('#15 watchlists created in the same instant get unique ids', () async {
+  test('watchlists created in the same instant get unique ids', () async {
     final r = await repo();
     await Future.wait([r.addWatchlist('A'), r.addWatchlist('B')]);
     final ids = (await r.getWatchlists()).map((w) => w.id).toList();
     expect(ids.toSet().length, ids.length);
   });
 
-  test('#41 one corrupt stored watchlist does not lose the others', () async {
+  test('one corrupt stored watchlist does not lose the others', () async {
     final r = await repo({
       LocalStore.watchlistsKey: jsonEncode({
         'watchlists': [
@@ -58,7 +58,7 @@ void main() {
     expect(lists.map((w) => w.name), ['Good']);
   });
 
-  test('#45 empty storage yields the repository defaults', () async {
+  test('empty storage yields the repository defaults', () async {
     final r = await repo();
     expect((await r.getWatchlists()).first.name, 'Main Watchlist');
   });

@@ -6,7 +6,7 @@ import 'package:trading_app/core/theme/app_typography.dart';
 /// Empty / error state: icon, title, guidance and an optional action.
 ///
 /// Scrollable, so it never overflows on small, landscape or large-text
-/// screens (review #73). The action icon is configurable (review #77).
+/// screens. The action icon is configurable.
 class AppEmptyState extends StatelessWidget {
   final IconData icon;
   final String title;

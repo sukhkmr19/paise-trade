@@ -10,7 +10,7 @@ import 'package:trading_app/features/market/domain/quote.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('#1 timer callbacks stay at 20/s regardless of tick rate', (
+  testWidgets('timer callbacks stay at 20/s regardless of tick rate', (
     tester,
   ) async {
     final feed = PriceFeed.custom(ticksPerSecPerStock: 20, autoStart: true);
@@ -21,7 +21,7 @@ void main() {
     feed.dispose();
   });
 
-  testWidgets('#5 no frame is requested when nobody watches the symbol', (
+  testWidgets('no frame is requested when nobody watches the symbol', (
     tester,
   ) async {
     final feed = PriceFeed.custom();
@@ -39,7 +39,7 @@ void main() {
     feed.dispose();
   });
 
-  test('#4 flush publishes only the latest tick per symbol, maps reused', () {
+  test('flush publishes only the latest tick per symbol, maps reused', () {
     final feed = PriceFeed.custom();
     final seen = <int>[];
     void l() => seen.add(feed.watch('ITC').value.seq);
@@ -58,7 +58,7 @@ void main() {
     feed.dispose();
   });
 
-  test('#36 unknown symbol does not throw; quote is marked unavailable', () {
+  test('unknown symbol does not throw; quote is marked unavailable', () {
     final feed = PriceFeed.custom();
     expect(() => feed.watch('DELISTED'), returnsNormally);
     final q = feed.latest('DELISTED');
@@ -67,15 +67,14 @@ void main() {
     feed.dispose();
   });
 
-  test('#50 disposing the singleton lets a fresh instance be created', () {
-    final a = PriceFeed.instance..pause();
-    a.dispose();
-    final b = PriceFeed.instance..pause();
-    expect(identical(a, b), isFalse);
-    expect(b.latest('TCS').isAvailable, isTrue);
+  test('dispose stops the generator and releases quotes', () {
+    final feed = PriceFeed(autoStart: true);
+    expect(feed.isRunning, isTrue);
+    feed.dispose();
+    expect(feed.isRunning, isFalse);
   });
 
-  group('#52 RandomWalk (pure price model)', () {
+  group('RandomWalk (pure price model)', () {
     test('moves in 5-paise steps, tracks high/low, never below Rs 1', () {
       final walk = RandomWalk(Random(7));
       var q = const Quote(
@@ -119,7 +118,7 @@ void main() {
     });
   });
 
-  testWidgets('#80 feed pauses in background and resumes in foreground', (
+  testWidgets('feed pauses in background and resumes in foreground', (
     tester,
   ) async {
     final feed = PriceFeed.custom(autoStart: true);

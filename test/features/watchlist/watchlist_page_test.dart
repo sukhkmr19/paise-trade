@@ -155,7 +155,7 @@ void main() {
     expect(cubit.state.activeWatchlist!.symbols, contains('ITC'));
   });
 
-  testWidgets('#39 duplicate name keeps the dialog open with an inline error', (
+  testWidgets('duplicate name keeps the dialog open with an inline error', (
     tester,
   ) async {
     await cubit.loadWatchlists();
@@ -178,33 +178,29 @@ void main() {
     expect(cubit.state.watchlists.length, 2);
   });
 
-  testWidgets(
-    '#37 picker shows live state and tapping an added stock removes it',
-    (tester) async {
-      await cubit.loadWatchlists();
-      await tester.pumpWidget(buildTestApp());
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('add_stocks_fab')));
-      await tester.pumpAndSettle();
+  testWidgets('picker shows live state and tapping an added stock removes it', (
+    tester,
+  ) async {
+    await cubit.loadWatchlists();
+    await tester.pumpWidget(buildTestApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('add_stocks_fab')));
+    await tester.pumpAndSettle();
 
-      // RELIANCE is in Main Watchlist -> shown as added.
-      final rel = find.byKey(const ValueKey('picker_RELIANCE'));
-      expect(
-        find.descendant(of: rel, matching: find.byIcon(Icons.check_circle)),
-        findsOneWidget,
-      );
-      await tester.tap(rel);
-      await tester.pumpAndSettle();
-      expect(cubit.state.activeWatchlist!.symbols, isNot(contains('RELIANCE')));
-      expect(
-        find.descendant(
-          of: rel,
-          matching: find.byIcon(Icons.add_circle_outline),
-        ),
-        findsOneWidget,
-      );
-    },
-  );
+    // RELIANCE is in Main Watchlist -> shown as added.
+    final rel = find.byKey(const ValueKey('picker_RELIANCE'));
+    expect(
+      find.descendant(of: rel, matching: find.byIcon(Icons.check_circle)),
+      findsOneWidget,
+    );
+    await tester.tap(rel);
+    await tester.pumpAndSettle();
+    expect(cubit.state.activeWatchlist!.symbols, isNot(contains('RELIANCE')));
+    expect(
+      find.descendant(of: rel, matching: find.byIcon(Icons.add_circle_outline)),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('Undo after the watchlist was deleted does not crash', (
     tester,

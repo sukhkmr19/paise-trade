@@ -126,7 +126,7 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
         pricePaise: ltpAtSubmit,
       );
       // The sheet may have been dismissed while the order was saving: then
-      // only confirm via snackbar, never pop some other route (review #49).
+      // only confirm via snackbar, never pop some other route.
       if (!mounted) {
         messenger.showSnackBar(
           SnackBar(content: Text(l10n.orderPlacedSnack(executedOrder.symbol))),
@@ -181,7 +181,7 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
         0;
 
     // One listenable for "price ticked OR quantity edited"; created once
-    // (review #29: no setState per keystroke).
+    // (no setState per keystroke).
     _inputs ??= Listenable.merge([
       context.read<MarketFeed>().watch(widget.symbol),
       _qtyController,

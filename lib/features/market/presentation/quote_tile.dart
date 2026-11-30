@@ -48,7 +48,7 @@ class QuoteTile extends StatelessWidget {
             ),
             child: Row(
               children: [
-                // Static part: built once, not on every tick (review #17).
+                // Static part: built once, not on every tick.
                 Expanded(
                   child: ExcludeSemantics(
                     child: Column(
@@ -79,7 +79,7 @@ class QuoteTile extends StatelessWidget {
                           symbol,
                         ),
                         builder: (context, quote) => Semantics(
-                          // One spoken label per row (review #75).
+                          // One spoken label per row.
                           label: quote.isAvailable
                               ? context.l10n.quoteSemantics(
                                   symbol,
