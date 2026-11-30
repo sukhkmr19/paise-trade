@@ -13,7 +13,6 @@ import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart
 import 'package:trading_app/features/trading/presentation/buy_sell_ticket_page.dart';
 import 'package:trading_app/features/market/domain/market_feed.dart';
 
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 

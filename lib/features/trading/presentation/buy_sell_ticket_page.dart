@@ -12,7 +12,9 @@ import 'package:trading_app/features/market/domain/market_feed.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 import 'package:trading_app/features/portfolio/domain/order.dart';
 import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
+import 'package:trading_app/features/trading/domain/order_validator.dart';
 import 'package:trading_app/features/trading/presentation/order_confirmation_page.dart';
+import 'package:trading_app/features/trading/presentation/order_error_text.dart';
 
 /// Interactive Buy/Sell Order Ticket Modal Sheet/Page.
 /// Uses common components ([AppButton], [AppTextField]) and design tokens.
@@ -60,10 +62,75 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
   OrderSide _selectedSide = OrderSide.buy;
   bool _isSubmitting = false;
 
+  static const _validator = OrderValidator();
+
   @override
   void dispose() {
     _qtyController.dispose();
     super.dispose();
+  }
+
+  /// Executes at the LTP of the moment of submission (not the price that
+  /// was on screen when the frame was built) and re-validates with it.
+  Future<void> _submit(int qty, PortfolioCubit portfolioCubit) async {
+    final l10n = context.l10n;
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final ltpAtSubmit = context
+        .read<MarketFeed>()
+        .latest(widget.symbol)
+        .ltpPaise;
+    final state = portfolioCubit.state;
+    final held =
+        state.holdings
+            .where((h) => h.symbol == widget.symbol)
+            .firstOrNull
+            ?.quantity ??
+        0;
+
+    final rejection = _validator.validate(
+      side: _selectedSide,
+      quantity: qty,
+      ltpPaise: ltpAtSubmit,
+      balancePaise: state.wallet.balancePaise,
+      heldQuantity: held,
+    );
+    if (rejection != null) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(rejectionText(l10n, rejection)),
+          backgroundColor: AppColors.loss,
+        ),
+      );
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+    try {
+      final executedOrder = await portfolioCubit.executeOrder(
+        symbol: widget.symbol,
+        side: _selectedSide,
+        quantity: qty,
+        pricePaise: ltpAtSubmit,
+      );
+      if (navigator.canPop()) navigator.pop(executedOrder);
+      navigator.push(
+        MaterialPageRoute(
+          builder: (_) => OrderConfirmationPage(
+            order: executedOrder,
+            updatedWalletBalancePaise: portfolioCubit.state.wallet.balancePaise,
+          ),
+        ),
+      );
+    } catch (e) {
+      if (mounted) setState(() => _isSubmitting = false);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('${l10n.orderFailed}: ${errorText(l10n, e)}'),
+          backgroundColor: AppColors.loss,
+        ),
+      );
+    }
   }
 
   @override
@@ -99,17 +166,17 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
           final qty = int.tryParse(_qtyController.text.trim()) ?? 0;
           final orderValuePaise = qty * liveLtp;
 
-          // Inline Validations
-          String? inlineError;
-          if (_qtyController.text.trim().isEmpty || qty <= 0) {
-            inlineError = l10n.invalidQuantity;
-          } else if (isBuy && orderValuePaise > availableWalletPaise) {
-            inlineError =
-                '${l10n.insufficientBalance} (${l10n.availableBalance}: ${PaiseMoney.fromPaise(availableWalletPaise).format()})';
-          } else if (!isBuy && qty > heldQty) {
-            inlineError =
-                '${l10n.insufficientHolding} ($heldQty shares available)';
-          }
+          // Inline validation: same domain rules as at submit time.
+          final rejection = _validator.validate(
+            side: _selectedSide,
+            quantity: qty,
+            ltpPaise: liveLtp,
+            balancePaise: availableWalletPaise,
+            heldQuantity: heldQty,
+          );
+          final inlineError = _qtyController.text.trim().isEmpty
+              ? l10n.invalidQuantity
+              : (rejection == null ? null : rejectionText(l10n, rejection));
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -282,51 +349,8 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                 label: isBuy ? l10n.confirmBuyOrder : l10n.confirmSellOrder,
                 backgroundColor: themeColor,
                 isLoading: _isSubmitting,
-                onPressed: inlineError == null
-                    ? () async {
-                        setState(() {
-                          _isSubmitting = true;
-                        });
-
-                        try {
-                          final executedOrder = await portfolioCubit
-                              .executeOrder(
-                                symbol: widget.symbol,
-                                side: _selectedSide,
-                                quantity: qty,
-                                pricePaise: liveLtp,
-                              );
-
-                          if (!context.mounted) return;
-                          if (Navigator.of(context).canPop()) {
-                            Navigator.of(context).pop(executedOrder);
-                          }
-
-                          // Navigate to Order Confirmation Page
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => OrderConfirmationPage(
-                                order: executedOrder,
-                                updatedWalletBalancePaise:
-                                    portfolioCubit.state.wallet.balancePaise,
-                              ),
-                            ),
-                          );
-                        } catch (e) {
-                          if (!context.mounted) return;
-                          setState(() {
-                            _isSubmitting = false;
-                          });
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                '${l10n.orderFailed}: ${e.toString()}',
-                              ),
-                              backgroundColor: AppColors.loss,
-                            ),
-                          );
-                        }
-                      }
+                onPressed: inlineError == null && !_isSubmitting
+                    ? () => _submit(qty, portfolioCubit)
                     : null,
               ),
               const SizedBox(height: 10),

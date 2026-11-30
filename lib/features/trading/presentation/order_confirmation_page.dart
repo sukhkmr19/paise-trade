@@ -36,95 +36,107 @@ class OrderConfirmationPage extends StatelessWidget {
         title: Text(l10n.orderReceipt, style: AppTypography.h2),
         automaticallyImplyLeading: false,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            const Spacer(),
-
-            // Success Icon Check
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: themeColor.withValues(alpha: 0.15),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.check_circle_outline,
-                size: 80,
-                color: themeColor,
-              ),
+      // Scrollable so the receipt never overflows on small or landscape
+      // screens; spacers still centre it when there is room.
+      body: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: (constraints.maxHeight - 48).clamp(0, double.infinity),
             ),
-            const SizedBox(height: 24),
-
-            // Execution Title
-            Text(
-              l10n.orderExecutedSuccessfully,
-              style: AppTypography.h1,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-
-            // Side Badge & Symbol
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                AppBadge(
-                  text: order.side.name.toUpperCase(),
-                  color: themeColor,
-                  fontSize: 12,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  '${order.quantity} Shares of ${order.symbol}',
-                  style: AppTypography.h2,
-                ),
-              ],
-            ),
-            Text(fullName, style: AppTypography.bodySmall),
-            const SizedBox(height: 32),
-
-            // Reusable AppCard for Receipt
-            AppCard(
-              padding: const EdgeInsets.all(20),
+            child: IntrinsicHeight(
               child: Column(
                 children: [
-                  _buildReceiptRow(
-                    l10n.executedLtp,
-                    PaiseMoney.fromPaise(order.pricePaise).format(),
+                  const Spacer(),
+
+                  // Success Icon Check
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: themeColor.withValues(alpha: 0.15),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.check_circle_outline,
+                      size: 80,
+                      color: themeColor,
+                    ),
                   ),
-                  const Divider(height: 24, color: AppColors.border),
-                  _buildReceiptRow(
-                    l10n.totalValue,
-                    PaiseMoney.fromPaise(order.totalValuePaise).format(),
-                    isBold: true,
+                  const SizedBox(height: 24),
+
+                  // Execution Title
+                  Text(
+                    l10n.orderExecutedSuccessfully,
+                    style: AppTypography.h1,
+                    textAlign: TextAlign.center,
                   ),
-                  const Divider(height: 24, color: AppColors.border),
-                  _buildReceiptRow(
-                    l10n.updatedWalletBalance,
-                    PaiseMoney.fromPaise(updatedWalletBalancePaise).format(),
+                  const SizedBox(height: 8),
+
+                  // Side Badge & Symbol
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      AppBadge(
+                        text: order.side.name.toUpperCase(),
+                        color: themeColor,
+                        fontSize: 12,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${order.quantity} Shares of ${order.symbol}',
+                        style: AppTypography.h2,
+                      ),
+                    ],
                   ),
-                  const Divider(height: 24, color: AppColors.border),
-                  _buildReceiptRow(
-                    l10n.timestamp,
-                    formattedDate,
-                    isSmall: true,
+                  Text(fullName, style: AppTypography.bodySmall),
+                  const SizedBox(height: 32),
+
+                  // Reusable AppCard for Receipt
+                  AppCard(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      children: [
+                        _buildReceiptRow(
+                          l10n.executedLtp,
+                          PaiseMoney.fromPaise(order.pricePaise).format(),
+                        ),
+                        const Divider(height: 24, color: AppColors.border),
+                        _buildReceiptRow(
+                          l10n.totalValue,
+                          PaiseMoney.fromPaise(order.totalValuePaise).format(),
+                          isBold: true,
+                        ),
+                        const Divider(height: 24, color: AppColors.border),
+                        _buildReceiptRow(
+                          l10n.updatedWalletBalance,
+                          PaiseMoney.fromPaise(updatedWalletBalancePaise)
+                              .format(),
+                        ),
+                        const Divider(height: 24, color: AppColors.border),
+                        _buildReceiptRow(
+                          l10n.timestamp,
+                          formattedDate,
+                          isSmall: true,
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const Spacer(),
+
+                  // Reusable AppButton
+                  AppButton(
+                    label: l10n.done,
+                    backgroundColor: themeColor,
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
                   ),
                 ],
               ),
             ),
-
-            const Spacer(),
-
-            // Reusable AppButton
-            AppButton(
-              label: l10n.done,
-              backgroundColor: themeColor,
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
+          ),
         ),
       ),
     );
