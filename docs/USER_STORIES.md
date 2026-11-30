@@ -1,6 +1,6 @@
 # User Stories & Feature Specifications
 
-This document details the user stories and acceptance criteria for all 4 features of the **021 Trading App**.
+This document details the user stories and acceptance criteria for all 4 features of the **ApexTrader**.
 
 ---
 
