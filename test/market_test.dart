@@ -220,4 +220,21 @@ void main() {
       expect(calls, [true]);
     },
   );
+
+  testWidgets('day range bar handles flat, normal and inverted ranges', (
+    tester,
+  ) async {
+    for (final (low, high, ltp) in [
+      (100, 100, 100),
+      (100, 200, 150),
+      (200, 100, 150),
+    ]) {
+      await tester.pumpWidget(
+        wrapWithLocalizations(
+          DayRangeBar(lowPaise: low, highPaise: high, ltpPaise: ltp),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
 }

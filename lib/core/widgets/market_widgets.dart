@@ -92,7 +92,8 @@ class DayRangeBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final span = (highPaise - lowPaise).clamp(1, 1 << 62);
+    // Not `clamp(1, 1 << 62)`: on web `1 << 62` is 0 (32-bit shifts).
+    final span = highPaise - lowPaise < 1 ? 1 : highPaise - lowPaise;
     final t = ((ltpPaise - lowPaise) / span).clamp(0.0, 1.0);
     return Semantics(
       label: context.l10n.dayRangeLabel(
