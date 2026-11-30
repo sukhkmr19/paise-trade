@@ -97,6 +97,7 @@ class OrderRow extends StatelessWidget {
           SidePill(isBuy: isBuy, label: isBuy ? l10n.buy : l10n.sell),
           const SizedBox(width: AppSpace.md),
           Expanded(
+            flex: 3,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -114,25 +115,29 @@ class OrderRow extends StatelessWidget {
           ),
           const SizedBox(width: AppSpace.md),
           Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
+            flex: 2,
+            child: Align(
               alignment: Alignment.centerRight,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    // Signed from the wallet's point of view: buy spends cash.
-                    signedRupees(
-                      isBuy ? -order.totalValuePaise : order.totalValuePaise,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      // Signed from the wallet's point of view: buy spends cash.
+                      signedRupees(
+                        isBuy ? -order.totalValuePaise : order.totalValuePaise,
+                      ),
+                      style: AppTypography.num,
                     ),
-                    style: AppTypography.num,
-                  ),
-                  const SizedBox(height: AppSpace.xxs),
-                  Text(
-                    _time.format(order.timestamp),
-                    style: AppTypography.caption,
-                  ),
-                ],
+                    const SizedBox(height: AppSpace.xxs),
+                    Text(
+                      _time.format(order.timestamp),
+                      style: AppTypography.caption,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

@@ -433,4 +433,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String ticksSummary(int perStock, int total) {
     return '$perStock ticks/sec/stock = $total ticks/sec overall';
   }
+
+  @override
+  String get dayPnl => 'Today\'s P&L';
 }

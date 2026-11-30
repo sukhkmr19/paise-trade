@@ -799,6 +799,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{perStock} ticks/sec/stock = {total} ticks/sec overall'**
   String ticksSummary(int perStock, int total);
+
+  /// No description provided for @dayPnl.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s P&L'**
+  String get dayPnl;
 }
 
 class _AppLocalizationsDelegate

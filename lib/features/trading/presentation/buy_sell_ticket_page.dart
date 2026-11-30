@@ -253,33 +253,36 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                       ),
                       const SizedBox(width: AppSpace.md),
                       Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
+                        child: Align(
                           alignment: Alignment.topRight,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              FlashCell(
-                                quote: quote,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpace.xs,
-                                  ),
-                                  child: Text(
-                                    PaiseMoney.fromPaise(ltp).format(),
-                                    style: AppTypography.num.copyWith(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w600,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.topRight,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                FlashCell(
+                                  quote: quote,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSpace.xs,
+                                    ),
+                                    child: Text(
+                                      PaiseMoney.fromPaise(ltp).format(),
+                                      style: AppTypography.num.copyWith(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: AppSpace.xxs),
-                              ChangeText(
-                                changePaise: quote.changePaise,
-                                changePercent: quote.changePercent,
-                              ),
-                            ],
+                                const SizedBox(height: AppSpace.xxs),
+                                ChangeText(
+                                  changePaise: quote.changePaise,
+                                  changePercent: quote.changePercent,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -396,11 +399,16 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                       ),
                       const SizedBox(width: AppSpace.md),
                       Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            PaiseMoney.fromPaise(orderValue).format(),
-                            style: AppTypography.display.copyWith(fontSize: 24),
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              PaiseMoney.fromPaise(orderValue).format(),
+                              style: AppTypography.display.copyWith(
+                                fontSize: 24,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -550,7 +558,7 @@ class _InfoRow extends StatelessWidget {
         children: [
           Expanded(child: Text(label, style: AppTypography.bodySmall)),
           const SizedBox(width: AppSpace.md),
-          Flexible(
+          Expanded(
             child: Text(
               value,
               textAlign: TextAlign.end,

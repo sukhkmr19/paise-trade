@@ -191,12 +191,15 @@ class ListHeader extends StatelessWidget {
           if (right != null) ...[
             const SizedBox(width: AppSpace.sm),
             Flexible(
-              child: Text(
-                right!.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.end,
-                style: AppTypography.overline,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  right!.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: AppTypography.overline,
+                ),
               ),
             ),
           ],

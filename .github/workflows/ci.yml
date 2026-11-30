@@ -20,7 +20,8 @@ jobs:
       - name: Analyze (strict)
         run: flutter analyze
       - name: Tests (unit, widget, flows, acceptance)
-        run: flutter test --coverage
+        # Goldens are host-specific (font rasterisation); run them locally.
+        run: flutter test --coverage --exclude-tags golden
       - uses: actions/upload-artifact@v4
         with:
           name: coverage

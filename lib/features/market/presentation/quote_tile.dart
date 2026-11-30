@@ -69,70 +69,75 @@ class QuoteTile extends StatelessWidget {
                 // Live part: the only subtree rebuilt by a tick. Scales down
                 // rather than overflowing on narrow / large-text screens.
                 Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
+                  child: Align(
                     alignment: Alignment.centerRight,
-                    child: LiveValueBuilder<Quote>(
-                      valueListenable: context.read<MarketFeed>().watch(symbol),
-                      builder: (context, quote) => Semantics(
-                        // One spoken label per row (review #75).
-                        label: quote.isAvailable
-                            ? context.l10n.quoteSemantics(
-                                symbol,
-                                name,
-                                PaiseMoney.fromPaise(quote.ltpPaise).format(),
-                                quote.changePaise >= 0
-                                    ? context.l10n.up
-                                    : context.l10n.down,
-                                quote.changePercent.abs().toStringAsFixed(2),
-                              )
-                            : context.l10n.priceUnavailableShort(symbol),
-                        child: ExcludeSemantics(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (showRange && !compact) ...[
-                                const SizedBox(width: AppSpace.md),
-                                DayRangeBar(
-                                  lowPaise: quote.effectiveLow,
-                                  highPaise: quote.effectiveHigh,
-                                  ltpPaise: quote.ltpPaise,
-                                ),
-                              ],
-                              const SizedBox(width: AppSpace.lg),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  FlashCell(
-                                    quote: quote,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: AppSpace.xs,
-                                        vertical: 1,
-                                      ),
-                                      child: Text(
-                                        quote.isAvailable
-                                            ? PaiseMoney.fromPaise(
-                                                quote.ltpPaise,
-                                              ).format()
-                                            : '--',
-                                        style: AppTypography.num,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpace.xxs),
-                                  Padding(
-                                    padding: const EdgeInsets.only(
-                                      right: AppSpace.xs,
-                                    ),
-                                    child: ChangeText(
-                                      changePaise: quote.changePaise,
-                                      changePercent: quote.changePercent,
-                                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: LiveValueBuilder<Quote>(
+                        valueListenable: context.read<MarketFeed>().watch(
+                          symbol,
+                        ),
+                        builder: (context, quote) => Semantics(
+                          // One spoken label per row (review #75).
+                          label: quote.isAvailable
+                              ? context.l10n.quoteSemantics(
+                                  symbol,
+                                  name,
+                                  PaiseMoney.fromPaise(quote.ltpPaise).format(),
+                                  quote.changePaise >= 0
+                                      ? context.l10n.up
+                                      : context.l10n.down,
+                                  quote.changePercent.abs().toStringAsFixed(2),
+                                )
+                              : context.l10n.priceUnavailableShort(symbol),
+                          child: ExcludeSemantics(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (showRange && !compact) ...[
+                                  const SizedBox(width: AppSpace.md),
+                                  DayRangeBar(
+                                    lowPaise: quote.effectiveLow,
+                                    highPaise: quote.effectiveHigh,
+                                    ltpPaise: quote.ltpPaise,
                                   ),
                                 ],
-                              ),
-                            ],
+                                const SizedBox(width: AppSpace.lg),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    FlashCell(
+                                      quote: quote,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: AppSpace.xs,
+                                          vertical: 1,
+                                        ),
+                                        child: Text(
+                                          quote.isAvailable
+                                              ? PaiseMoney.fromPaise(
+                                                  quote.ltpPaise,
+                                                ).format()
+                                              : '--',
+                                          style: AppTypography.num,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: AppSpace.xxs),
+                                    Padding(
+                                      padding: const EdgeInsets.only(
+                                        right: AppSpace.xs,
+                                      ),
+                                      child: ChangeText(
+                                        changePaise: quote.changePaise,
+                                        changePercent: quote.changePercent,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

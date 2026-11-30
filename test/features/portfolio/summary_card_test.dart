@@ -48,6 +48,13 @@ void main() {
     );
     expect(state.currentPaise, expected);
     expect(state.investedPaise, 1200000 + 470000 + 2000);
+    // Today's P&L = sum of qty x (ltp - previous close) for priced symbols.
+    int day(Holding h) {
+      final q = feed.latest(h.symbol);
+      return q.isAvailable ? h.quantity * (q.ltpPaise - q.prevClosePaise) : 0;
+    }
+
+    expect(state.dayPnlPaise, holdings.fold<int>(0, (a, h) => a + day(h)));
 
     // A manual quote change is also reflected.
     feed.updateQuote(

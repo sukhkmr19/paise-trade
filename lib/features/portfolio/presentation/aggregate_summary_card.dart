@@ -40,9 +40,11 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
   late MarketFeed _feed;
   int _invested = 0;
   int _current = 0;
+  int _day = 0; // today's P&L vs previous close
 
   int get currentPaise => _current;
   int get investedPaise => _invested;
+  int get dayPnlPaise => _day;
 
   bool _attached = false;
 
@@ -84,18 +86,24 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
     _attached = true;
     _invested = 0;
     _current = 0;
+    _day = 0;
     for (final h in widget.holdings) {
       _invested += h.totalCostPaise;
       final mark = markPaise(h, _feed.latest(h.symbol));
       _mark[h.symbol] = mark;
       _current += h.quantity * mark;
+      final q = _feed.latest(h.symbol);
+      if (q.isAvailable) _day += h.quantity * (mark - q.prevClosePaise);
       final listenable = _feed.watch(h.symbol);
       void onTick() {
         final next = markPaise(h, listenable.value);
         final prev = _mark[h.symbol]!;
         if (next == prev) return;
         _mark[h.symbol] = next;
-        setState(() => _current += h.quantity * (next - prev));
+        setState(() {
+          _current += h.quantity * (next - prev);
+          if (listenable.value.isAvailable) _day += h.quantity * (next - prev);
+        });
       }
 
       listenable.addListener(onTick);
@@ -151,6 +159,20 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
               ),
               ChangePill(percent: pct, sign: pnl),
               Text(l10n.totalPnL, style: AppTypography.caption),
+            ],
+          ),
+          const SizedBox(height: AppSpace.xs),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpace.sm,
+            children: [
+              Text(
+                signedRupees(_day),
+                style: AppTypography.numSmall.copyWith(
+                  color: AppColors.forSign(_day),
+                ),
+              ),
+              Text(l10n.dayPnl, style: AppTypography.caption),
             ],
           ),
           const SizedBox(height: AppSpace.lg),

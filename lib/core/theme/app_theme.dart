@@ -25,7 +25,6 @@ abstract class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
-      fontFamily: 'Roboto',
       brightness: Brightness.dark,
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.background,
