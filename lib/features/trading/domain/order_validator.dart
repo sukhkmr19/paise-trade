@@ -29,6 +29,8 @@ class InsufficientHolding extends OrderRejection {
 class OrderValidator {
   const OrderValidator();
 
+  static const int maxQuantity = Order.maxQuantity;
+
   /// Returns null when the order is valid.
   OrderRejection? validate({
     required OrderSide side,
@@ -37,7 +39,9 @@ class OrderValidator {
     required int balancePaise,
     required int heldQuantity,
   }) {
-    if (quantity <= 0) return const InvalidQuantity();
+    if (quantity <= 0 || quantity > maxQuantity) {
+      return const InvalidQuantity();
+    }
     if (side == OrderSide.buy) {
       final required = quantity * ltpPaise;
       if (required > balancePaise) {

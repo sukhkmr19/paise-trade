@@ -51,4 +51,17 @@ void main() {
     expect(await r.getOrders(), isEmpty, reason: 'unknown side is not a buy');
     expect((await r.getWallet()).balancePaise, 5000);
   });
+
+  test('#46 repository rejects out-of-range quantity/price itself', () async {
+    final r = await repo();
+    expect(
+      () => r.placeBuyOrder(symbol: 'TCS', quantity: 1 << 62, pricePaise: 4),
+      throwsArgumentError,
+    );
+    expect(
+      () => r.placeBuyOrder(symbol: 'TCS', quantity: 1, pricePaise: 1 << 40),
+      throwsArgumentError,
+    );
+    expect((await r.getWallet()).balancePaise, 100000000);
+  });
 }

@@ -14,6 +14,14 @@ enum OrderSide {
 /// Contains immutable details of the trade including unique [id], target stock [symbol],
 /// execution [side], share [quantity], execution [pricePaise], and [timestamp].
 class Order extends Equatable {
+  /// Upper bound on shares per order. Keeps qty x price far inside the
+  /// exact-integer range on every platform (2^53 on web), so order value
+  /// can never overflow or lose precision (review #46).
+  static const int maxQuantity = 1000000;
+
+  /// Upper bound on a per-share price: Rs 1 crore.
+  static const int maxPricePaise = 1000000000;
+
   /// Unique identifier for the order (e.g. timestamp or UUID).
   final String id;
 

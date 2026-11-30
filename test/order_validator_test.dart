@@ -37,4 +37,17 @@ void main() {
     expect(run(OrderSide.sell, 4), isA<InsufficientHolding>());
     expect(run(OrderSide.sell, 3), isNull);
   });
+
+  test('#46 absurd quantities are rejected before any multiplication', () {
+    expect(
+      run(OrderSide.buy, Order.maxQuantity + 1, bal: 1 << 62),
+      isA<InvalidQuantity>(),
+    );
+    // 2^62 shares would wrap negative on 64-bit int and pass a naive check.
+    expect(
+      run(OrderSide.buy, 1 << 62, ltp: 4, bal: 10),
+      isA<InvalidQuantity>(),
+    );
+    expect(run(OrderSide.buy, Order.maxQuantity, ltp: 1, bal: 1 << 40), isNull);
+  });
 }

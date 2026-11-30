@@ -167,9 +167,15 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
     return order;
   });
 
+  /// Guards the data layer independently of the UI (review #46):
+  /// qty <= 1e6 and price <= Rs 1 crore keep qty x price < 2^53.
   static void _checkArgs(int quantity, int pricePaise) {
-    if (quantity <= 0) throw ArgumentError('Quantity must be greater than 0');
-    if (pricePaise <= 0) throw ArgumentError('Price must be greater than 0');
+    if (quantity <= 0 || quantity > Order.maxQuantity) {
+      throw ArgumentError.value(quantity, 'quantity', 'out of range');
+    }
+    if (pricePaise <= 0 || pricePaise > Order.maxPricePaise) {
+      throw ArgumentError.value(pricePaise, 'pricePaise', 'out of range');
+    }
   }
 
   Order _order(String symbol, OrderSide side, int qty, int price) {

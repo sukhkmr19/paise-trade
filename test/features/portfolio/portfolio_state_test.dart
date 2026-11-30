@@ -196,7 +196,7 @@ void main() {
       await tester.tap(find.text('Retry'));
       await tester.pump();
       await tester.pump();
-    expect(repo.snapshots, 2);
+      expect(repo.snapshots, 2);
       expect(find.text('No Holdings Yet'), findsOneWidget);
     },
   );

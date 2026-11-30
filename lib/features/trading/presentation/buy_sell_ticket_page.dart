@@ -11,7 +11,6 @@ import 'package:trading_app/core/widgets/market_widgets.dart';
 import 'package:trading_app/core/theme/app_spacing.dart';
 import 'package:trading_app/core/widgets/app_button.dart';
 import 'package:trading_app/features/market/domain/market_feed.dart';
-import 'package:trading_app/features/market/domain/quote.dart';
 import 'package:trading_app/features/portfolio/domain/order.dart';
 import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
 import 'package:trading_app/features/trading/domain/order_validator.dart';
@@ -69,6 +68,7 @@ class BuySellTicketPage extends StatefulWidget {
 
 class _BuySellTicketPageState extends State<BuySellTicketPage> {
   final TextEditingController _qtyController = TextEditingController(text: '1');
+  Listenable? _inputs;
   OrderSide _selectedSide = OrderSide.buy;
   bool _isSubmitting = false;
 
@@ -157,7 +157,6 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
     );
-    setState(() {});
   }
 
   @override
@@ -176,9 +175,16 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
             ?.quantity ??
         0;
 
-    return ValueListenableBuilder<Quote>(
-      valueListenable: context.read<MarketFeed>().watch(widget.symbol),
-      builder: (context, quote, _) {
+    // One listenable for "price ticked OR quantity edited"; created once
+    // (review #29: no setState per keystroke).
+    _inputs ??= Listenable.merge([
+      context.read<MarketFeed>().watch(widget.symbol),
+      _qtyController,
+    ]);
+    return ListenableBuilder(
+      listenable: _inputs!,
+      builder: (context, _) {
+        final quote = context.read<MarketFeed>().latest(widget.symbol);
         final ltp = quote.ltpPaise;
         final raw = _qtyController.text.trim();
         final qty = int.tryParse(raw) ?? 0;
@@ -315,7 +321,6 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                                   )
                                 : null,
                           ),
-                          onChanged: (_) => setState(() {}),
                         ),
                       ),
                       const SizedBox(width: AppSpace.sm),
