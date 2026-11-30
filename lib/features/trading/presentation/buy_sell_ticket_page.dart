@@ -183,7 +183,9 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
           balancePaise: cash,
           heldQuantity: heldQty,
         );
-        final error = raw.isEmpty
+        final error = !quote.isAvailable
+            ? l10n.priceUnavailable
+            : raw.isEmpty
             ? l10n.invalidQuantity
             : (rejection == null ? null : rejectionText(l10n, rejection));
         final maxQty = isBuy ? (ltp == 0 ? 0 : cash ~/ ltp) : heldQty;

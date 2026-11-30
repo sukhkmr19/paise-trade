@@ -82,7 +82,10 @@ class QuoteTile extends StatelessWidget {
                               vertical: 1,
                             ),
                             child: Text(
-                              PaiseMoney.fromPaise(quote.ltpPaise).format(),
+                              quote.isAvailable
+                                  ? PaiseMoney.fromPaise(quote.ltpPaise)
+                                        .format()
+                                  : '--',
                               style: AppTypography.num,
                             ),
                           ),

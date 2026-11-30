@@ -5,42 +5,65 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:trading_app/core/constants.dart';
+import 'package:trading_app/features/market/data/random_walk.dart';
 import 'package:trading_app/features/market/domain/market_feed.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 
-/// Simulated market data feed (random walk) implementing [MarketFeed].
+/// [ValueNotifier] that can tell whether anyone is listening.
+class _QuoteNotifier extends ValueNotifier<Quote> {
+  _QuoteNotifier(super.value);
+  bool get isObserved => hasListeners;
+}
+
+/// Simulated market data feed implementing [MarketFeed].
+///
+/// Responsibilities are split: price maths lives in [RandomWalk]; this
+/// class only schedules ticks, batches them per frame and pauses with the
+/// app lifecycle.
+///
+/// * Generation runs on a fixed 50 ms cadence and produces however many
+///   ticks the configured rate requires, so timer callbacks stay at 20/s
+///   no matter the rate or symbol count (review #1).
+/// * Pending ticks are published once per frame, and a frame is only
+///   requested when a pending symbol is actually being watched (#5).
 class PriceFeed
     with WidgetsBindingObserver
     implements MarketFeed, FeedSimulationControls {
   static PriceFeed? _instance;
-
   static PriceFeed get instance => _instance ??= PriceFeed._internal();
-
   factory PriceFeed() => instance;
 
-  final Map<String, ValueNotifier<Quote>> _quotes = {};
-  final Map<String, Quote> _pending = {};
-  final Random _random;
+  static const Duration cadence = Duration(milliseconds: 50);
+
+  final Map<String, _QuoteNotifier> _quotes = {};
+  Map<String, Quote> _pending = {};
+  Map<String, Quote> _spare = {};
+  final RandomWalk _walk;
 
   Timer? _timer;
   int _ticksPerSecPerStock = 2;
+  double _carry = 0; // fractional ticks carried between timer fires
   bool _isFrameScheduled = false;
   bool _isRunning = false;
+  bool _wasPausedByAppLifecycle = false;
+
+  @visibleForTesting
+  int timerFires = 0;
+  @visibleForTesting
+  int ticksGenerated = 0;
 
   PriceFeed._internal({Random? random, bool autoStart = true})
-    : _random = random ?? Random() {
-    _initQuotes();
-    if (autoStart) {
-      start();
-    }
+    : _walk = RandomWalk(random) {
+    _seed();
+    if (autoStart) start();
     try {
       WidgetsBinding.instance.addObserver(this);
     } catch (_) {
-      // In headless environments, WidgetsBinding may not be attached.
+      // Headless (pure Dart tests): no binding to observe.
     }
   }
 
-  /// Create a new PriceFeed instance for isolated testing or custom configuration.
+  /// Fresh, isolated feed (tests, previews).
   factory PriceFeed.custom({
     int ticksPerSecPerStock = 2,
     Random? random,
@@ -48,45 +71,33 @@ class PriceFeed
   }) {
     final feed = PriceFeed._internal(random: random, autoStart: false);
     feed._ticksPerSecPerStock = ticksPerSecPerStock.clamp(1, 20);
-    if (autoStart) {
-      feed.start();
-    }
+    if (autoStart) feed.start();
     return feed;
   }
 
-  void _initQuotes() {
-    for (final symbol in AppConstants.symbols) {
-      final seedPrice = AppConstants.initialSeedPricesPaise[symbol] ?? 100000;
-      _quotes[symbol] = ValueNotifier<Quote>(
-        Quote(
-          symbol: symbol,
-          ltpPaise: seedPrice,
-          prevClosePaise: seedPrice,
-          seq: 0,
-          dir: 0,
-          highPaise: seedPrice,
-          lowPaise: seedPrice,
-        ),
-      );
+  static Quote _seedQuote(String symbol) {
+    final p = AppConstants.initialSeedPricesPaise[symbol] ?? 100000;
+    return Quote(
+      symbol: symbol,
+      ltpPaise: p,
+      prevClosePaise: p,
+      seq: 0,
+      highPaise: p,
+      lowPaise: p,
+    );
+  }
+
+  void _seed() {
+    for (final s in AppConstants.symbols) {
+      _quotes[s] = _QuoteNotifier(_seedQuote(s));
     }
   }
 
-  /// Resets all quotes to their initial seed prices and sequence 0.
   @override
   void reset() {
     _pending.clear();
-    for (final symbol in AppConstants.symbols) {
-      final seedPrice = AppConstants.initialSeedPricesPaise[symbol] ?? 100000;
-      final quote = Quote(
-        symbol: symbol,
-        ltpPaise: seedPrice,
-        prevClosePaise: seedPrice,
-        seq: 0,
-        dir: 0,
-        highPaise: seedPrice,
-        lowPaise: seedPrice,
-      );
-      _quotes[symbol]?.value = quote;
+    for (final s in AppConstants.symbols) {
+      _quotes[s]?.value = _seedQuote(s);
     }
   }
 
@@ -96,38 +107,25 @@ class PriceFeed
   @override
   set ticksPerSecPerStock(int value) {
     final clamped = value.clamp(1, 20);
-    if (_ticksPerSecPerStock != clamped) {
-      _ticksPerSecPerStock = clamped;
-      if (_isRunning) {
-        _restartTimer();
-      }
-    }
+    if (_ticksPerSecPerStock == clamped) return;
+    _ticksPerSecPerStock = clamped;
+    if (_isRunning) _startTimer();
   }
 
   bool get isRunning => _isRunning;
 
-  /// Returns value listenable for symbol.
-  @override
-  ValueListenable<Quote> watch(String symbol) {
-    final notifier = _quotes[symbol];
-    if (notifier == null) {
-      throw ArgumentError('Symbol $symbol not found in PriceFeed.');
-    }
-    return notifier;
-  }
+  /// Unknown symbols (e.g. a delisted stock in old saved data) get a stable
+  /// "unavailable" quote instead of throwing and crashing a screen (#36).
+  _QuoteNotifier _notifierFor(String symbol) => _quotes.putIfAbsent(
+    symbol,
+    () => _QuoteNotifier(Quote.unavailable(symbol)),
+  );
 
-  /// Returns the latest quote for [symbol].
   @override
-  Quote latest(String symbol) {
-    if (_pending.containsKey(symbol)) {
-      return _pending[symbol]!;
-    }
-    final notifier = _quotes[symbol];
-    if (notifier == null) {
-      throw ArgumentError('Symbol $symbol not found in PriceFeed.');
-    }
-    return notifier.value;
-  }
+  ValueListenable<Quote> watch(String symbol) => _notifierFor(symbol);
+
+  @override
+  Quote latest(String symbol) => _pending[symbol] ?? _notifierFor(symbol).value;
 
   void start() {
     if (_isRunning) return;
@@ -136,90 +134,51 @@ class PriceFeed
   }
 
   void pause() {
-    _stopTimer();
+    _timer?.cancel();
+    _timer = null;
     _isRunning = false;
   }
 
-  void resume() {
-    if (!_isRunning) {
-      start();
-    }
-  }
-
+  void resume() => start();
   void stop() => pause();
 
   void _startTimer() {
-    _stopTimer();
-    final symbols = AppConstants.symbols;
-    if (symbols.isEmpty) return;
-
-    final totalTicksPerSec = symbols.length * _ticksPerSecPerStock;
-    final intervalUs = (1000000 / totalTicksPerSec).round();
-
-    _timer = Timer.periodic(Duration(microseconds: intervalUs), (_) {
-      // Random symbol per tick (not round-robin): a fixed order made the
-      // flashes sweep down the list like a moving strip.
-      generateNextTickForSymbol(symbols[_random.nextInt(symbols.length)]);
-    });
-  }
-
-  void _restartTimer() {
-    _startTimer();
-  }
-
-  void _stopTimer() {
     _timer?.cancel();
-    _timer = null;
+    _carry = 0;
+    _timer = Timer.periodic(cadence, (_) => _onCadence());
   }
 
-  /// Generates the next random-walk tick for [symbol].
-  void generateNextTickForSymbol(String symbol) {
-    final current = latest(symbol);
-
-    // Random percent in range [-0.15%, +0.15%]
-    final percentChange = (_random.nextDouble() * 0.30) - 0.15;
-    final rawChangePaise = current.ltpPaise * (percentChange / 100.0);
-
-    // Snap to 5-paise step
-    int stepChange = (rawChangePaise / 5.0).round() * 5;
-
-    int newLtp = current.ltpPaise + stepChange;
-    // Price floor ₹1.00 = 100 paise
-    if (newLtp < 100) {
-      newLtp = 100;
+  void _onCadence() {
+    timerFires++;
+    final symbols = AppConstants.symbols;
+    _carry +=
+        symbols.length *
+        _ticksPerSecPerStock *
+        cadence.inMicroseconds /
+        Duration.microsecondsPerSecond;
+    final n = _carry.floor();
+    _carry -= n;
+    for (var i = 0; i < n; i++) {
+      generateNextTickForSymbol(_walk.pick(symbols));
     }
-
-    final dir = newLtp > current.ltpPaise
-        ? 1
-        : (newLtp < current.ltpPaise ? -1 : 0);
-
-    final currentHigh = current.effectiveHigh;
-    final currentLow = current.effectiveLow;
-    final newHigh = max(currentHigh, newLtp);
-    final newLow = min(currentLow, newLtp);
-
-    final newQuote = Quote(
-      symbol: symbol,
-      ltpPaise: newLtp,
-      prevClosePaise: current.prevClosePaise,
-      seq: current.seq + 1,
-      dir: dir,
-      highPaise: newHigh,
-      lowPaise: newLow,
-    );
-
-    _onTickGenerated(newQuote);
   }
 
-  void _onTickGenerated(Quote quote) {
-    _pending[quote.symbol] = quote;
-    _scheduleFrameFlush();
+  /// Generates the next random-walk tick for [symbol] (pending until flush).
+  void generateNextTickForSymbol(String symbol) {
+    ticksGenerated++;
+    _pending[symbol] = _walk.next(latest(symbol));
+    _scheduleFlush();
   }
 
-  void _scheduleFrameFlush() {
+  void _scheduleFlush() {
     if (_isFrameScheduled) return;
+    final observed = _pending.keys.any((s) => _quotes[s]?.isObserved ?? false);
+    if (!observed) {
+      // Nobody is looking: publish immediately without requesting a frame.
+      flush();
+      return;
+    }
     _isFrameScheduled = true;
-
     try {
       SchedulerBinding.instance.scheduleFrameCallback((_) {
         _isFrameScheduled = false;
@@ -231,25 +190,21 @@ class PriceFeed
     }
   }
 
-  /// Flushes pending quotes into value notifiers once per frame.
+  /// Publishes pending quotes (latest per symbol). Reuses two maps instead
+  /// of allocating a copy every frame (#4).
   void flush() {
     if (_pending.isEmpty) return;
-    final pendingCopy = Map<String, Quote>.from(_pending);
-    _pending.clear();
-    for (final entry in pendingCopy.entries) {
-      final notifier = _quotes[entry.key];
-      if (notifier != null) {
-        notifier.value = entry.value;
-      }
+    final batch = _pending;
+    _pending = _spare..clear();
+    _spare = batch;
+    for (final e in batch.entries) {
+      _quotes[e.key]?.value = e.value;
     }
+    batch.clear();
   }
 
-  /// Manually update a symbol's quote (useful for unit tests/mocking).
-  void updateQuote(Quote quote) {
-    _quotes[quote.symbol]?.value = quote;
-  }
-
-  bool _wasPausedByAppLifecycle = false;
+  /// Directly sets a quote (tests / debugging).
+  void updateQuote(Quote quote) => _notifierFor(quote.symbol).value = quote;
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -259,11 +214,9 @@ class PriceFeed
         _wasPausedByAppLifecycle = true;
         pause();
       }
-    } else if (state == AppLifecycleState.resumed) {
-      if (_wasPausedByAppLifecycle) {
-        _wasPausedByAppLifecycle = false;
-        resume();
-      }
+    } else if (state == AppLifecycleState.resumed && _wasPausedByAppLifecycle) {
+      _wasPausedByAppLifecycle = false;
+      resume();
     }
   }
 
@@ -272,10 +225,11 @@ class PriceFeed
     try {
       WidgetsBinding.instance.removeObserver(this);
     } catch (_) {}
-    for (final notifier in _quotes.values) {
-      notifier.dispose();
+    for (final n in _quotes.values) {
+      n.dispose();
     }
     _quotes.clear();
     _pending.clear();
+    if (identical(_instance, this)) _instance = null; // #50
   }
 }

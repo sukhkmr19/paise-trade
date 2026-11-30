@@ -228,6 +228,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String noStocksMatching(String query) {
     return 'No stocks matching \"$query\"';
   }
+
+  @override
+  String get priceUnavailable => 'Live price unavailable for this stock';
+
+  @override
+  String get cashAvailable => 'Cash available';
 }
 
 /// The translations for English, as used in India (`en_IN`).
@@ -453,6 +459,12 @@ class AppLocalizationsEnIn extends AppLocalizationsEn {
   String noStocksMatching(String query) {
     return 'No stocks matching \"$query\"';
   }
+
+  @override
+  String get priceUnavailable => 'Live price unavailable for this stock';
+
+  @override
+  String get cashAvailable => 'Cash available';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -678,4 +690,10 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
   String noStocksMatching(String query) {
     return 'No stocks matching \"$query\"';
   }
+
+  @override
+  String get priceUnavailable => 'Live price unavailable for this stock';
+
+  @override
+  String get cashAvailable => 'Cash available';
 }

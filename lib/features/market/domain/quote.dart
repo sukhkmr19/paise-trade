@@ -19,6 +19,17 @@ class Quote extends Equatable {
     this.lowPaise,
   });
 
+  /// Placeholder for a symbol the feed does not know (seq = -1).
+  const Quote.unavailable(this.symbol)
+    : ltpPaise = 0,
+      prevClosePaise = 0,
+      seq = -1,
+      dir = 0,
+      highPaise = null,
+      lowPaise = null;
+
+  bool get isAvailable => seq >= 0;
+
   int get effectiveHigh => highPaise ?? ltpPaise;
   int get effectiveLow => lowPaise ?? ltpPaise;
 

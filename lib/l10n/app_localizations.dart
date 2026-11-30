@@ -529,6 +529,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No stocks matching \"{query}\"'**
   String noStocksMatching(String query);
+
+  /// No description provided for @priceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Live price unavailable for this stock'**
+  String get priceUnavailable;
+
+  /// No description provided for @cashAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash available'**
+  String get cashAvailable;
 }
 
 class _AppLocalizationsDelegate

@@ -81,5 +81,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "priceUnavailable": "Live price unavailable for this stock",
+  "cashAvailable": "Cash available"
 }

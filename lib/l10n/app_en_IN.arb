@@ -74,5 +74,7 @@
   "sortSymbolAsc": "Symbol A → Z",
   "sortValueDesc": "Current Value High → Low",
   "watchlistNameHint": "Watchlist name, e.g. Banks",
-  "noStocksMatching": "No stocks matching \"{query}\""
+  "noStocksMatching": "No stocks matching \"{query}\"",
+  "priceUnavailable": "Live price unavailable for this stock",
+  "cashAvailable": "Cash available"
 }

@@ -14,6 +14,7 @@ import 'package:trading_app/features/market/domain/market_feed.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 import 'package:trading_app/features/portfolio/domain/holding.dart';
 import 'package:trading_app/features/portfolio/presentation/aggregate_summary_card.dart';
+import 'package:trading_app/features/portfolio/presentation/mark_price.dart';
 import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
 import 'package:trading_app/features/trading/presentation/buy_sell_ticket_page.dart';
 
@@ -106,7 +107,7 @@ class _HoldingsListState extends State<_HoldingsList> {
     final feed = context.read<MarketFeed>();
     final ltp = {
       for (final h in widget.state.holdings)
-        h.symbol: feed.latest(h.symbol).ltpPaise,
+        h.symbol: markPaise(h, feed.latest(h.symbol)),
     };
     return widget.state.getSortedHoldings(ltp);
   }
@@ -231,7 +232,7 @@ class _HoldingRowTile extends StatelessWidget {
           child: ValueListenableBuilder<Quote>(
             valueListenable: context.read<MarketFeed>().watch(holding.symbol),
             builder: (context, quote, _) {
-              final ltp = quote.ltpPaise;
+              final ltp = markPaise(holding, quote);
               final pnl = holding.unrealizedPnLPaise(ltp);
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
