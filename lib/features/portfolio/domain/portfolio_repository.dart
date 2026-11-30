@@ -57,7 +57,7 @@ abstract class PortfolioRepository {
   /// Executes a BUY order for [quantity] shares of [symbol] at [pricePaise].
   ///
   /// Atomically validates funds, deducts wallet balance, adds/updates holdings,
-  /// records order history, and persists state to encrypted local storage.
+  /// records order history, and persists state to local storage.
   ///
   /// Throws [InsufficientBalanceException] if order value exceeds wallet balance.
   /// Throws [ArgumentError] if [quantity] or [pricePaise] <= 0.
@@ -71,7 +71,7 @@ abstract class PortfolioRepository {
   ///
   /// Atomically validates share holdings, calculates proportional cost reduction,
   /// credits wallet balance, reduces/removes holding, records order history,
-  /// and persists state to encrypted local storage.
+  /// and persists state to local storage.
   ///
   /// Throws [InsufficientSharesException] if [quantity] exceeds held shares.
   /// Throws [ArgumentError] if [quantity] or [pricePaise] <= 0.

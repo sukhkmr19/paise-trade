@@ -95,7 +95,9 @@ void main() {
 
       // Tap submit buy order
       await tester.tap(find.text('CONFIRM BUY ORDER'));
-      await tester.pump();
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
 
       // Verify executed state in cubit
       expect(portfolioCubit.state.holdings.length, equals(1));

@@ -32,7 +32,8 @@ extension OrderJson on Order {
   static Order fromJson(Map<String, dynamic> json) => Order(
     id: json['id'] as String,
     symbol: json['symbol'] as String,
-    side: json['side'] == 'sell' ? OrderSide.sell : OrderSide.buy,
+    // Unknown side is corrupt data, not a silent "buy".
+    side: OrderSide.values.byName(json['side'] as String),
     quantity: json['quantity'] as int,
     pricePaise: json['pricePaise'] as int,
     timestamp: DateTime.parse(json['timestamp'] as String),

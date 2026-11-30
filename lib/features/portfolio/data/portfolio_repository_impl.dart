@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:trading_app/core/constants.dart';
 import 'package:trading_app/core/storage/local_store.dart';
 import 'package:trading_app/features/portfolio/domain/holding.dart';
 import 'package:trading_app/features/portfolio/domain/order.dart';
@@ -16,34 +19,84 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
   /// Creates a [PortfolioRepositoryImpl] with [localStore].
   PortfolioRepositoryImpl({required this.localStore});
 
-  /// Helper to fetch raw portfolio data JSON map from storage.
-  Future<Map<String, dynamic>> _getRawPortfolioData() async {
-    return await localStore.loadPortfolio();
+  /// Serialises mutations so two quick orders can never read the same
+  /// balance and overwrite each other (lost update).
+  Future<void>? _tail;
+  int _orderSeq = 0;
+
+  Future<T> _serial<T>(Future<T> Function() action) async {
+    final previous = _tail;
+    final done = Completer<void>();
+    _tail = done.future;
+    try {
+      if (previous != null) await previous;
+      return await action();
+    } finally {
+      done.complete();
+      if (identical(_tail, done.future)) _tail = null;
+    }
+  }
+
+  Future<Map<String, dynamic>> _getRawPortfolioData() =>
+      localStore.loadPortfolio();
+
+  /// Maps a JSON list, skipping (not crashing on) individually corrupt items.
+  static List<T> _parseList<T>(
+    Object? raw,
+    T Function(Map<String, dynamic>) parse,
+  ) {
+    if (raw is! List) return <T>[];
+    final out = <T>[];
+    for (final e in raw) {
+      try {
+        if (e is Map) out.add(parse(Map<String, dynamic>.from(e)));
+      } catch (_) {
+        // corrupt entry: skip it, keep the rest of the portfolio usable
+      }
+    }
+    return out;
+  }
+
+  /// One read + one decode for the whole snapshot.
+  Future<(Wallet, List<Holding>, List<Order>)> _snapshot() async {
+    final data = await _getRawPortfolioData();
+    return (
+      WalletJson.fromJson(data),
+      _parseList(data['holdings'], HoldingJson.fromJson),
+      _parseList(data['orders'], OrderJson.fromJson),
+    );
+  }
+
+  String _newOrderId(DateTime now) =>
+      '${now.microsecondsSinceEpoch}-${_orderSeq++}';
+
+  Future<void> _persist(
+    int balancePaise,
+    List<Holding> holdings,
+    List<Order> orders,
+  ) async {
+    final ok = await localStore.savePortfolio({
+      'balancePaise': balancePaise,
+      'holdings': holdings.map((h) => h.toJson()).toList(),
+      'orders': orders.map((o) => o.toJson()).toList(),
+    });
+    if (!ok) {
+      // Never confirm an order that was not saved.
+      throw StateError('Order could not be saved. Please try again.');
+    }
   }
 
   @override
-  Future<Wallet> getWallet() async {
-    final data = await _getRawPortfolioData();
-    return WalletJson.fromJson(data);
-  }
+  Future<Wallet> getWallet() async => (await _snapshot()).$1;
 
   @override
-  Future<List<Holding>> getHoldings() async {
-    final data = await _getRawPortfolioData();
-    final rawList = data['holdings'] as List<dynamic>? ?? [];
-    return rawList
-        .map((e) => HoldingJson.fromJson(Map<String, dynamic>.from(e as Map)))
-        .toList();
-  }
+  Future<List<Holding>> getHoldings() async => (await _snapshot()).$2;
 
   @override
   Future<List<Order>> getOrders() async {
-    final data = await _getRawPortfolioData();
-    final rawList = data['orders'] as List<dynamic>? ?? [];
-    final orders = rawList
-        .map((e) => OrderJson.fromJson(Map<String, dynamic>.from(e as Map)))
-        .toList();
-    // Sort chronological newest first
+    // New orders are inserted first, so this sort is ~O(n) on stored data;
+    // kept for data written by older versions (appended oldest-first).
+    final orders = (await _snapshot()).$3;
     orders.sort((a, b) => b.timestamp.compareTo(a.timestamp));
     return orders;
   }
@@ -53,160 +106,90 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
     required String symbol,
     required int quantity,
     required int pricePaise,
-  }) async {
-    if (quantity <= 0) {
-      throw ArgumentError('Quantity must be greater than 0');
-    }
-    if (pricePaise <= 0) {
-      throw ArgumentError('Price must be greater than 0');
-    }
-
-    final orderValuePaise = quantity * pricePaise;
-    final currentWallet = await getWallet();
-
-    if (orderValuePaise > currentWallet.balancePaise) {
+  }) => _serial(() async {
+    _checkArgs(quantity, pricePaise);
+    final (wallet, holdings, orders) = await _snapshot();
+    final value = quantity * pricePaise;
+    if (value > wallet.balancePaise) {
       throw InsufficientBalanceException(
-        availablePaise: currentWallet.balancePaise,
-        requiredPaise: orderValuePaise,
+        availablePaise: wallet.balancePaise,
+        requiredPaise: value,
       );
     }
-
-    final currentHoldings = await getHoldings();
-    final currentOrders = await getOrders();
-
-    // 1. Deduct wallet funds
-    final updatedWalletPaise = currentWallet.balancePaise - orderValuePaise;
-
-    // 2. Add/Update holding position
-    final holdingIndex = currentHoldings.indexWhere((h) => h.symbol == symbol);
-    final updatedHoldings = List<Holding>.from(currentHoldings);
-
-    if (holdingIndex >= 0) {
-      final existing = currentHoldings[holdingIndex];
-      updatedHoldings[holdingIndex] = Holding(
+    final updated = List<Holding>.from(holdings);
+    final i = updated.indexWhere((h) => h.symbol == symbol);
+    if (i >= 0) {
+      final h = updated[i];
+      updated[i] = Holding(
         symbol: symbol,
-        quantity: existing.quantity + quantity,
-        totalCostPaise: existing.totalCostPaise + orderValuePaise,
+        quantity: h.quantity + quantity,
+        totalCostPaise: h.totalCostPaise + value,
       );
     } else {
-      updatedHoldings.add(
-        Holding(
-          symbol: symbol,
-          quantity: quantity,
-          totalCostPaise: orderValuePaise,
-        ),
+      updated.add(
+        Holding(symbol: symbol, quantity: quantity, totalCostPaise: value),
       );
     }
-
-    // 3. Create order record
-    final newOrder = Order(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
-      symbol: symbol,
-      side: OrderSide.buy,
-      quantity: quantity,
-      pricePaise: pricePaise,
-      timestamp: DateTime.now(),
-    );
-
-    final updatedOrders = List<Order>.from(currentOrders)..add(newOrder);
-
-    // 4. Save ALL THREE atomically
-    final payload = {
-      'balancePaise': updatedWalletPaise,
-      'holdings': updatedHoldings.map((h) => h.toJson()).toList(),
-      'orders': updatedOrders.map((o) => o.toJson()).toList(),
-    };
-
-    await localStore.savePortfolio(payload);
-    return newOrder;
-  }
+    final order = _order(symbol, OrderSide.buy, quantity, pricePaise);
+    await _persist(wallet.balancePaise - value, updated, [order, ...orders]);
+    return order;
+  });
 
   @override
   Future<Order> placeSellOrder({
     required String symbol,
     required int quantity,
     required int pricePaise,
-  }) async {
-    if (quantity <= 0) {
-      throw ArgumentError('Quantity must be greater than 0');
-    }
-    if (pricePaise <= 0) {
-      throw ArgumentError('Price must be greater than 0');
-    }
-
-    final currentHoldings = await getHoldings();
-    final holdingIndex = currentHoldings.indexWhere((h) => h.symbol == symbol);
-
-    if (holdingIndex < 0) {
+  }) => _serial(() async {
+    _checkArgs(quantity, pricePaise);
+    final (wallet, holdings, orders) = await _snapshot();
+    final i = holdings.indexWhere((h) => h.symbol == symbol);
+    final held = i < 0 ? 0 : holdings[i].quantity;
+    if (i < 0 || quantity > held) {
       throw InsufficientSharesException(
-        availableShares: 0,
+        availableShares: held,
         requestedShares: quantity,
       );
     }
-
-    final existing = currentHoldings[holdingIndex];
-    if (quantity > existing.quantity) {
-      throw InsufficientSharesException(
-        availableShares: existing.quantity,
-        requestedShares: quantity,
-      );
-    }
-
-    final orderValuePaise = quantity * pricePaise;
-    final currentWallet = await getWallet();
-    final currentOrders = await getOrders();
-
-    // Calculate proportional cost removed
-    // Formula: (totalCost * quantity) ~/ heldQty
-    final removedCostPaise =
-        (existing.totalCostPaise * quantity) ~/ existing.quantity;
-
-    // 1. Credit wallet funds
-    final updatedWalletPaise = currentWallet.balancePaise + orderValuePaise;
-
-    // 2. Reduce/Remove holding position
-    final updatedHoldings = List<Holding>.from(currentHoldings);
-    final remainingQty = existing.quantity - quantity;
-
-    if (remainingQty == 0) {
-      updatedHoldings.removeAt(holdingIndex);
+    final h = holdings[i];
+    // Proportional cost removed: totalCost * q ~/ qty (documented rule).
+    final removedCost = (h.totalCostPaise * quantity) ~/ h.quantity;
+    final updated = List<Holding>.from(holdings);
+    if (h.quantity == quantity) {
+      updated.removeAt(i);
     } else {
-      updatedHoldings[holdingIndex] = Holding(
+      updated[i] = Holding(
         symbol: symbol,
-        quantity: remainingQty,
-        totalCostPaise: existing.totalCostPaise - removedCostPaise,
+        quantity: h.quantity - quantity,
+        totalCostPaise: h.totalCostPaise - removedCost,
       );
     }
+    final order = _order(symbol, OrderSide.sell, quantity, pricePaise);
+    await _persist(wallet.balancePaise + quantity * pricePaise, updated, [
+      order,
+      ...orders,
+    ]);
+    return order;
+  });
 
-    // 3. Create order record
-    final newOrder = Order(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+  static void _checkArgs(int quantity, int pricePaise) {
+    if (quantity <= 0) throw ArgumentError('Quantity must be greater than 0');
+    if (pricePaise <= 0) throw ArgumentError('Price must be greater than 0');
+  }
+
+  Order _order(String symbol, OrderSide side, int qty, int price) {
+    final now = DateTime.now();
+    return Order(
+      id: _newOrderId(now),
       symbol: symbol,
-      side: OrderSide.sell,
-      quantity: quantity,
-      pricePaise: pricePaise,
-      timestamp: DateTime.now(),
+      side: side,
+      quantity: qty,
+      pricePaise: price,
+      timestamp: now,
     );
-
-    final updatedOrders = List<Order>.from(currentOrders)..add(newOrder);
-
-    // 4. Save ALL THREE atomically
-    final payload = {
-      'balancePaise': updatedWalletPaise,
-      'holdings': updatedHoldings.map((h) => h.toJson()).toList(),
-      'orders': updatedOrders.map((o) => o.toJson()).toList(),
-    };
-
-    await localStore.savePortfolio(payload);
-    return newOrder;
   }
 
   @override
-  Future<void> clearPortfolio() async {
-    await localStore.savePortfolio({
-      'balancePaise': 100000000,
-      'holdings': [],
-      'orders': [],
-    });
-  }
+  Future<void> clearPortfolio() =>
+      _serial(() => _persist(AppConstants.startingWalletBalancePaise, [], []));
 }

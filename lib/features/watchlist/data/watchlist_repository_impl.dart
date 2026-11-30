@@ -33,12 +33,15 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
 
     if (data.containsKey('watchlists') && data['watchlists'] is List) {
       final list = data['watchlists'] as List<dynamic>;
-      loaded = list
-          .map(
-            (item) =>
-                WatchlistJson.fromJson(Map<String, dynamic>.from(item as Map)),
-          )
-          .toList();
+      for (final item in list) {
+        try {
+          if (item is Map) {
+            loaded.add(WatchlistJson.fromJson(Map<String, dynamic>.from(item)));
+          }
+        } catch (_) {
+          // skip a corrupt entry instead of losing every watchlist
+        }
+      }
     } else if (data.isNotEmpty) {
       // Migrate legacy map structure: Map<String, List<String>>
       data.forEach((key, value) {
