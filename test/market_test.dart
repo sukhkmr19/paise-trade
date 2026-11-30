@@ -17,7 +17,6 @@ void main() {
   late PriceFeed feed;
 
   setUp(() {
-    PriceFeed.instance.pause();
     feed = PriceFeed.custom(ticksPerSecPerStock: 2, autoStart: false);
   });
 
@@ -28,10 +27,8 @@ void main() {
   Widget wrapWithLocalizations(Widget child) {
     return MultiRepositoryProvider(
       providers: [
-        RepositoryProvider<MarketFeed>.value(value: PriceFeed.instance),
-        RepositoryProvider<FeedSimulationControls>.value(
-          value: PriceFeed.instance,
-        ),
+        RepositoryProvider<MarketFeed>.value(value: feed),
+        RepositoryProvider<FeedSimulationControls>.value(value: feed),
       ],
       child: MaterialApp(
         locale: const Locale('en'),
@@ -171,15 +168,15 @@ void main() {
         await tester.drag(slider, const Offset(200, 0));
         await tester.pumpAndSettle();
 
-        expect(PriceFeed.instance.ticksPerSecPerStock, greaterThan(1));
-        PriceFeed.instance.pause();
+        expect(feed.ticksPerSecPerStock, greaterThan(1));
+        feed.pause();
       },
     );
 
     testWidgets('Reset feed button resets quotes to seed prices', (
       tester,
     ) async {
-      PriceFeed.instance.updateQuote(
+      feed.updateQuote(
         const Quote(
           symbol: 'TCS',
           ltpPaise: 500000,
@@ -188,7 +185,7 @@ void main() {
           dir: 1,
         ),
       );
-      expect(PriceFeed.instance.latest('TCS').ltpPaise, equals(500000));
+      expect(feed.latest('TCS').ltpPaise, equals(500000));
 
       await tester.pumpWidget(wrapWithLocalizations(const DebugSheet()));
       await tester.pumpAndSettle();
@@ -196,8 +193,8 @@ void main() {
       await tester.tap(find.text('Reset Feed (Restore Seed Prices)'));
       await tester.pumpAndSettle();
 
-      expect(PriceFeed.instance.latest('TCS').ltpPaise, equals(412050));
-      PriceFeed.instance.pause();
+      expect(feed.latest('TCS').ltpPaise, equals(412050));
+      feed.pause();
     });
   });
 }

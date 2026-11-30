@@ -14,7 +14,9 @@ void main() {
   testWidgets(
     'App renders ApexTrader and navigates to Watchlists & Portfolio',
     (WidgetTester tester) async {
-      PriceFeed.instance.pause();
+      final feed = PriceFeed.custom();
+
+      addTearDown(feed.dispose);
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
       final localStore = LocalStore(prefs: prefs);
@@ -23,8 +25,8 @@ void main() {
 
       await tester.pumpWidget(
         MyApp(
-          marketFeed: PriceFeed.instance,
-          feedControls: PriceFeed.instance,
+          marketFeed: feed,
+          feedControls: feed,
           watchlistRepository: watchlistRepo,
           portfolioRepository: portfolioRepo,
         ),

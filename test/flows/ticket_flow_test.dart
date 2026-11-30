@@ -11,13 +11,15 @@ void main() {
   testWidgets('Tapping a market row opens the Buy/Sell ticket for that stock', (
     tester,
   ) async {
-    PriceFeed.instance.pause();
+    final feed = PriceFeed.custom();
+
+    addTearDown(feed.dispose);
     SharedPreferences.setMockInitialValues({});
     final store = LocalStore(prefs: await SharedPreferences.getInstance());
     await tester.pumpWidget(
       MyApp(
-        marketFeed: PriceFeed.instance,
-        feedControls: PriceFeed.instance,
+        marketFeed: feed,
+        feedControls: feed,
         watchlistRepository: WatchlistRepositoryImpl(localStore: store),
         portfolioRepository: PortfolioRepositoryImpl(localStore: store),
       ),
@@ -34,15 +36,16 @@ void main() {
   testWidgets('Buy from ticket -> confirmation -> holding appears', (
     tester,
   ) async {
-    PriceFeed.instance.pause();
-    PriceFeed.instance.reset();
+    final feed = PriceFeed.custom();
+
+    addTearDown(feed.dispose);
     SharedPreferences.setMockInitialValues({});
     final store = LocalStore(prefs: await SharedPreferences.getInstance());
     final portfolioRepo = PortfolioRepositoryImpl(localStore: store);
     await tester.pumpWidget(
       MyApp(
-        marketFeed: PriceFeed.instance,
-        feedControls: PriceFeed.instance,
+        marketFeed: feed,
+        feedControls: feed,
         watchlistRepository: WatchlistRepositoryImpl(localStore: store),
         portfolioRepository: portfolioRepo,
       ),

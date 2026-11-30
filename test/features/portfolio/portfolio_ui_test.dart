@@ -20,8 +20,11 @@ void main() {
   late PortfolioRepositoryImpl repository;
   late PortfolioCubit portfolioCubit;
 
+  late PriceFeed feed;
+  tearDown(() => feed.dispose());
+
   setUp(() async {
-    PriceFeed.instance.pause();
+    feed = PriceFeed.custom();
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     localStore = LocalStore(prefs: prefs);
@@ -36,10 +39,8 @@ void main() {
   Widget createWidgetUnderTest(Widget child) {
     return MultiRepositoryProvider(
       providers: [
-        RepositoryProvider<MarketFeed>.value(value: PriceFeed.instance),
-        RepositoryProvider<FeedSimulationControls>.value(
-          value: PriceFeed.instance,
-        ),
+        RepositoryProvider<MarketFeed>.value(value: feed),
+        RepositoryProvider<FeedSimulationControls>.value(value: feed),
       ],
       child: MaterialApp(
         locale: const Locale('en'),

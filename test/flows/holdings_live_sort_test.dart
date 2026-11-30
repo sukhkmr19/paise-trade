@@ -11,9 +11,8 @@ void main() {
   testWidgets(
     'Holdings sorted by P&L reorder live when a row crosses loss->gain',
     (tester) async {
-      final feed = PriceFeed.instance
-        ..pause()
-        ..reset();
+      final feed = PriceFeed.custom();
+      addTearDown(feed.dispose);
       SharedPreferences.setMockInitialValues({});
       final store = LocalStore(prefs: await SharedPreferences.getInstance());
       final repo = PortfolioRepositoryImpl(localStore: store);

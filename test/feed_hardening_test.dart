@@ -118,4 +118,25 @@ void main() {
       }
     });
   });
+
+  testWidgets('#80 feed pauses in background and resumes in foreground', (
+    tester,
+  ) async {
+    final feed = PriceFeed.custom(autoStart: true);
+    addTearDown(feed.dispose);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    expect(feed.isRunning, isFalse);
+    final before = feed.ticksGenerated;
+    await tester.pump(const Duration(seconds: 1));
+    expect(feed.ticksGenerated, before, reason: 'no ticks while backgrounded');
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    expect(feed.isRunning, isTrue);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(feed.ticksGenerated, greaterThan(before));
+  });
 }
