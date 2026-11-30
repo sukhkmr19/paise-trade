@@ -2,15 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:trading_app/core/constants.dart';
-import 'package:trading_app/core/l10n/app_localizations.dart';
+import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/core/money.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/app_badge.dart';
 import 'package:trading_app/core/widgets/app_card.dart';
 import 'package:trading_app/core/widgets/app_empty_state.dart';
-import 'package:trading_app/features/portfolio/models/order_model.dart';
-import 'package:trading_app/features/portfolio/presentation/portfolio_cubits.dart';
+import 'package:trading_app/features/portfolio/domain/order.dart';
+import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
 
 /// Chronological order execution history log page.
 /// Uses common design tokens and reusable widgets ([AppCard], [AppBadge], [AppEmptyState]).
@@ -59,7 +59,7 @@ class OrdersPage extends StatelessWidget {
 }
 
 class _OrderTile extends StatelessWidget {
-  final OrderModel order;
+  final Order order;
 
   const _OrderTile({required this.order});
 

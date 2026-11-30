@@ -1,9 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:trading_app/data/storage/local_store.dart';
-import 'package:trading_app/features/portfolio/data/portfolio_repository.dart';
-import 'package:trading_app/features/portfolio/models/order_model.dart';
-import 'package:trading_app/features/portfolio/presentation/portfolio_cubits.dart';
+import 'package:trading_app/core/storage/local_store.dart';
+import 'package:trading_app/features/portfolio/data/portfolio_repository_impl.dart';
+import 'package:trading_app/features/portfolio/domain/order.dart';
+import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
+import 'package:trading_app/features/trading/presentation/ticket_cubit.dart';
 
 void main() {
   late LocalStore localStore;

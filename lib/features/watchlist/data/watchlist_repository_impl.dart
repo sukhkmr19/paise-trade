@@ -1,30 +1,21 @@
-import 'package:trading_app/data/storage/local_store.dart';
-import 'package:trading_app/features/watchlist/models/watchlist_model.dart';
-
-abstract class WatchlistRepository {
-  Future<List<WatchlistModel>> getWatchlists();
-  Future<void> saveWatchlists(List<WatchlistModel> watchlists);
-  Future<List<WatchlistModel>> addWatchlist(String name);
-  Future<List<WatchlistModel>> renameWatchlist(String id, String newName);
-  Future<List<WatchlistModel>> deleteWatchlist(String id);
-  Future<List<WatchlistModel>> addStock(String watchlistId, String symbol);
-  Future<List<WatchlistModel>> removeStock(String watchlistId, String symbol);
-  Future<List<WatchlistModel>> reorderStocks(String watchlistId, int oldIndex, int newIndex);
-}
+import 'package:trading_app/core/storage/local_store.dart';
+import 'package:trading_app/features/watchlist/domain/watchlist.dart';
+import 'package:trading_app/features/watchlist/domain/watchlist_repository.dart';
+import 'package:trading_app/features/watchlist/data/watchlist_json.dart';
 
 class WatchlistRepositoryImpl implements WatchlistRepository {
   final LocalStore localStore;
-  List<WatchlistModel>? _cachedWatchlists;
+  List<Watchlist>? _cachedWatchlists;
 
   WatchlistRepositoryImpl({required this.localStore});
 
-  static List<WatchlistModel> get defaultWatchlists => [
-        const WatchlistModel(
+  static List<Watchlist> get defaultWatchlists => [
+        const Watchlist(
           id: 'w_main',
           name: 'Main Watchlist',
           symbols: ['RELIANCE', 'TCS', 'INFY', 'HDFCBANK'],
         ),
-        const WatchlistModel(
+        const Watchlist(
           id: 'w_banking',
           name: 'Banking',
           symbols: ['HDFCBANK', 'ICICIBANK', 'SBIN', 'AXISBANK'],
@@ -32,18 +23,18 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
       ];
 
   @override
-  Future<List<WatchlistModel>> getWatchlists() async {
+  Future<List<Watchlist>> getWatchlists() async {
     if (_cachedWatchlists != null) {
       return List.unmodifiable(_cachedWatchlists!);
     }
 
     final data = await localStore.loadWatchlists(fallback: {});
-    List<WatchlistModel> loaded = [];
+    List<Watchlist> loaded = [];
 
     if (data.containsKey('watchlists') && data['watchlists'] is List) {
       final list = data['watchlists'] as List<dynamic>;
       loaded = list
-          .map((item) => WatchlistModel.fromJson(Map<String, dynamic>.from(item as Map)))
+          .map((item) => WatchlistJson.fromJson(Map<String, dynamic>.from(item as Map)))
           .toList();
     } else if (data.isNotEmpty) {
       // Migrate legacy map structure: Map<String, List<String>>
@@ -51,7 +42,7 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
         if (value is List) {
           final symbols = value.map((e) => e.toString()).toList();
           loaded.add(
-            WatchlistModel(
+            Watchlist(
               id: 'w_${key.toLowerCase().replaceAll(RegExp(r'\s+'), '_')}',
               name: key,
               symbols: symbols,
@@ -72,7 +63,7 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
   }
 
   @override
-  Future<void> saveWatchlists(List<WatchlistModel> watchlists) async {
+  Future<void> saveWatchlists(List<Watchlist> watchlists) async {
     _cachedWatchlists = List.from(watchlists);
     final payload = {
       'watchlists': watchlists.map((w) => w.toJson()).toList(),
@@ -81,10 +72,10 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
   }
 
   @override
-  Future<List<WatchlistModel>> addWatchlist(String name) async {
-    final current = List<WatchlistModel>.from(_cachedWatchlists ?? await getWatchlists());
+  Future<List<Watchlist>> addWatchlist(String name) async {
+    final current = List<Watchlist>.from(_cachedWatchlists ?? await getWatchlists());
     final newId = 'w_${DateTime.now().millisecondsSinceEpoch}';
-    final newWatchlist = WatchlistModel(
+    final newWatchlist = Watchlist(
       id: newId,
       name: name.trim(),
       symbols: const [],
@@ -95,8 +86,8 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
   }
 
   @override
-  Future<List<WatchlistModel>> renameWatchlist(String id, String newName) async {
-    final current = List<WatchlistModel>.from(_cachedWatchlists ?? await getWatchlists());
+  Future<List<Watchlist>> renameWatchlist(String id, String newName) async {
+    final current = List<Watchlist>.from(_cachedWatchlists ?? await getWatchlists());
     final index = current.indexWhere((w) => w.id == id);
     if (index != -1) {
       current[index] = current[index].copyWith(name: newName.trim());
@@ -106,8 +97,8 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
   }
 
   @override
-  Future<List<WatchlistModel>> deleteWatchlist(String id) async {
-    final current = List<WatchlistModel>.from(_cachedWatchlists ?? await getWatchlists());
+  Future<List<Watchlist>> deleteWatchlist(String id) async {
+    final current = List<Watchlist>.from(_cachedWatchlists ?? await getWatchlists());
     current.removeWhere((w) => w.id == id);
     if (current.isEmpty) {
       current.addAll(defaultWatchlists);
@@ -117,8 +108,8 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
   }
 
   @override
-  Future<List<WatchlistModel>> addStock(String watchlistId, String symbol) async {
-    final current = List<WatchlistModel>.from(_cachedWatchlists ?? await getWatchlists());
+  Future<List<Watchlist>> addStock(String watchlistId, String symbol) async {
+    final current = List<Watchlist>.from(_cachedWatchlists ?? await getWatchlists());
     final index = current.indexWhere((w) => w.id == watchlistId);
     if (index != -1) {
       final watchlist = current[index];
@@ -132,8 +123,8 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
   }
 
   @override
-  Future<List<WatchlistModel>> removeStock(String watchlistId, String symbol) async {
-    final current = List<WatchlistModel>.from(_cachedWatchlists ?? await getWatchlists());
+  Future<List<Watchlist>> removeStock(String watchlistId, String symbol) async {
+    final current = List<Watchlist>.from(_cachedWatchlists ?? await getWatchlists());
     final index = current.indexWhere((w) => w.id == watchlistId);
     if (index != -1) {
       final watchlist = current[index];
@@ -145,9 +136,9 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
   }
 
   @override
-  Future<List<WatchlistModel>> reorderStocks(
+  Future<List<Watchlist>> reorderStocks(
       String watchlistId, int oldIndex, int newIndex) async {
-    final current = List<WatchlistModel>.from(_cachedWatchlists ?? await getWatchlists());
+    final current = List<Watchlist>.from(_cachedWatchlists ?? await getWatchlists());
     final index = current.indexWhere((w) => w.id == watchlistId);
     if (index == -1) return current;
 

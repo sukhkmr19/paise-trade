@@ -47,30 +47,6 @@ class Quote extends Equatable {
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'symbol': symbol,
-      'ltpPaise': ltpPaise,
-      'prevClosePaise': prevClosePaise,
-      'seq': seq,
-      'dir': dir,
-      'highPaise': effectiveHigh,
-      'lowPaise': effectiveLow,
-    };
-  }
-
-  factory Quote.fromJson(Map<String, dynamic> json) {
-    return Quote(
-      symbol: json['symbol'] as String,
-      ltpPaise: json['ltpPaise'] as int,
-      prevClosePaise: json['prevClosePaise'] as int,
-      seq: json['seq'] as int,
-      dir: (json['dir'] as int?) ?? 0,
-      highPaise: json['highPaise'] as int?,
-      lowPaise: json['lowPaise'] as int?,
-    );
-  }
-
   @override
   List<Object?> get props => [
         symbol,

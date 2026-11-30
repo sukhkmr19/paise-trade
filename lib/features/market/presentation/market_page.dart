@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/core/constants.dart';
-import 'package:trading_app/core/l10n/app_localizations.dart';
+import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/app_badge.dart';

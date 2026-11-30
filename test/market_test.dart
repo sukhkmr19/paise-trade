@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:trading_app/core/l10n/app_localizations.dart';
-import 'package:trading_app/data/feed/price_feed.dart';
-import 'package:trading_app/data/feed/quote.dart';
+import 'package:trading_app/core/l10n/l10n_extension.dart';
+import 'package:trading_app/features/market/data/mock_price_feed.dart';
+import 'package:trading_app/features/market/domain/quote.dart';
 import 'package:trading_app/features/market/presentation/debug_sheet.dart';
 import 'package:trading_app/features/market/presentation/flash_cell.dart';
 import 'package:trading_app/features/market/presentation/market_page.dart';

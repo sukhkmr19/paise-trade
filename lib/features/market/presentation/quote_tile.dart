@@ -4,8 +4,8 @@ import 'package:trading_app/core/money.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/app_card.dart';
-import 'package:trading_app/data/feed/price_feed.dart';
-import 'package:trading_app/data/feed/quote.dart';
+import 'package:trading_app/features/market/data/mock_price_feed.dart';
+import 'package:trading_app/features/market/domain/quote.dart';
 import 'package:trading_app/features/market/presentation/flash_cell.dart';
 
 /// Represents a stock row tile in the Market Overview screen.

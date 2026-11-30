@@ -1,11 +1,11 @@
 import 'package:equatable/equatable.dart';
-import 'package:trading_app/features/watchlist/models/watchlist_model.dart';
+import 'package:trading_app/features/watchlist/domain/watchlist.dart';
 
 enum WatchlistStatus { initial, loading, loaded, error }
 
 class WatchlistState extends Equatable {
   final WatchlistStatus status;
-  final List<WatchlistModel> watchlists;
+  final List<Watchlist> watchlists;
   final String? activeWatchlistId;
   final String? errorMessage;
   final String? nameError;
@@ -18,7 +18,7 @@ class WatchlistState extends Equatable {
     this.nameError,
   });
 
-  WatchlistModel? get activeWatchlist {
+  Watchlist? get activeWatchlist {
     if (watchlists.isEmpty) return null;
     if (activeWatchlistId != null) {
       for (final w in watchlists) {
@@ -30,7 +30,7 @@ class WatchlistState extends Equatable {
 
   WatchlistState copyWith({
     WatchlistStatus? status,
-    List<WatchlistModel>? watchlists,
+    List<Watchlist>? watchlists,
     String? activeWatchlistId,
     String? errorMessage,
     String? nameError,

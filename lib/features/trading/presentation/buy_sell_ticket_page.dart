@@ -2,16 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:trading_app/core/constants.dart';
-import 'package:trading_app/core/l10n/app_localizations.dart';
+import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/core/money.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/app_button.dart';
 import 'package:trading_app/core/widgets/app_text_field.dart';
-import 'package:trading_app/data/feed/price_feed.dart';
-import 'package:trading_app/data/feed/quote.dart';
-import 'package:trading_app/features/portfolio/models/order_model.dart';
-import 'package:trading_app/features/portfolio/presentation/portfolio_cubits.dart';
+import 'package:trading_app/features/market/data/mock_price_feed.dart';
+import 'package:trading_app/features/market/domain/quote.dart';
+import 'package:trading_app/features/portfolio/domain/order.dart';
+import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
 import 'package:trading_app/features/trading/presentation/order_confirmation_page.dart';
 
 /// Interactive Buy/Sell Order Ticket Modal Sheet/Page.
@@ -25,11 +25,11 @@ class BuySellTicketPage extends StatefulWidget {
   });
 
   /// Displays the ticket as a Draggable Scrollable Modal Bottom Sheet.
-  static Future<OrderModel?> showAsModalSheet(
+  static Future<Order?> showAsModalSheet(
     BuildContext context, {
     required String symbol,
   }) {
-    return showModalBottomSheet<OrderModel>(
+    return showModalBottomSheet<Order>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

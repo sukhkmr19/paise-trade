@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:trading_app/data/feed/quote.dart';
+import 'package:trading_app/features/market/domain/quote.dart';
 
 /// Animated widget that flashes its background color briefly when a quote updates.
 ///

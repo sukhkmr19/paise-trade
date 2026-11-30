@@ -13,7 +13,7 @@ enum OrderSide {
 ///
 /// Contains immutable details of the trade including unique [id], target stock [symbol],
 /// execution [side], share [quantity], execution [pricePaise], and [timestamp].
-class OrderModel extends Equatable {
+class Order extends Equatable {
   /// Unique identifier for the order (e.g. timestamp or UUID).
   final String id;
 
@@ -32,8 +32,8 @@ class OrderModel extends Equatable {
   /// Timestamp when the order was executed.
   final DateTime timestamp;
 
-  /// Creates an immutable [OrderModel] record.
-  const OrderModel({
+  /// Creates an immutable [Order] record.
+  const Order({
     required this.id,
     required this.symbol,
     required this.side,
@@ -46,30 +46,6 @@ class OrderModel extends Equatable {
   ///
   /// Formula: `quantity * pricePaise`.
   int get totalValuePaise => quantity * pricePaise;
-
-  /// Serializes this [OrderModel] into a JSON map.
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'symbol': symbol,
-      'side': side.name,
-      'quantity': quantity,
-      'pricePaise': pricePaise,
-      'timestamp': timestamp.toIso8601String(),
-    };
-  }
-
-  /// Deserializes an [OrderModel] from a JSON map.
-  factory OrderModel.fromJson(Map<String, dynamic> json) {
-    return OrderModel(
-      id: json['id'] as String,
-      symbol: json['symbol'] as String,
-      side: json['side'] == 'sell' ? OrderSide.sell : OrderSide.buy,
-      quantity: json['quantity'] as int,
-      pricePaise: json['pricePaise'] as int,
-      timestamp: DateTime.parse(json['timestamp'] as String),
-    );
-  }
 
   @override
   List<Object?> get props => [

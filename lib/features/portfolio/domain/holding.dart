@@ -7,7 +7,7 @@ import 'package:equatable/equatable.dart';
 ///
 /// All monetary values are maintained in integer paise to avoid double floating-point
 /// precision errors in financial calculations.
-class HoldingModel extends Equatable {
+class Holding extends Equatable {
   /// The unique stock symbol ticker (e.g. "RELIANCE", "TCS").
   final String symbol;
 
@@ -17,8 +17,8 @@ class HoldingModel extends Equatable {
   /// Total cost paid for acquiring [quantity] shares in integer paise.
   final int totalCostPaise;
 
-  /// Creates a immutable [HoldingModel] instance.
-  const HoldingModel({
+  /// Creates a immutable [Holding] instance.
+  const Holding({
     required this.symbol,
     required this.quantity,
     required this.totalCostPaise,
@@ -51,34 +51,16 @@ class HoldingModel extends Equatable {
     return (unrealizedPnLPaise(ltpPaise) * 100.0) / totalCostPaise;
   }
 
-  /// Creates a copy of this [HoldingModel] with updated field values.
-  HoldingModel copyWith({
+  /// Creates a copy of this [Holding] with updated field values.
+  Holding copyWith({
     String? symbol,
     int? quantity,
     int? totalCostPaise,
   }) {
-    return HoldingModel(
+    return Holding(
       symbol: symbol ?? this.symbol,
       quantity: quantity ?? this.quantity,
       totalCostPaise: totalCostPaise ?? this.totalCostPaise,
-    );
-  }
-
-  /// Serializes this [HoldingModel] into a JSON map.
-  Map<String, dynamic> toJson() {
-    return {
-      'symbol': symbol,
-      'quantity': quantity,
-      'totalCostPaise': totalCostPaise,
-    };
-  }
-
-  /// Deserializes a [HoldingModel] from a JSON map.
-  factory HoldingModel.fromJson(Map<String, dynamic> json) {
-    return HoldingModel(
-      symbol: json['symbol'] as String,
-      quantity: json['quantity'] as int,
-      totalCostPaise: json['totalCostPaise'] as int,
     );
   }
 

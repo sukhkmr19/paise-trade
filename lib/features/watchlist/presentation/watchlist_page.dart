@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:trading_app/core/constants.dart';
-import 'package:trading_app/core/l10n/app_localizations.dart';
+import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/core/money.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/app_card.dart';
 import 'package:trading_app/core/widgets/app_empty_state.dart';
-import 'package:trading_app/data/feed/price_feed.dart';
-import 'package:trading_app/data/feed/quote.dart';
+import 'package:trading_app/features/market/data/mock_price_feed.dart';
+import 'package:trading_app/features/market/domain/quote.dart';
 import 'package:trading_app/features/watchlist/presentation/stock_picker_sheet.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_cubit.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_state.dart';

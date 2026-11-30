@@ -1,19 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:trading_app/core/constants.dart';
-import 'package:trading_app/core/l10n/app_localizations.dart';
+import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/core/money.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/app_badge.dart';
 import 'package:trading_app/core/widgets/app_button.dart';
 import 'package:trading_app/core/widgets/app_card.dart';
-import 'package:trading_app/features/portfolio/models/order_model.dart';
+import 'package:trading_app/features/portfolio/domain/order.dart';
 
 /// Screen displaying the order execution receipt confirmation.
 /// Uses common design tokens and reusable widgets ([AppCard], [AppBadge], [AppButton]).
 class OrderConfirmationPage extends StatelessWidget {
-  final OrderModel order;
+  final Order order;
   final int updatedWalletBalancePaise;
 
   const OrderConfirmationPage({

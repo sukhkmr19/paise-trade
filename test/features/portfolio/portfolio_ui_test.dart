@@ -3,14 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:trading_app/core/l10n/app_localizations.dart';
-import 'package:trading_app/data/feed/price_feed.dart';
-import 'package:trading_app/data/storage/local_store.dart';
-import 'package:trading_app/features/portfolio/data/portfolio_repository.dart';
-import 'package:trading_app/features/portfolio/models/order_model.dart';
+import 'package:trading_app/core/l10n/l10n_extension.dart';
+import 'package:trading_app/features/market/data/mock_price_feed.dart';
+import 'package:trading_app/core/storage/local_store.dart';
+import 'package:trading_app/features/portfolio/data/portfolio_repository_impl.dart';
+import 'package:trading_app/features/portfolio/domain/order.dart';
 import 'package:trading_app/features/portfolio/presentation/holdings_page.dart';
 import 'package:trading_app/features/portfolio/presentation/orders_page.dart';
-import 'package:trading_app/features/portfolio/presentation/portfolio_cubits.dart';
+import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
 import 'package:trading_app/features/trading/presentation/buy_sell_ticket_page.dart';
 
 class TestSecureStorage extends FlutterSecureStorage {

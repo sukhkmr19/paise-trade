@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:trading_app/features/watchlist/data/watchlist_repository.dart';
+import 'package:trading_app/features/watchlist/domain/watchlist_repository.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_state.dart';
 
 class WatchlistCubit extends Cubit<WatchlistState> {

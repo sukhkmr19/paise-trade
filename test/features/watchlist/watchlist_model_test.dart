@@ -1,10 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:trading_app/features/watchlist/models/watchlist_model.dart';
+import 'package:trading_app/features/watchlist/domain/watchlist.dart';
+import 'package:trading_app/features/watchlist/data/watchlist_json.dart';
 
 void main() {
-  group('WatchlistModel Tests', () {
+  group('Watchlist Tests', () {
     test('toJson and fromJson work correctly', () {
-      const model = WatchlistModel(
+      const model = Watchlist(
         id: 'w_1',
         name: 'Tech Stocks',
         symbols: ['TCS', 'INFY'],
@@ -15,12 +16,12 @@ void main() {
       expect(json['name'], equals('Tech Stocks'));
       expect(json['symbols'], equals(['TCS', 'INFY']));
 
-      final restored = WatchlistModel.fromJson(json);
+      final restored = WatchlistJson.fromJson(json);
       expect(restored, equals(model));
     });
 
     test('copyWith updates fields correctly', () {
-      const model = WatchlistModel(
+      const model = Watchlist(
         id: 'w_1',
         name: 'Tech Stocks',
         symbols: ['TCS'],

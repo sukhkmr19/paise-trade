@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:trading_app/core/l10n/app_localizations.dart';
-import 'package:trading_app/features/navigation/presentation/main_navigation_screen.dart';
-import 'package:trading_app/features/portfolio/data/portfolio_repository.dart';
-import 'package:trading_app/features/portfolio/presentation/portfolio_cubits.dart';
-import 'package:trading_app/features/watchlist/data/watchlist_repository.dart';
+import 'package:trading_app/core/l10n/l10n_extension.dart';
+import 'package:trading_app/app/main_navigation_screen.dart';
+import 'package:trading_app/features/portfolio/domain/portfolio_repository.dart';
+import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
+import 'package:trading_app/features/watchlist/domain/watchlist_repository.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_cubit.dart';
 
 /// [MyApp] serves as the Root Application Widget for **ApexTrader** adhering to the Single Responsibility Principle (SRP).

@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:trading_app/app.dart';
-import 'package:trading_app/data/feed/price_feed.dart';
-import 'package:trading_app/data/storage/local_store.dart';
-import 'package:trading_app/features/portfolio/data/portfolio_repository.dart';
-import 'package:trading_app/features/watchlist/data/watchlist_repository.dart';
+import 'package:trading_app/app/app.dart';
+import 'package:trading_app/features/market/data/mock_price_feed.dart';
+import 'package:trading_app/core/storage/local_store.dart';
+import 'package:trading_app/features/portfolio/data/portfolio_repository_impl.dart';
+import 'package:trading_app/features/watchlist/data/watchlist_repository_impl.dart';
 
 /// App Entrypoint adhering strictly to the Single Responsibility Principle (SRP).
 ///

@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:trading_app/core/l10n/app_localizations.dart';
+import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/core/money.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/app_card.dart';
 import 'package:trading_app/core/widgets/app_empty_state.dart';
-import 'package:trading_app/data/feed/price_feed.dart';
-import 'package:trading_app/data/feed/quote.dart';
-import 'package:trading_app/features/portfolio/models/holding_model.dart';
+import 'package:trading_app/features/market/data/mock_price_feed.dart';
+import 'package:trading_app/features/market/domain/quote.dart';
+import 'package:trading_app/features/portfolio/domain/holding.dart';
 import 'package:trading_app/features/portfolio/presentation/aggregate_summary_card.dart';
-import 'package:trading_app/features/portfolio/presentation/portfolio_cubits.dart';
+import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
 import 'package:trading_app/features/trading/presentation/buy_sell_ticket_page.dart';
 
 /// Screen displaying the user's active stock portfolio positions and overall P&L.
@@ -176,7 +176,7 @@ class HoldingsPage extends StatelessWidget {
 
 /// Single holding position list row displaying live values and P&L.
 class _HoldingRowTile extends StatelessWidget {
-  final HoldingModel holding;
+  final Holding holding;
   final VoidCallback onTap;
 
   const _HoldingRowTile({

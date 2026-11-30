@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:trading_app/core/constants.dart';
-import 'package:trading_app/data/feed/quote.dart';
+import 'package:trading_app/features/market/domain/quote.dart';
 
 class PriceFeed with WidgetsBindingObserver {
   static PriceFeed? _instance;

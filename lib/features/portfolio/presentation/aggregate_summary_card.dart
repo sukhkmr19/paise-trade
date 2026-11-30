@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:trading_app/core/l10n/app_localizations.dart';
+import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/core/money.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
-import 'package:trading_app/data/feed/price_feed.dart';
-import 'package:trading_app/features/portfolio/models/holding_model.dart';
+import 'package:trading_app/features/market/data/mock_price_feed.dart';
+import 'package:trading_app/features/portfolio/domain/holding.dart';
 
 /// Card widget displaying aggregate portfolio performance summary metrics.
 ///
 /// Computes and displays:
-/// - **Total Invested**: Sum of [HoldingModel.totalCostPaise] across all holdings.
+/// - **Total Invested**: Sum of [Holding.totalCostPaise] across all holdings.
 /// - **Current Portfolio Value**: Sum of `holding.currentValuePaise(live LTP)`.
 /// - **Total P&L (₹)**: `Current Portfolio Value - Total Invested`.
 /// - **Total P&L (%)**: `(Total P&L / Total Invested) * 100`.
@@ -18,7 +18,7 @@ import 'package:trading_app/features/portfolio/models/holding_model.dart';
 /// equality with the sum of individual row positions at all times.
 class AggregateSummaryCard extends StatelessWidget {
   /// List of current portfolio stock holdings.
-  final List<HoldingModel> holdings;
+  final List<Holding> holdings;
 
   /// Creates an [AggregateSummaryCard] with [holdings].
   const AggregateSummaryCard({

@@ -1,13 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:trading_app/features/portfolio/models/holding_model.dart';
-import 'package:trading_app/features/portfolio/models/order_model.dart';
-import 'package:trading_app/features/portfolio/models/wallet_model.dart';
+import 'package:trading_app/features/portfolio/domain/holding.dart';
+import 'package:trading_app/features/portfolio/domain/order.dart';
+import 'package:trading_app/features/portfolio/domain/wallet.dart';
+import 'package:trading_app/features/portfolio/data/portfolio_json.dart';
 
 void main() {
-  group('HoldingModel Tests', () {
+  group('Holding Tests', () {
     test('Calculates avgCostPaise, currentValuePaise, and unrealizedPnL accurately', () {
       // 10 shares @ ₹2,945.35 = 2,945,350 paise
-      const holding = HoldingModel(
+      const holding = Holding(
         symbol: 'RELIANCE',
         quantity: 10,
         totalCostPaise: 2945350,
@@ -25,24 +26,24 @@ void main() {
       );
     });
 
-    test('HoldingModel JSON serialization & deserialization', () {
-      const holding = HoldingModel(
+    test('Holding JSON serialization & deserialization', () {
+      const holding = Holding(
         symbol: 'TCS',
         quantity: 5,
         totalCostPaise: 2000000,
       );
 
       final json = holding.toJson();
-      final decoded = HoldingModel.fromJson(json);
+      final decoded = HoldingJson.fromJson(json);
 
       expect(decoded, equals(holding));
     });
   });
 
-  group('OrderModel Tests', () {
+  group('Order Tests', () {
     test('Calculates totalValuePaise and handles JSON serialization', () {
       final now = DateTime.now();
-      final order = OrderModel(
+      final order = Order(
         id: 'ord_123',
         symbol: 'INFY',
         side: OrderSide.buy,
@@ -54,7 +55,7 @@ void main() {
       expect(order.totalValuePaise, equals(3600000)); // ₹36,000.00
 
       final json = order.toJson();
-      final decoded = OrderModel.fromJson(json);
+      final decoded = OrderJson.fromJson(json);
 
       expect(decoded.id, equals(order.id));
       expect(decoded.symbol, equals(order.symbol));
@@ -65,13 +66,13 @@ void main() {
     });
   });
 
-  group('WalletModel Tests', () {
+  group('Wallet Tests', () {
     test('Default balance is ₹10,00,000.00 (100,000,000 paise)', () {
-      const wallet = WalletModel();
+      const wallet = Wallet();
       expect(wallet.balancePaise, equals(100000000));
 
       final json = wallet.toJson();
-      final decoded = WalletModel.fromJson(json);
+      final decoded = WalletJson.fromJson(json);
       expect(decoded, equals(wallet));
     });
   });

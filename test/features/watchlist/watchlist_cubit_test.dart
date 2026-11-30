@@ -1,9 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:trading_app/data/storage/local_store.dart';
-import 'package:trading_app/features/watchlist/data/watchlist_repository.dart';
+import 'package:trading_app/core/storage/local_store.dart';
+import 'package:trading_app/features/watchlist/data/watchlist_repository_impl.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_cubit.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_state.dart';
+import 'package:trading_app/features/watchlist/domain/watchlist_repository.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
