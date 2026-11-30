@@ -14,15 +14,29 @@ abstract interface class MarketFeed {
   /// Latest known quote, including ticks not yet published to the UI.
   /// Use this at order submission time.
   Quote latest(String symbol);
+
+  /// Connection health of the feed. While not [FeedConnection.live],
+  /// prices are stale and orders must not be placed.
+  ValueListenable<FeedConnection> get connection;
 }
 
-/// Debug-only controls of the simulated feed (tick rate, reset).
+/// Connection state of a market-data feed.
+enum FeedConnection { live, reconnecting }
+
+/// Debug-only controls of the simulated feed.
 abstract interface class FeedSimulationControls {
   int get ticksPerSecPerStock;
   set ticksPerSecPerStock(int value);
   void reset();
 
-  /// Diagnostics for the debug sheet.
+  /// Drops the connection for [outage]; the feed then reconnects with
+  /// exponential backoff, exactly like a real socket feed would.
+  void simulateDisconnect({Duration outage});
+}
+
+/// Read-only runtime diagnostics (shown in the debug sheet).
+abstract interface class FeedDiagnostics {
   int get ticksGenerated;
   int get watchedSymbols;
+  int get reconnectAttempts;
 }

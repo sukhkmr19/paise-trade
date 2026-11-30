@@ -127,10 +127,22 @@ class _DebugSheetState extends State<DebugSheet> {
             stream: Stream<void>.periodic(const Duration(seconds: 1)),
             builder: (context, _) {
               final c = context.read<FeedSimulationControls>();
+              if (c is! FeedDiagnostics) return const SizedBox.shrink();
+              final d = c as FeedDiagnostics;
               return Text(
-                l10n.feedDiagnostics(c.ticksGenerated, c.watchedSymbols),
+                l10n.feedDiagnostics(d.ticksGenerated, d.watchedSymbols),
                 style: AppTypography.caption,
               );
+            },
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: const ValueKey('simulate_disconnect'),
+            icon: const Icon(Icons.wifi_off),
+            label: Text(l10n.simulateDisconnect),
+            onPressed: () {
+              context.read<FeedSimulationControls>().simulateDisconnect();
+              Navigator.pop(context);
             },
           ),
           const SizedBox(height: 12),

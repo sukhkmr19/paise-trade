@@ -14,7 +14,9 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Initialize and start the real-time local price feed engine
-  final feed = PriceFeed(autoStart: true);
+  // Optional: `--dart-define=TICKS_PER_SEC=20` to start in stress mode.
+  const ticks = int.fromEnvironment('TICKS_PER_SEC', defaultValue: 2);
+  final feed = PriceFeed(ticksPerSecPerStock: ticks, autoStart: true);
 
   // Initialize local persistent storage (SharedPreferences)
   final localStore = await LocalStore.create();

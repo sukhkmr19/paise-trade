@@ -262,12 +262,6 @@ abstract class AppLocalizations {
   /// **'Quantity'**
   String get quantity;
 
-  /// No description provided for @quantityShares.
-  ///
-  /// In en, this message translates to:
-  /// **'Quantity (Shares)'**
-  String get quantityShares;
-
   /// No description provided for @totalValue.
   ///
   /// In en, this message translates to:
@@ -304,12 +298,6 @@ abstract class AppLocalizations {
   /// **'Quantity must be greater than 0'**
   String get invalidQuantity;
 
-  /// No description provided for @submitOrder.
-  ///
-  /// In en, this message translates to:
-  /// **'SUBMIT ORDER'**
-  String get submitOrder;
-
   /// No description provided for @confirmBuyOrder.
   ///
   /// In en, this message translates to:
@@ -321,12 +309,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'CONFIRM SELL ORDER'**
   String get confirmSellOrder;
-
-  /// No description provided for @orderConfirmed.
-  ///
-  /// In en, this message translates to:
-  /// **'Order Confirmed'**
-  String get orderConfirmed;
 
   /// No description provided for @orderReceipt.
   ///
@@ -393,12 +375,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total P&L'**
   String get totalPnL;
-
-  /// No description provided for @avgCost.
-  ///
-  /// In en, this message translates to:
-  /// **'Avg Cost'**
-  String get avgCost;
 
   /// No description provided for @noHoldingsYet.
   ///
@@ -471,30 +447,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'STRESS MODE'**
   String get stressMode;
-
-  /// No description provided for @sortPnlDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'P&L: high to low'**
-  String get sortPnlDesc;
-
-  /// No description provided for @sortPnlAsc.
-  ///
-  /// In en, this message translates to:
-  /// **'P&L: low to high'**
-  String get sortPnlAsc;
-
-  /// No description provided for @sortSymbolAsc.
-  ///
-  /// In en, this message translates to:
-  /// **'Name'**
-  String get sortSymbolAsc;
-
-  /// No description provided for @sortValueDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Value: high to low'**
-  String get sortValueDesc;
 
   /// No description provided for @watchlistNameHint.
   ///
@@ -811,6 +763,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ticks generated: {ticks} · Symbols on screen: {watched}'**
   String feedDiagnostics(int ticks, int watched);
+
+  /// No description provided for @simulateDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate network drop (3 s)'**
+  String get simulateDisconnect;
+
+  /// No description provided for @reconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting'**
+  String get reconnecting;
+
+  /// No description provided for @reconnectingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost. Reconnecting… prices are paused.'**
+  String get reconnectingBanner;
+
+  /// No description provided for @waitingForPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for live prices. Orders are paused while reconnecting.'**
+  String get waitingForPrices;
 }
 
 class _AppLocalizationsDelegate

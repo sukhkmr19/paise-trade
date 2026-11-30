@@ -94,9 +94,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quantity => 'Quantity';
 
   @override
-  String get quantityShares => 'Quantity (Shares)';
-
-  @override
   String get totalValue => 'Total Value';
 
   @override
@@ -115,16 +112,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidQuantity => 'Quantity must be greater than 0';
 
   @override
-  String get submitOrder => 'SUBMIT ORDER';
-
-  @override
   String get confirmBuyOrder => 'CONFIRM BUY ORDER';
 
   @override
   String get confirmSellOrder => 'CONFIRM SELL ORDER';
-
-  @override
-  String get orderConfirmed => 'Order Confirmed';
 
   @override
   String get orderReceipt => 'Order Execution Receipt';
@@ -158,9 +149,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get totalPnL => 'Total P&L';
-
-  @override
-  String get avgCost => 'Avg Cost';
 
   @override
   String get noHoldingsYet => 'No Holdings Yet';
@@ -199,18 +187,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stressMode => 'STRESS MODE';
-
-  @override
-  String get sortPnlDesc => 'P&L: high to low';
-
-  @override
-  String get sortPnlAsc => 'P&L: low to high';
-
-  @override
-  String get sortSymbolAsc => 'Name';
-
-  @override
-  String get sortValueDesc => 'Value: high to low';
 
   @override
   String get watchlistNameHint => 'Watchlist name, e.g. Banks';
@@ -441,4 +417,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String feedDiagnostics(int ticks, int watched) {
     return 'Ticks generated: $ticks · Symbols on screen: $watched';
   }
+
+  @override
+  String get simulateDisconnect => 'Simulate network drop (3 s)';
+
+  @override
+  String get reconnecting => 'Reconnecting';
+
+  @override
+  String get reconnectingBanner =>
+      'Connection lost. Reconnecting… prices are paused.';
+
+  @override
+  String get waitingForPrices =>
+      'Waiting for live prices. Orders are paused while reconnecting.';
 }

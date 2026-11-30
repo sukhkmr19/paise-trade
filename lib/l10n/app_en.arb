@@ -31,17 +31,14 @@
   "buy": "BUY",
   "sell": "SELL",
   "quantity": "Quantity",
-  "quantityShares": "Quantity (Shares)",
   "totalValue": "Total Value",
   "estimatedOrderValue": "Estimated Order Value",
   "availableBalance": "Available Balance",
   "insufficientBalance": "Insufficient wallet balance",
   "insufficientHolding": "Cannot sell more than held quantity",
   "invalidQuantity": "Quantity must be greater than 0",
-  "submitOrder": "SUBMIT ORDER",
   "confirmBuyOrder": "CONFIRM BUY ORDER",
   "confirmSellOrder": "CONFIRM SELL ORDER",
-  "orderConfirmed": "Order Confirmed",
   "orderReceipt": "Order Execution Receipt",
   "orderExecutedSuccessfully": "Order Executed Successfully!",
   "executedLtp": "Executed LTP",
@@ -53,7 +50,6 @@
   "totalInvested": "Total Invested",
   "currentValue": "Current Value",
   "totalPnL": "Total P&L",
-  "avgCost": "Avg Cost",
   "noHoldingsYet": "No Holdings Yet",
   "emptyHoldingsDescription": "Your portfolio is currently empty. Buy stocks from Market or Watchlist to see them listed here.",
   "orderHistory": "Order History",
@@ -66,10 +62,6 @@
   "resetFeed": "Reset Feed (Restore Seed Prices)",
   "feedResetSuccess": "Feed reset to seed prices.",
   "stressMode": "STRESS MODE",
-  "sortPnlDesc": "P&L: high to low",
-  "sortPnlAsc": "P&L: low to high",
-  "sortSymbolAsc": "Name",
-  "sortValueDesc": "Value: high to low",
   "watchlistNameHint": "Watchlist name, e.g. Banks",
   "noStocksMatching": "No stocks matching \"{query}\"",
   "@noStocksMatching": {
@@ -314,5 +306,9 @@
         "type": "int"
       }
     }
-  }
+  },
+  "simulateDisconnect": "Simulate network drop (3 s)",
+  "reconnecting": "Reconnecting",
+  "reconnectingBanner": "Connection lost. Reconnecting… prices are paused.",
+  "waitingForPrices": "Waiting for live prices. Orders are paused while reconnecting."
 }

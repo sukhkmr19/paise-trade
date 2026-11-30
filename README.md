@@ -1,64 +1,44 @@
-# Trading App (Flutter)
+# ApexTrader: Flutter trading app
 
-Watchlists, a live market overview, a buy/sell ticket and holdings with live P&L,
-driven by a simulated market-data feed. 10 NSE symbols, no backend.
+Watchlists, live market prices, buy/sell orders and holdings with live P&L, all driven by a simulated NSE market-data feed for 10 stocks.
+
+**Walkthrough video (2 min):** [docs/walkthrough.mp4](docs/walkthrough.mp4)
 
 ## Run
 
 ```bash
-flutter pub get && flutter run
+flutter pub get && flutter run          # no codegen, no backend, no .env
+flutter analyze                         # strict mode, 0 issues
+flutter test --exclude-tags golden      # 151 tests: unit, widget, flow, acceptance
 ```
 
-No codegen, no Firebase, no `.env`. Tested on Flutter 3.50 (stable).
+The debug sheet (⚙ on Markets) lets you:
+- set the tick rate (up to 200 ticks/s in total),
+- toggle the performance overlay,
+- **simulate a network drop**, to watch the reconnect indicator and backoff.
 
-```bash
-flutter analyze   # 0 issues
-flutter test      # unit, widget and end-to-end flow tests
-```
+## Architecture decisions
 
-**Walkthrough video:** _add Loom link here_
+- **Prices go through per-symbol `ValueNotifier`s, batched once per frame. No Stream, no Isolate.**
+  - A tick rebuilds only that row's price cell.
+  - At 200 ticks/s the UI does at most 10 tiny rebuilds per frame.
+  - Rows on hidden tabs stop listening.
+  - *Trade-off:* an Isolate would only add message copying for 10 mock symbols. It becomes worth it when a real socket's frames need heavy parsing. See [ROADMAP](docs/ROADMAP.md).
+- **Money is integer paise end to end.**
+  - A holding stores quantity and total cost. Average cost is derived from them, so it can never drift.
+  - Order size is bounded, and very large partial sells use `BigInt`.
+  - *Trade-off:* every display needs formatting, done by one shared `NumberFormat`.
+- **One atomic JSON value for wallet, holdings and orders; writes go through a mutex.**
+  - Corrupt records are skipped and reported.
+  - Concurrent orders cannot lose updates; this is tested.
+  - *Trade-off:* no SQLite. drift needs codegen, which conflicts with "no extra setup", and this size does not need it.
+- **The feed has a connection state.**
+  - On a drop it reconnects with backoff (250 ms → 2 s). The UI shows "Reconnecting" and blocks orders until prices are live again.
+  - Feature-first clean architecture: `domain` / `data` / `presentation` in each of `market`, `watchlist`, `trading` and `portfolio`.
 
-## Key decisions
+## More
 
-| Concern | Decision | Where |
-|---|---|---|
-| Money | Integer **paise** end to end; doubles only in the formatter. A holding stores `quantity` + `totalCostPaise`; average cost is derived, so repeated buys/sells cannot drift. Sell removes `totalCost * q ~/ qty`. | `core/money.dart`, `features/portfolio/domain/holding.dart`, `portfolio_repository_impl.dart` |
-| Single price source | `MarketFeed` contract, one `ValueNotifier<Quote>` per symbol, injected via `RepositoryProvider`. Two watchlists with the same stock read the same notifier. | `features/market/domain/market_feed.dart` |
-| Realtime under load | Ticks are coalesced per symbol and published **once per frame** (`scheduleFrameCallback`). Each price cell listens to its own symbol only, inside a `RepaintBoundary`. Tick rate 1-20 per stock/sec from the debug sheet, with a performance-overlay toggle. | `features/market/data/mock_price_feed.dart`, `quote_tile.dart`, `debug_sheet.dart` |
-| Order price | Executed at `feed.latest(symbol)` at the instant of submit and re-validated with that price. | `buy_sell_ticket_page.dart` (`_submit`) |
-| Validation | One domain `OrderValidator` (sealed `OrderRejection`) for inline errors and submit. Messages shown in rupees. | `features/trading/domain/order_validator.dart` |
-| Holdings list | Rows listen to their own symbol; the list rebuilds only when the sort order changes (checked every 400 ms). Summary sums the same integers the rows show. | `holdings_page.dart`, `aggregate_summary_card.dart` |
-| Persistence | SharedPreferences, versioned keys. Wallet + holdings + orders saved as **one** JSON value (no partial order); writes serialised by a mutex. Corrupt items are skipped individually. | `core/storage/local_store.dart` |
-| Lifecycle | Feed pauses when the app is backgrounded and resumes on return; screens read current values when revisited. | `mock_price_feed.dart` |
-
-## Expected scenarios -> where handled -> test
-
-| Scenario | Handled in | Test |
-|---|---|---|
-| Watchlists restored after restart | `watchlist_repository_impl.dart` | `watchlist_repository_test.dart` |
-| Reorder keeps the right price on the right row | `ValueKey(symbol)` rows | `watchlist_cubit_test.dart` |
-| Same stock in two watchlists shows identical prices | one notifier per symbol | by design (`MarketFeed`) |
-| Tapping a row opens a pre-filled ticket | providers above `MaterialApp` | `flows/ticket_flow_test.dart` |
-| Only changed cells update; stress rate | per-symbol notifier + frame batching | `feed_test.dart` |
-| Buy reduces wallet by exact qty x LTP; holding created | `portfolio_repository_impl.dart` | `flows/ticket_flow_test.dart` |
-| Over-balance buy / over-held sell / 0, negative qty blocked | `OrderValidator` | `order_validator_test.dart` |
-| Sell to zero removes the holding | `placeSellOrder` | `portfolio_repository_test.dart` |
-| P&L sort reorders when a row crosses loss -> gain | `_HoldingsList` | `flows/holdings_live_sort_test.dart` |
-| Paise math precise | `PaiseMoney`, `Holding` | `money_test.dart`, `portfolio_models_test.dart` |
-
-## Structure
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## Trade-offs / with more time
-
-See [docs/ROADMAP.md](docs/ROADMAP.md) for what was deliberately not built and why.
-
-
-- Watchlist rows do not flash (only the market screen does), to keep dense lists calm.
-- A real broker feed would add a `SocketFeed` implementing `MarketFeed` (one socket, dynamic subscriptions, snapshot + delta, backoff), with parsing in a long-lived isolate.
-- Integration tests on a device (`integration_test`) and golden tests for the dense rows.
-
-## How LLMs were used
-
-See [docs/HOW_LLMS_WERE_USED.md](docs/HOW_LLMS_WERE_USED.md).
+- [Architecture](docs/ARCHITECTURE.md)
+- [Roadmap: what was deliberately not built](docs/ROADMAP.md)
+- [Test map](docs/TEST_CASES.md)
+- [How LLMs were used](docs/HOW_LLMS_WERE_USED.md)

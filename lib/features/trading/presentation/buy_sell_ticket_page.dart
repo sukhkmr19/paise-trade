@@ -88,6 +88,10 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
     final l10n = context.l10n;
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    if (context.read<MarketFeed>().connection.value != FeedConnection.live) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.waitingForPrices)));
+      return;
+    }
     final ltpAtSubmit = context
         .read<MarketFeed>()
         .latest(widget.symbol)
@@ -182,8 +186,10 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
 
     // One listenable for "price ticked OR quantity edited"; created once
     // (no setState per keystroke).
+    final feed = context.read<MarketFeed>();
     _inputs ??= Listenable.merge([
-      context.read<MarketFeed>().watch(widget.symbol),
+      feed.watch(widget.symbol),
+      feed.connection,
       _qtyController,
     ]);
     return ListenableBuilder(
@@ -201,7 +207,9 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
           balancePaise: cash,
           heldQuantity: heldQty,
         );
-        final error = !quote.isAvailable
+        final error = feed.connection.value != FeedConnection.live
+            ? l10n.waitingForPrices
+            : !quote.isAvailable
             ? l10n.priceUnavailable
             : raw.isEmpty
             ? l10n.invalidQuantity

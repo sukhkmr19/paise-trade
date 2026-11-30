@@ -41,7 +41,7 @@ class _QuoteNotifier extends ValueNotifier<Quote> {
 ///   requested when a pending symbol is actually being watched.
 class PriceFeed
     with WidgetsBindingObserver
-    implements MarketFeed, FeedSimulationControls {
+    implements MarketFeed, FeedSimulationControls, FeedDiagnostics {
   static const Duration cadence = Duration(milliseconds: 50);
 
   final Map<String, _QuoteNotifier> _quotes = {};
@@ -68,6 +68,53 @@ class PriceFeed
 
   /// Widgets currently listening to [symbol].
   int listenerCount(String symbol) => _quotes[symbol]?.listeners ?? 0;
+
+  final ValueNotifier<FeedConnection> _connection = ValueNotifier(
+    FeedConnection.live,
+  );
+  Timer? _reconnectTimer;
+  Duration _outage = Duration.zero;
+  Duration _down = Duration.zero; // time spent reconnecting so far
+  int _attempt = 0;
+  int _reconnectAttempts = 0;
+
+  @override
+  ValueListenable<FeedConnection> get connection => _connection;
+
+  @override
+  int get reconnectAttempts => _reconnectAttempts;
+
+  /// Backoff schedule: 250 ms, 500 ms, 1 s, 2 s, then 2 s.
+  static Duration backoff(int attempt) =>
+      Duration(milliseconds: 250 * (1 << attempt.clamp(0, 3)));
+
+  @override
+  void simulateDisconnect({Duration outage = const Duration(seconds: 3)}) {
+    _timer?.cancel();
+    _timer = null;
+    _outage = outage;
+    _down = Duration.zero;
+    _attempt = 0;
+    _connection.value = FeedConnection.reconnecting;
+    _scheduleReconnect();
+  }
+
+  void _scheduleReconnect() {
+    _reconnectTimer?.cancel();
+    final wait = backoff(_attempt);
+    _reconnectTimer = Timer(wait, () {
+      _reconnectAttempts++;
+      _attempt++;
+      _down += wait;
+      if (_down < _outage) {
+        _scheduleReconnect(); // still down: back off and retry
+        return;
+      }
+      // Reconnected: a real feed would request a fresh snapshot here.
+      _connection.value = FeedConnection.live;
+      if (_isRunning) _startTimer();
+    });
+  }
 
   @override
   int get watchedSymbols => _quotes.values.where((n) => n.isObserved).length;
@@ -165,6 +212,7 @@ class PriceFeed
 
   void _startTimer() {
     _timer?.cancel();
+    if (_connection.value != FeedConnection.live) return; // wait for reconnect
     _carry = 0;
     _timer = Timer.periodic(cadence, (_) => _onCadence());
   }
@@ -244,6 +292,8 @@ class PriceFeed
 
   void dispose() {
     pause();
+    _reconnectTimer?.cancel();
+    _connection.dispose();
     try {
       WidgetsBinding.instance.removeObserver(this);
     } on FlutterError {
