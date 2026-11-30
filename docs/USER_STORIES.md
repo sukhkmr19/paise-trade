@@ -30,7 +30,7 @@ This document details the user stories and acceptance criteria for all 4 feature
 - **US-2.3**: As a trader, I want to adjust the tick feed rate via a debug settings sheet to test market volatility and UI performance.
   - *Acceptance Criteria*: Debug sheet slider adjusts tick rate from 1 to 20 ticks/sec/stock (10 to 200 ticks/sec overall). Includes Flutter Performance Overlay toggle.
 - **US-2.4**: As a trader, I want the market feed to stay smooth under stress loads (5+ ticks/sec per stock).
-  - *Acceptance Criteria*: Ticks are frame-batched; cell-level rebuilds via `ValueListenableBuilder` keep scrolling 60fps locked.
+  - *Acceptance Criteria*: Ticks are frame-batched and only the changed price cell rebuilds; verified at 200 ticks/s by the stress acceptance test.
 
 ---
 
