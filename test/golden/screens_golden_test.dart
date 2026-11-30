@@ -1,6 +1,7 @@
 @Tags(['golden'])
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -49,15 +50,36 @@ void main() {
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-      SharedPreferences.setMockInitialValues({});
+      // Fixed timestamps so snapshots are deterministic.
+      SharedPreferences.setMockInitialValues({
+        LocalStore.portfolioKey: jsonEncode({
+          'balancePaise': 100000000 - 4860000 - 7600000,
+          'holdings': [
+            {'symbol': 'TCS', 'quantity': 12, 'totalCostPaise': 4860000},
+            {'symbol': 'INFY', 'quantity': 40, 'totalCostPaise': 7600000},
+          ],
+          'orders': [
+            {
+              'id': '2',
+              'symbol': 'INFY',
+              'side': 'buy',
+              'quantity': 40,
+              'pricePaise': 190000,
+              'timestamp': '2026-11-30T10:15:00.000',
+            },
+            {
+              'id': '1',
+              'symbol': 'TCS',
+              'side': 'buy',
+              'quantity': 12,
+              'pricePaise': 405000,
+              'timestamp': '2026-11-30T09:30:00.000',
+            },
+          ],
+        }),
+      });
       final store = LocalStore(prefs: await SharedPreferences.getInstance());
       final repo = PortfolioRepositoryImpl(localStore: store);
-      await repo.placeBuyOrder(symbol: 'TCS', quantity: 12, pricePaise: 405000);
-      await repo.placeBuyOrder(
-        symbol: 'INFY',
-        quantity: 40,
-        pricePaise: 190000,
-      );
       final feed = PriceFeed.custom();
       addTearDown(feed.dispose);
       const moves = {

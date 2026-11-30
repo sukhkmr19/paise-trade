@@ -55,3 +55,4 @@ app.*.map.json
 # Local tooling / build caches
 /test/_shots/
 /android/.kotlin/
+/test/golden/failures/
