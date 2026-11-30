@@ -1,62 +1,61 @@
-# 021 Trading App (Flutter)
+# Trading App (Flutter)
 
-A high-performance, production-grade Flutter trading application built with **Clean Architecture**, **`flutter_bloc`**, **Integer Paise Money Math**, and an **Offline-First Storage Engine**.
+Watchlists, a live market overview, a buy/sell ticket and holdings with live P&L,
+driven by a simulated market-data feed. 10 NSE symbols, no backend.
 
----
-
-## 🚀 Quickstart & Run Instructions
-
-```bash
-# 1. Fetch dependencies
-flutter pub get
-
-# 2. Run the application (no codegen, no Firebase, no .env required)
-flutter run
-```
-
----
-
-## 🌟 Key Architecture & Technical Highlights
-
-1. **Integer Paise Money Math (Zero Floating-Point Drift)**:
-   - Stored internally as integer `paise` (`int`, where ₹2,945.35 = `294535` paise).
-   - Holdings store `quantity` and `totalCostPaise`. Average cost is **derived on display** (`totalCostPaise ~/ quantity`), eliminating cumulative rounding drift.
-
-2. **Hot Price Path Performance (50+ Ticks/Sec Guarantee)**:
-   - `PriceFeed` manages `Map<String, ValueNotifier<Quote>>`.
-   - Cells listen to their symbol's `ValueNotifier<Quote>` via `ValueListenableBuilder<Quote>`. Ticks do NOT rebuild `ListView`s or Bloc states.
-   - Ticks are coalesced per frame and published via `SchedulerBinding.instance.scheduleFrameCallback` (100% 60fps locked, zero UI jank).
-
-3. **Lazy Tab Mounting Navigation (Zero Eager Loading)**:
-   - Tab pages are mounted on-demand when selected for the first time (`_activatedTabs` set), preventing eager widget initialization and memory waste on app launch.
-
-4. **Offline-First Persistence**:
-   - Watchlists persisted via `SharedPreferences`.
-   - Wallet balance, holdings, and order history persisted atomically as **one JSON payload** in `FlutterSecureStorage`.
-
----
-
-## 📁 In-App Documentation (`docs/`)
-
-- [**`docs/ARCHITECTURE.md`**](docs/ARCHITECTURE.md): Clean Architecture layers, SOLID principles, BLoC state management, and frame-batching feed engine.
-- [**`docs/USER_STORIES.md`**](docs/USER_STORIES.md): Detailed user stories and acceptance criteria for all 4 features.
-- [**`docs/TEST_CASES.md`**](docs/TEST_CASES.md): Exhaustive unit test suite matrix and manual verification checklists.
-- [**`docs/HOW_LLMS_WERE_USED.md`**](docs/HOW_LLMS_WERE_USED.md): AI-First pair programming & engineering workflow transparency.
-
----
-
-## 📽️ Loom Walkthrough Video
-
-[**Click here to watch the Walkthrough Video**](https://loom.com) *(Video demonstrating all 4 features, 50+ ticks/sec stress slider with Flutter Performance Overlay, watchlist reordering, buy/sell ticket validations, and app restart persistence)*
-
----
-
-## 🧪 Running Tests & Lints
+## Run
 
 ```bash
-# Run static analysis
-flutter analyze
-
-# Run unit and integration tests
-flutter test
+flutter pub get && flutter run
 ```
+
+No codegen, no Firebase, no `.env`. Tested on Flutter 3.50 (stable).
+
+```bash
+flutter analyze   # 0 issues
+flutter test      # unit, widget and end-to-end flow tests
+```
+
+**Walkthrough video:** _add Loom link here_
+
+## Key decisions
+
+| Concern | Decision | Where |
+|---|---|---|
+| Money | Integer **paise** end to end; doubles only in the formatter. A holding stores `quantity` + `totalCostPaise`; average cost is derived, so repeated buys/sells cannot drift. Sell removes `totalCost * q ~/ qty`. | `core/money.dart`, `features/portfolio/domain/holding.dart`, `portfolio_repository_impl.dart` |
+| Single price source | `MarketFeed` contract, one `ValueNotifier<Quote>` per symbol, injected via `RepositoryProvider`. Two watchlists with the same stock read the same notifier. | `features/market/domain/market_feed.dart` |
+| Realtime under load | Ticks are coalesced per symbol and published **once per frame** (`scheduleFrameCallback`). Each price cell listens to its own symbol only, inside a `RepaintBoundary`. Tick rate 1-20 per stock/sec from the debug sheet, with a performance-overlay toggle. | `features/market/data/mock_price_feed.dart`, `quote_tile.dart`, `debug_sheet.dart` |
+| Order price | Executed at `feed.latest(symbol)` at the instant of submit and re-validated with that price. | `buy_sell_ticket_page.dart` (`_submit`) |
+| Validation | One domain `OrderValidator` (sealed `OrderRejection`) for inline errors and submit. Messages shown in rupees. | `features/trading/domain/order_validator.dart` |
+| Holdings list | Rows listen to their own symbol; the list rebuilds only when the sort order changes (checked every 400 ms). Summary sums the same integers the rows show. | `holdings_page.dart`, `aggregate_summary_card.dart` |
+| Persistence | SharedPreferences, versioned keys. Wallet + holdings + orders saved as **one** JSON value (no partial order). Corrupt data falls back to defaults. | `core/storage/local_store.dart` |
+| Lifecycle | Feed pauses when the app is backgrounded and resumes on return; screens read current values when revisited. | `mock_price_feed.dart` |
+
+## Expected scenarios -> where handled -> test
+
+| Scenario | Handled in | Test |
+|---|---|---|
+| Watchlists restored after restart | `watchlist_repository_impl.dart` | `watchlist_repository_test.dart` |
+| Reorder keeps the right price on the right row | `ValueKey(symbol)` rows | `watchlist_cubit_test.dart` |
+| Same stock in two watchlists shows identical prices | one notifier per symbol | by design (`MarketFeed`) |
+| Tapping a row opens a pre-filled ticket | providers above `MaterialApp` | `flows/ticket_flow_test.dart` |
+| Only changed cells update; stress rate | per-symbol notifier + frame batching | `feed_test.dart` |
+| Buy reduces wallet by exact qty x LTP; holding created | `portfolio_repository_impl.dart` | `flows/ticket_flow_test.dart` |
+| Over-balance buy / over-held sell / 0, negative qty blocked | `OrderValidator` | `order_validator_test.dart` |
+| Sell to zero removes the holding | `placeSellOrder` | `portfolio_repository_test.dart` |
+| P&L sort reorders when a row crosses loss -> gain | `_HoldingsList` | `flows/holdings_live_sort_test.dart` |
+| Paise math precise | `PaiseMoney`, `Holding` | `money_test.dart`, `portfolio_models_test.dart` |
+
+## Structure
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Trade-offs / with more time
+
+- Watchlist rows do not flash (only the market screen does), to keep dense lists calm.
+- A real broker feed would add a `SocketFeed` implementing `MarketFeed` (one socket, dynamic subscriptions, snapshot + delta, backoff), with parsing in a long-lived isolate.
+- Integration tests on a device (`integration_test`) and golden tests for the dense rows.
+
+## How LLMs were used
+
+See [docs/HOW_LLMS_WERE_USED.md](docs/HOW_LLMS_WERE_USED.md).

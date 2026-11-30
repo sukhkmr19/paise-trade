@@ -29,7 +29,7 @@ This document details the user stories and acceptance criteria for all 4 feature
   - *Acceptance Criteria*: `FlashCell` executes a smooth 300ms background color flash (green when `dir > 0`, red when `dir < 0`).
 - **US-2.3**: As a trader, I want to adjust the tick feed rate via a debug settings sheet to test market volatility and UI performance.
   - *Acceptance Criteria*: Debug sheet slider adjusts tick rate from 1 to 20 ticks/sec/stock (10 to 200 ticks/sec overall). Includes Flutter Performance Overlay toggle.
-- **US-2.4**: As a trader, I want the market feed to remain 100% smooth and jank-free even under stress loads.
+- **US-2.4**: As a trader, I want the market feed to stay smooth under stress loads (5+ ticks/sec per stock).
   - *Acceptance Criteria*: Ticks are frame-batched; cell-level rebuilds via `ValueListenableBuilder` keep scrolling 60fps locked.
 
 ---
@@ -46,7 +46,7 @@ This document details the user stories and acceptance criteria for all 4 feature
     - Sell Side: Blocks submit if quantity > held quantity.
     - Quantity: Blocks submit if <= 0 or empty.
 - **US-3.4**: As a trader, I want successful orders to deduct/credit wallet balance, create/update holdings, record order history, and show confirmation.
-  - *Acceptance Criteria*: Executes order, updates encrypted `flutter_secure_storage`, records order history log, and navigates to receipt confirmation page.
+  - *Acceptance Criteria*: Executes order, persists wallet + holding + order as one JSON value in SharedPreferences, records order history log, and navigates to receipt confirmation page.
 
 ---
 
