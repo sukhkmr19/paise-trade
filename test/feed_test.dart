@@ -10,7 +10,7 @@ void main() {
     late PriceFeed feed;
 
     setUp(() {
-      feed = PriceFeed.custom(ticksPerSecPerStock: 2, autoStart: false);
+      feed = PriceFeed(ticksPerSecPerStock: 2, autoStart: false);
     });
 
     tearDown(() {

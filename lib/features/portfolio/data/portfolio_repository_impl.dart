@@ -29,17 +29,20 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
       localStore.loadPortfolio();
 
   /// Maps a JSON list, skipping (not crashing on) individually corrupt items.
-  static List<T> _parseList<T>(
+  List<T> _parseList<T>(
     Object? raw,
     T Function(Map<String, dynamic>) parse,
+    String what,
   ) {
     if (raw is! List) return <T>[];
     final out = <T>[];
     for (final e in raw) {
       try {
         if (e is Map) out.add(parse(Map<String, dynamic>.from(e)));
-      } catch (_) {
-        // corrupt entry: skip it, keep the rest of the portfolio usable
+      } catch (e, st) {
+        // Corrupt entry: skip it so the rest of the portfolio stays usable,
+        // but report it.
+        localStore.reporter.report(e, st, context: 'Skipped corrupt $what');
       }
     }
     return out;
@@ -50,8 +53,8 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
     final data = await _getRawPortfolioData();
     return (
       WalletJson.fromJson(data),
-      _parseList(data['holdings'], HoldingJson.fromJson),
-      _parseList(data['orders'], OrderJson.fromJson),
+      _parseList(data['holdings'], HoldingJson.fromJson, 'holding'),
+      _parseList(data['orders'], OrderJson.fromJson, 'order'),
     );
   }
 

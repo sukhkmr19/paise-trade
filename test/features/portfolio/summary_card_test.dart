@@ -12,7 +12,7 @@ void main() {
   testWidgets('summary total equals sum of rows after many ticks', (
     tester,
   ) async {
-    final feed = PriceFeed.custom();
+    final feed = PriceFeed();
     const holdings = [
       Holding(symbol: 'TCS', quantity: 3, totalCostPaise: 1200000),
       Holding(symbol: 'ITC', quantity: 10, totalCostPaise: 470000),

@@ -173,9 +173,7 @@ void main() {
     final cubit = PortfolioCubit(repository: repo);
     await tester.pumpWidget(
       MultiRepositoryProvider(
-        providers: [
-          RepositoryProvider<MarketFeed>.value(value: PriceFeed.custom()),
-        ],
+        providers: [RepositoryProvider<MarketFeed>.value(value: PriceFeed())],
         child: BlocProvider.value(
           value: cubit,
           child: MaterialApp(
@@ -203,7 +201,7 @@ void main() {
   testWidgets('dismissing the ticket while saving does not pop other routes', (
     tester,
   ) async {
-    final feed = PriceFeed.custom();
+    final feed = PriceFeed();
     final store = LocalStore(prefs: prefs);
     final repo = GatedRepo(PortfolioRepositoryImpl(localStore: store));
     await tester.pumpWidget(

@@ -80,7 +80,7 @@ void main() {
       });
       final store = LocalStore(prefs: await SharedPreferences.getInstance());
       final repo = PortfolioRepositoryImpl(localStore: store);
-      final feed = PriceFeed.custom();
+      final feed = PriceFeed();
       addTearDown(feed.dispose);
       const moves = {
         'RELIANCE': 3110,

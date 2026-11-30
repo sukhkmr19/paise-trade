@@ -25,7 +25,7 @@ void main() {
   testWidgets('a tick does not rebuild the static symbol/name part', (
     tester,
   ) async {
-    final feed = PriceFeed.custom();
+    final feed = PriceFeed();
     await tester.pumpWidget(host(feed, const QuoteTile(symbol: 'TCS')));
     final nameBefore = tester.element(
       find.text('Tata Consultancy Services Ltd'),
@@ -50,7 +50,7 @@ void main() {
   testWidgets('each quote row has one spoken label with price and direction', (
     tester,
   ) async {
-    final feed = PriceFeed.custom();
+    final feed = PriceFeed();
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(host(feed, const QuoteTile(symbol: 'INFY')));
     expect(
@@ -73,7 +73,7 @@ void main() {
       ),
     );
     await cubit.loadPortfolio();
-    final feed = PriceFeed.custom();
+    final feed = PriceFeed();
     await tester.pumpWidget(
       host(feed, const BuySellTicketPage(symbol: 'ITC'), cubit: cubit),
     );

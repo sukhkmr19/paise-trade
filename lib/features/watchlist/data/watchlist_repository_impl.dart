@@ -41,8 +41,13 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
           if (item is Map) {
             loaded.add(WatchlistJson.fromJson(Map<String, dynamic>.from(item)));
           }
-        } catch (_) {
-          // skip a corrupt entry instead of losing every watchlist
+        } catch (e, st) {
+          // Skip a corrupt entry instead of losing every watchlist; report it.
+          localStore.reporter.report(
+            e,
+            st,
+            context: 'Skipped corrupt watchlist',
+          );
         }
       }
     } else if (data.isNotEmpty) {

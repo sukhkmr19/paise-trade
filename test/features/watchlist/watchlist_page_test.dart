@@ -22,7 +22,7 @@ void main() {
   tearDown(() => feed.dispose());
 
   setUp(() async {
-    feed = PriceFeed.custom();
+    feed = PriceFeed();
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     store = LocalStore(prefs: prefs);

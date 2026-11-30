@@ -25,7 +25,7 @@ class TestApp {
 /// Boots the app. Prefs are NOT reset, so calling boot() twice in one test
 /// simulates an app restart on the same device storage.
 Future<TestApp> boot(WidgetTester tester) async {
-  final feed = PriceFeed.custom();
+  final feed = PriceFeed();
   addTearDown(feed.dispose);
   final app = TestApp(
     feed,

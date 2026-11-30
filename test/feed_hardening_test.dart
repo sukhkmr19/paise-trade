@@ -13,7 +13,7 @@ void main() {
   testWidgets('timer callbacks stay at 20/s regardless of tick rate', (
     tester,
   ) async {
-    final feed = PriceFeed.custom(ticksPerSecPerStock: 20, autoStart: true);
+    final feed = PriceFeed(ticksPerSecPerStock: 20, autoStart: true);
     await tester.pump(const Duration(seconds: 1));
     expect(feed.timerFires, 20);
     // 10 symbols x 20 ticks/s = 200 ticks in one second (+/- rounding)
@@ -24,7 +24,7 @@ void main() {
   testWidgets('no frame is requested when nobody watches the symbol', (
     tester,
   ) async {
-    final feed = PriceFeed.custom();
+    final feed = PriceFeed();
     feed.generateNextTickForSymbol('TCS');
     expect(SchedulerBinding.instance.transientCallbackCount, 0);
     expect(feed.watch('TCS').value.seq, 1, reason: 'published immediately');
@@ -40,7 +40,7 @@ void main() {
   });
 
   test('flush publishes only the latest tick per symbol, maps reused', () {
-    final feed = PriceFeed.custom();
+    final feed = PriceFeed();
     final seen = <int>[];
     void l() => seen.add(feed.watch('ITC').value.seq);
     feed.watch('ITC').addListener(l);
@@ -59,7 +59,7 @@ void main() {
   });
 
   test('unknown symbol does not throw; quote is marked unavailable', () {
-    final feed = PriceFeed.custom();
+    final feed = PriceFeed();
     expect(() => feed.watch('DELISTED'), returnsNormally);
     final q = feed.latest('DELISTED');
     expect(q.isAvailable, isFalse);
@@ -121,7 +121,7 @@ void main() {
   testWidgets('feed pauses in background and resumes in foreground', (
     tester,
   ) async {
-    final feed = PriceFeed.custom(autoStart: true);
+    final feed = PriceFeed(autoStart: true);
     addTearDown(feed.dispose);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);

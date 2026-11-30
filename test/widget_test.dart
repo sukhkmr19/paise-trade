@@ -14,7 +14,7 @@ void main() {
   testWidgets(
     'App renders ApexTrader and navigates to Watchlists & Portfolio',
     (WidgetTester tester) async {
-      final feed = PriceFeed.custom();
+      final feed = PriceFeed();
 
       addTearDown(feed.dispose);
       SharedPreferences.setMockInitialValues({});

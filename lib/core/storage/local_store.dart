@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trading_app/core/constants.dart';
+import 'package:trading_app/core/logging/error_reporter.dart';
 
 /// Thin, versioned JSON store over SharedPreferences.
 ///
@@ -15,11 +16,17 @@ class LocalStore {
   static const String portfolioKey = 'v1_portfolio';
 
   final SharedPreferences prefs;
+  final ErrorReporter reporter;
 
-  LocalStore({required this.prefs});
+  LocalStore({required this.prefs, this.reporter = const LogErrorReporter()});
 
-  static Future<LocalStore> create({SharedPreferences? prefs}) async =>
-      LocalStore(prefs: prefs ?? await SharedPreferences.getInstance());
+  static Future<LocalStore> create({
+    SharedPreferences? prefs,
+    ErrorReporter reporter = const LogErrorReporter(),
+  }) async => LocalStore(
+    prefs: prefs ?? await SharedPreferences.getInstance(),
+    reporter: reporter,
+  );
 
   Future<bool> saveWatchlists(Map<String, dynamic> data) =>
       _write(watchlistsKey, data);
@@ -52,7 +59,8 @@ class LocalStore {
   Future<bool> _write(String key, Map<String, dynamic> data) async {
     try {
       return await prefs.setString(key, jsonEncode(data));
-    } catch (_) {
+    } catch (e, st) {
+      reporter.report(e, st, context: 'LocalStore: write failed for $key');
       return false;
     }
   }
@@ -62,9 +70,12 @@ class LocalStore {
       final raw = prefs.getString(key);
       if (raw == null || raw.isEmpty) return null;
       final decoded = jsonDecode(raw);
-      return decoded is Map<String, dynamic> ? decoded : null;
-    } catch (_) {
-      return null; // corrupt data -> caller falls back to defaults
+      if (decoded is Map<String, dynamic>) return decoded;
+      throw FormatException('Expected a JSON object', raw);
+    } catch (e, st) {
+      // Corrupt data: report it, then let the caller fall back to defaults.
+      reporter.report(e, st, context: 'LocalStore: unreadable $key');
+      return null;
     }
   }
 }

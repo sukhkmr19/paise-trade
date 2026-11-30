@@ -11,7 +11,7 @@ void main() {
   testWidgets('Tapping a market row opens the Buy/Sell ticket for that stock', (
     tester,
   ) async {
-    final feed = PriceFeed.custom();
+    final feed = PriceFeed();
 
     addTearDown(feed.dispose);
     SharedPreferences.setMockInitialValues({});
@@ -36,7 +36,7 @@ void main() {
   testWidgets('Buy from ticket -> confirmation -> holding appears', (
     tester,
   ) async {
-    final feed = PriceFeed.custom();
+    final feed = PriceFeed();
 
     addTearDown(feed.dispose);
     SharedPreferences.setMockInitialValues({});

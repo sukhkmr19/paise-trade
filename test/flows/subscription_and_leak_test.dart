@@ -10,7 +10,7 @@ import 'package:trading_app/features/watchlist/data/watchlist_repository_impl.da
 Future<PriceFeed> boot(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({});
   final store = LocalStore(prefs: await SharedPreferences.getInstance());
-  final feed = PriceFeed.custom();
+  final feed = PriceFeed();
   addTearDown(feed.dispose);
   await tester.pumpWidget(
     MyApp(

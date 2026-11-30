@@ -42,18 +42,6 @@ class _QuoteNotifier extends ValueNotifier<Quote> {
 class PriceFeed
     with WidgetsBindingObserver
     implements MarketFeed, FeedSimulationControls {
-  /// Creates a feed. One instance is created in `main` and injected; there
-  /// is no global singleton.
-  factory PriceFeed({
-    int ticksPerSecPerStock = 2,
-    Random? random,
-    bool autoStart = false,
-  }) => PriceFeed.custom(
-    ticksPerSecPerStock: ticksPerSecPerStock,
-    random: random,
-    autoStart: autoStart,
-  );
-
   static const Duration cadence = Duration(milliseconds: 50);
 
   final Map<String, _QuoteNotifier> _quotes = {};
@@ -90,13 +78,14 @@ class PriceFeed
     if (autoStart) start();
     try {
       WidgetsBinding.instance.addObserver(this);
-    } catch (_) {
-      // Headless (pure Dart tests): no binding to observe.
+    } on FlutterError {
+      // Only when no binding exists (pure Dart use): nothing to observe.
     }
   }
 
-  /// Fresh, isolated feed (tests, previews).
-  factory PriceFeed.custom({
+  /// Creates a feed. One instance is created in `main` and injected; there
+  /// is no global singleton.
+  factory PriceFeed({
     int ticksPerSecPerStock = 2,
     Random? random,
     bool autoStart = false,
@@ -216,7 +205,8 @@ class PriceFeed
         _isFrameScheduled = false;
         flush();
       });
-    } catch (_) {
+    } on FlutterError {
+      // No scheduler (pure Dart use): publish immediately.
       _isFrameScheduled = false;
       flush();
     }
@@ -256,7 +246,9 @@ class PriceFeed
     pause();
     try {
       WidgetsBinding.instance.removeObserver(this);
-    } catch (_) {}
+    } on FlutterError {
+      // No binding was ever attached.
+    }
     for (final n in _quotes.values) {
       n.dispose();
     }
