@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/features/market/presentation/market_page.dart';
@@ -36,7 +38,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   final Set<int> _activatedTabs = {0};
 
   void _openBuySellTicket(String symbol) {
-    BuySellTicketPage.showAsModalSheet(context, symbol: symbol);
+    unawaited(BuySellTicketPage.showAsModalSheet(context, symbol: symbol));
   }
 
   void _onTabSelected(int index) {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:trading_app/core/l10n/l10n_extension.dart';
@@ -17,7 +19,7 @@ import 'package:trading_app/features/watchlist/presentation/watchlist_state.dart
 /// adding stocks via modal picker, and launching order tickets.
 /// Built from design tokens and shared widgets.
 class WatchlistPage extends StatelessWidget {
-  final Function(String symbol)? onTapStock;
+  final void Function(String symbol)? onTapStock;
 
   const WatchlistPage({super.key, this.onTapStock});
 
@@ -92,10 +94,12 @@ class WatchlistPage extends StatelessWidget {
                         buildDefaultDragHandles: false,
                         itemCount: activeWatchlist.symbols.length,
                         onReorderItem: (oldIndex, newIndex) {
-                          context.read<WatchlistCubit>().reorderStocks(
-                            activeWatchlist.id,
-                            oldIndex,
-                            newIndex,
+                          unawaited(
+                            context.read<WatchlistCubit>().reorderStocks(
+                              activeWatchlist.id,
+                              oldIndex,
+                              newIndex,
+                            ),
                           );
                         },
                         itemBuilder: (context, index) {
@@ -288,7 +292,7 @@ class WatchlistPage extends StatelessWidget {
   void _showStockPicker(BuildContext context, List<String> _) {
     final id = context.read<WatchlistCubit>().state.activeWatchlistId;
     if (id == null) return;
-    StockPickerSheet.show(context, watchlistId: id);
+    unawaited(StockPickerSheet.show(context, watchlistId: id));
   }
 
   /// Create / rename share one dialog that owns (and disposes) its
@@ -338,28 +342,32 @@ class WatchlistPage extends StatelessWidget {
   ) {
     final l10n = context.l10n;
 
-    showDialog(
-      context: context,
-      builder: (dialogCtx) => AlertDialog(
-        title: Text('${l10n.deleteWatchlist}?'),
-        content: Text('Are you sure you want to delete "$name"?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogCtx),
-            child: Text(l10n.cancel),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.loss,
-              foregroundColor: AppColors.onPrimary,
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (dialogCtx) => AlertDialog(
+          title: Text('${l10n.deleteWatchlist}?'),
+          content: Text('Are you sure you want to delete "$name"?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogCtx),
+              child: Text(l10n.cancel),
             ),
-            onPressed: () {
-              context.read<WatchlistCubit>().deleteWatchlist(watchlistId);
-              Navigator.pop(dialogCtx);
-            },
-            child: Text(l10n.delete),
-          ),
-        ],
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.loss,
+                foregroundColor: AppColors.onPrimary,
+              ),
+              onPressed: () {
+                unawaited(
+                  context.read<WatchlistCubit>().deleteWatchlist(watchlistId),
+                );
+                Navigator.pop(dialogCtx);
+              },
+              child: Text(l10n.delete),
+            ),
+          ],
+        ),
       ),
     );
   }

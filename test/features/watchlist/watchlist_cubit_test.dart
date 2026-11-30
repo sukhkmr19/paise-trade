@@ -23,8 +23,8 @@ void main() {
       cubit = WatchlistCubit(repository: repo);
     });
 
-    tearDown(() {
-      cubit.close();
+    tearDown(() async {
+      await cubit.close();
     });
 
     test(

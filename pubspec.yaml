@@ -12,12 +12,10 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  cupertino_icons: ^1.0.8
   flutter_bloc: ^8.1.6
   equatable: ^2.0.5
   shared_preferences: ^2.3.2
   intl: ^0.20.2
-  decimal: ^3.0.2
 
   material_ui: ^1.11.1
 dev_dependencies:

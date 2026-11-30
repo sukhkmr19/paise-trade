@@ -18,8 +18,8 @@ void main() {
     portfolioCubit = PortfolioCubit(repository: repository);
   });
 
-  tearDown(() {
-    portfolioCubit.close();
+  tearDown(() async {
+    await portfolioCubit.close();
   });
 
   group('PortfolioCubit Tests', () {

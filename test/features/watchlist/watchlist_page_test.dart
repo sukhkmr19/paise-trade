@@ -27,11 +27,11 @@ void main() {
     cubit = WatchlistCubit(repository: repo);
   });
 
-  tearDown(() {
-    cubit.close();
+  tearDown(() async {
+    await cubit.close();
   });
 
-  Widget buildTestApp({Function(String symbol)? onTapStock}) {
+  Widget buildTestApp({void Function(String symbol)? onTapStock}) {
     return MultiRepositoryProvider(
       providers: [
         RepositoryProvider<MarketFeed>.value(value: PriceFeed.instance),
@@ -44,7 +44,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: BlocProvider.value(
-          value: cubit..loadWatchlists(),
+          value: cubit,
           child: WatchlistPage(onTapStock: onTapStock),
         ),
       ),
@@ -52,6 +52,7 @@ void main() {
   }
 
   testWidgets('Renders watchlists tabs and stock tiles', (tester) async {
+    await cubit.loadWatchlists();
     await tester.pumpWidget(buildTestApp());
     await tester.pumpAndSettle();
 
@@ -63,6 +64,7 @@ void main() {
   });
 
   testWidgets('Switching tabs changes active watchlist', (tester) async {
+    await cubit.loadWatchlists();
     await tester.pumpWidget(buildTestApp());
     await tester.pumpAndSettle();
 
@@ -77,6 +79,7 @@ void main() {
 
   testWidgets('Tapping stock tile calls onTap callback', (tester) async {
     String? tappedSymbol;
+    await cubit.loadWatchlists();
     await tester.pumpWidget(
       buildTestApp(
         onTapStock: (sym) {
@@ -95,6 +98,7 @@ void main() {
   testWidgets('Creating watchlist dialog validates and creates watchlist', (
     tester,
   ) async {
+    await cubit.loadWatchlists();
     await tester.pumpWidget(buildTestApp());
     await tester.pumpAndSettle();
 
@@ -125,6 +129,7 @@ void main() {
   testWidgets('Stock picker modal opens and allows adding stock', (
     tester,
   ) async {
+    await cubit.loadWatchlists();
     await tester.pumpWidget(buildTestApp());
     await tester.pumpAndSettle();
 
@@ -152,6 +157,7 @@ void main() {
   testWidgets('#39 duplicate name keeps the dialog open with an inline error', (
     tester,
   ) async {
+    await cubit.loadWatchlists();
     await tester.pumpWidget(buildTestApp());
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('create_watchlist_chip')));
@@ -174,6 +180,7 @@ void main() {
   testWidgets(
     '#37 picker shows live state and tapping an added stock removes it',
     (tester) async {
+      await cubit.loadWatchlists();
       await tester.pumpWidget(buildTestApp());
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('add_stocks_fab')));

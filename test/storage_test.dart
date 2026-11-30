@@ -56,8 +56,8 @@ void main() {
 
       final loaded = await store.loadPortfolio();
       expect(loaded['walletPaise'], equals(95000000));
-      expect(loaded['holdings'].length, equals(1));
-      expect(loaded['orders'].length, equals(1));
+      expect((loaded['holdings'] as List).length, equals(1));
+      expect((loaded['orders'] as List).length, equals(1));
     });
 
     test('clearAll clears versioned keys', () async {

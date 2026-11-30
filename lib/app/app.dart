@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:trading_app/core/l10n/l10n_extension.dart';
@@ -57,14 +59,16 @@ class _MyAppState extends State<MyApp> {
       child: MultiBlocProvider(
         providers: [
           BlocProvider<WatchlistCubit>(
-            create: (_) =>
-                WatchlistCubit(repository: widget.watchlistRepository)
-                  ..loadWatchlists(),
+            create: (_) => _started(
+              WatchlistCubit(repository: widget.watchlistRepository),
+              (c) => c.loadWatchlists(),
+            ),
           ),
           BlocProvider<PortfolioCubit>(
-            create: (_) =>
-                PortfolioCubit(repository: widget.portfolioRepository)
-                  ..loadPortfolio(),
+            create: (_) => _started(
+              PortfolioCubit(repository: widget.portfolioRepository),
+              (c) => c.loadPortfolio(),
+            ),
           ),
         ],
         child: MaterialApp(
@@ -89,4 +93,11 @@ class _MyAppState extends State<MyApp> {
       ),
     );
   }
+}
+
+/// Creates a cubit and kicks off its initial load without awaiting it
+/// (explicitly unawaited: the cubit reports progress via its state).
+T _started<T>(T cubit, Future<void> Function(T) load) {
+  unawaited(load(cubit));
+  return cubit;
 }

@@ -19,7 +19,9 @@ abstract class AppColors {
   // Text
   static const Color textPrimary = Color(0xFFE7E9EC);
   static const Color textSecondary = Color(0xFF9AA1AB);
-  static const Color textMuted = Color(0xFF7C8591); // 4.8:1 on surfaces (AA)
+  static const Color textMuted = Color(
+    0xFF838C98,
+  ); // >= 4.5:1 on all surfaces (AA)
 
   // Brand / action (neutral blue so it never reads as gain or loss)
   static const Color primary = Color(0xFF4C8DFF);

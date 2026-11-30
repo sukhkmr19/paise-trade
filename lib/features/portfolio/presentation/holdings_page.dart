@@ -35,9 +35,8 @@ class HoldingsPage extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: l10n.refreshPortfolio,
-            onPressed: () {
-              context.read<PortfolioCubit>().loadPortfolio();
-            },
+            onPressed: () =>
+                unawaited(context.read<PortfolioCubit>().loadPortfolio()),
           ),
         ],
       ),
@@ -136,7 +135,7 @@ class _HoldingsListState extends State<_HoldingsList> {
     final next = _computeOrder();
     final changed =
         next.length != _ordered.length ||
-        Iterable.generate(next.length)
+        Iterable<int>.generate(next.length)
             .any((i) => next[i].symbol != _ordered[i].symbol);
     if (changed && mounted) setState(() => _ordered = next);
   }

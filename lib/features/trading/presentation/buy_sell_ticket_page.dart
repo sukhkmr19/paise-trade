@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -132,11 +134,14 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
         return;
       }
       if (navigator.canPop()) navigator.pop(executedOrder);
-      navigator.push(
-        MaterialPageRoute(
-          builder: (_) => OrderConfirmationPage(
-            order: executedOrder,
-            updatedWalletBalancePaise: portfolioCubit.state.wallet.balancePaise,
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(
+            builder: (_) => OrderConfirmationPage(
+              order: executedOrder,
+              updatedWalletBalancePaise:
+                  portfolioCubit.state.wallet.balancePaise,
+            ),
           ),
         ),
       );

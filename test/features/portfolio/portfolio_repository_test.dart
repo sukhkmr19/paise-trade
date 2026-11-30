@@ -90,7 +90,7 @@ void main() {
 
     expect(sellOrder.side, equals(OrderSide.sell));
 
-    var wallet = await repository.getWallet();
+    final wallet = await repository.getWallet();
     var holdings = await repository.getHoldings();
 
     // Balance = (100,000,000 - 2,000,000) + 1,000,000 = 99,000,000 paise

@@ -4,6 +4,10 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
+  language:
+    strict-casts: true
+    strict-raw-types: true
+    strict-inference: true
   exclude:
     - build/**
     - lib/l10n/app_localizations*.dart
@@ -16,5 +20,12 @@ analyzer:
 
 linter:
   rules:
-    # avoid_print: false
-    # prefer_single_quotes: true
+    # Review #79/#81: surface async and typing hazards.
+    unawaited_futures: true
+    discarded_futures: true
+    avoid_dynamic_calls: true
+    cancel_subscriptions: true
+    close_sinks: true
+    always_declare_return_types: true
+    prefer_final_locals: true
+    use_build_context_synchronously: true

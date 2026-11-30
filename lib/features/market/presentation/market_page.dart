@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/core/constants.dart';
@@ -24,15 +26,19 @@ class MarketPage extends StatelessWidget {
   });
 
   void _openDebugSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
-      ),
-      builder: (_) => DebugSheet(
-        showPerformanceOverlay: showPerformanceOverlay,
-        onTogglePerformanceOverlay: onTogglePerformanceOverlay,
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.lg),
+          ),
+        ),
+        builder: (_) => DebugSheet(
+          showPerformanceOverlay: showPerformanceOverlay,
+          onTogglePerformanceOverlay: onTogglePerformanceOverlay,
+        ),
       ),
     );
   }
