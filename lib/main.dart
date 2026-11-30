@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/app.dart';
 import 'package:trading_app/data/feed/price_feed.dart';
 import 'package:trading_app/data/storage/local_store.dart';

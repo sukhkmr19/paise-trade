@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Common Reusable Status Badge Component for **ApexTrader**.
 ///

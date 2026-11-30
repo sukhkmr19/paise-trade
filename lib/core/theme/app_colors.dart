@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Centralized Design System Color Tokens for **ApexTrader**.
 /// Adheres to OOP Encapsulation by providing a single source of truth for application colors.

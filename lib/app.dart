@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:trading_app/core/l10n/app_localizations.dart';
 import 'package:trading_app/features/navigation/presentation/main_navigation_screen.dart';
 import 'package:trading_app/features/portfolio/data/portfolio_repository.dart';
@@ -50,11 +49,9 @@ class _MyAppState extends State<MyApp> {
       showPerformanceOverlay: _showPerformanceOverlay,
       locale: _currentLocale,
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
+      localizationsDelegates: [
         AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ],
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
