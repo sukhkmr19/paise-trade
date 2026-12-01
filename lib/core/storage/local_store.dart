@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -56,13 +57,27 @@ class LocalStore {
     await prefs.remove(portfolioKey);
   }
 
+  /// Writes [data] under [key]. SharedPreferences updates its in-memory
+  /// cache before the disk write, so on failure the previous value is put
+  /// back: a failed save must never be visible to later reads.
   Future<bool> _write(String key, Map<String, dynamic> data) async {
+    final previous = prefs.getString(key);
+    var ok = false;
     try {
-      return await prefs.setString(key, jsonEncode(data));
+      ok = await prefs.setString(key, jsonEncode(data));
     } catch (e, st) {
       reporter.report(e, st, context: 'LocalStore: write failed for $key');
-      return false;
     }
+    if (!ok) {
+      try {
+        previous == null
+            ? await prefs.remove(key)
+            : await prefs.setString(key, previous);
+      } catch (e, st) {
+        reporter.report(e, st, context: 'LocalStore: rollback failed for $key');
+      }
+    }
+    return ok;
   }
 
   Map<String, dynamic>? _read(String key) {
@@ -73,7 +88,13 @@ class LocalStore {
       if (decoded is Map<String, dynamic>) return decoded;
       throw FormatException('Expected a JSON object', raw);
     } catch (e, st) {
-      // Corrupt data: report it, then let the caller fall back to defaults.
+      // Corrupt data: keep a copy (the next save would overwrite it), report
+      // it, then let the caller fall back to defaults.
+      final raw = prefs.getString(key);
+      final backupKey = '${key}_unreadable';
+      if (raw != null && !prefs.containsKey(backupKey)) {
+        unawaited(prefs.setString(backupKey, raw));
+      }
       reporter.report(e, st, context: 'LocalStore: unreadable $key');
       return null;
     }

@@ -1,5 +1,6 @@
 import 'package:trading_app/core/async/serial_executor.dart';
 import 'package:trading_app/core/storage/local_store.dart';
+import 'package:trading_app/core/storage/persistence_exception.dart';
 import 'package:trading_app/features/watchlist/domain/watchlist.dart';
 import 'package:trading_app/features/watchlist/domain/watchlist_repository.dart';
 import 'package:trading_app/features/watchlist/data/watchlist_json.dart';
@@ -78,9 +79,11 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
 
   @override
   Future<void> saveWatchlists(List<Watchlist> watchlists) async {
-    _cachedWatchlists = List.from(watchlists);
     final payload = {'watchlists': watchlists.map((w) => w.toJson()).toList()};
-    await localStore.saveWatchlists(payload);
+    final ok = await localStore.saveWatchlists(payload);
+    // Only update the cache once the write succeeded.
+    if (!ok) throw const PersistenceException(LocalStore.watchlistsKey);
+    _cachedWatchlists = List.from(watchlists);
   }
 
   Future<List<Watchlist>> _addWatchlist(String name) async {

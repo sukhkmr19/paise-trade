@@ -1,6 +1,7 @@
 import 'package:trading_app/core/async/serial_executor.dart';
 import 'package:trading_app/core/constants.dart';
 import 'package:trading_app/core/storage/local_store.dart';
+import 'package:trading_app/core/storage/persistence_exception.dart';
 import 'package:trading_app/features/portfolio/domain/holding.dart';
 import 'package:trading_app/features/portfolio/domain/order.dart';
 import 'package:trading_app/features/portfolio/domain/wallet.dart';
@@ -71,10 +72,8 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
       'holdings': holdings.map((h) => h.toJson()).toList(),
       'orders': orders.map((o) => o.toJson()).toList(),
     });
-    if (!ok) {
-      // Never confirm an order that was not saved.
-      throw StateError('Order could not be saved. Please try again.');
-    }
+    // Never confirm an order that was not saved.
+    if (!ok) throw const PersistenceException(LocalStore.portfolioKey);
   }
 
   @override
