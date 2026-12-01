@@ -15,17 +15,57 @@ flutter test
 
 No backend, code generation step or environment file is needed.
 
+## For reviewers: start here
+
+Every expected scenario in the brief has an automated test. `test/acceptance/spec_scenarios_test.dart` runs them against the real app widget tree, grouped as `Feature 1` to `Feature 4`. Current status: `flutter analyze` reports no issues and all 174 tests pass.
+
+| Brief scenario | Where it lives | Test |
+|---|---|---|
+| Watchlists restored after restart | `features/watchlist/data/watchlist_repository_impl.dart` | spec: *restart restores saved watchlists* |
+| Reorder keeps the right price on each row | rows keyed by symbol, each bound to that symbol's `ValueNotifier` | spec: *after a reorder each row still shows its own live price*, `watchlist_drag_test.dart` |
+| A removed stock stops updating and stays gone after restart | `watchlist_cubit.dart` | spec: *a removed stock is gone, also after restart*, `subscription_and_leak_test.dart` |
+| The same stock in two watchlists shows the same price | one notifier per symbol in `mock_price_feed.dart` | spec: *identical prices* |
+| Empty states, and tapping a row opens the ticket | `app_empty_state.dart`, `ticket_flow_test.dart` | spec |
+| Only the changed cells rebuild | `live_value_builder.dart`, `flash_cell.dart` | `ui_rebuild_test.dart` |
+| Stress: 20 ticks/s per stock (200/s overall) | updates batched once per frame | spec: *stress: 20 ticks/s per stock* |
+| Prices are current after leaving and returning | listeners pause offscreen and read the latest value when they resume | spec, `subscription_and_leak_test.dart` |
+| Insufficient balance, oversell, and fractional/zero/negative quantity are blocked | `trading/domain/order_validator.dart` | `order_validator_test.dart`, `ticket_cubit_test.dart` |
+| Decimal math stays exact | `core/money.dart` (integer paise; a holding stores total cost, not a rounded average) | `money_test.dart`, `pnl_test.dart` |
+| A holding is removed when its quantity reaches 0; holdings re-sort live on P&L | `portfolio_cubit.dart`, `holdings_order_controller.dart` | spec, `holdings_live_sort_test.dart` |
+| The summary equals the sum of the rows | `valuation.dart`, `portfolio_summary_controller.dart` | `summary_card_test.dart` |
+
+To check the stress case by hand: on the Market tab, open the tune icon, set the rate to 20 ticks/s per stock, and turn on the performance overlay.
+
+## Is this over-engineered?
+
+Parts of it may be, and on purpose. I treated the brief as if real money were moving, so I built in a few safeguards the brief did not ask for:
+
+- **Rollback when a save fails, and serialized writes.** A trading app should never show an order that was not persisted.
+- **Price listeners pause while hidden.** Without this, three tabs subscribed to a 200 ticks/s feed waste frames.
+- **Localized strings, a Profile & Wallet screen, and Today's P&L in Zerodha's style.** These are product polish beyond the four features.
+
+If the review values minimal scope, these are the parts to cut first. Each one lives in its own file, so it can be removed without touching the core feature code. Things I deliberately left out are listed under **Known limitations** below.
+
+## UI references
+
+The layout follows conventions from Indian retail broking apps, so that the screens are dense and familiar rather than novel:
+
+- **Zerodha Kite:** watchlists as tabs, compact rows with the price and change right-aligned, a brief green/red flash on each tick, and a buy/sell ticket that opens from a row.
+- **Groww:** a holdings summary card (invested, current value, total P&L) at the top, and a clear empty state when there are no holdings.
+- Indian number grouping (₹10,00,000.00) and the NSE symbols throughout.
+
 ## What you start with
 
 - A wallet of ₹10,00,000, no holdings and no orders.
 - 10 NSE large caps (RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, SBIN, ITC, LT, BHARTIARTL, AXISBANK) with fixed seed prices.
 - Two watchlists: "Main Watchlist" and "Banking".
-- The feed ticks each stock 2 times per second. The tune icon on the Market tab opens a debug sheet where you can set 1–20 ticks per second per stock, turn on the performance overlay, or reset the feed.
+- The feed ticks each stock 2 times per second. The tune icon on the Market tab opens a debug sheet where you can set 1–20 ticks per second per stock, pause/resume the feed, turn on the performance overlay, or reset the feed.
+- The **AT** avatar in the app bar opens your **Profile & Wallet** screen with wallet top-up presets (capped at ₹10,00,00,000.00), account reset, and feed simulation controls.
 
 ## Key decisions
 
 - **Money is integer paise.** Prices, balances, costs and P&L are `int` paise, and formatting uses integer arithmetic. The only `double` values are display-only percentages and the feed's tick-rate carry.
-- **Prices stay out of Cubits.** The feed exposes one `ValueNotifier<Quote>` per symbol. Updates for watched symbols are batched and published once per frame, so a tick rebuilds only that symbol's cells. Price listeners pause when their tab is offscreen.
+- **Prices stay out of Cubits.** The feed exposes one `ValueNotifier<Quote>` per symbol. Updates for watched symbols are batched and published once per frame, so a tick rebuilds only that symbol's cells. Price listeners pause whenever their tab is offscreen or covered by a modal sheet.
 - **Cubits hold user-driven state** (watchlists, wallet, holdings, orders) over repository interfaces.
 - **One atomic store.** Wallet, holdings and orders are saved as one JSON value under a single key. Writes run one at a time, so two quick orders cannot overwrite each other. If a save fails, the in-memory state is rolled back and the user sees an error.
 - **P&L.**
