@@ -46,13 +46,13 @@ Parts of it may be, and on purpose. I treated the brief as if real money were mo
 
 If the review values minimal scope, these are the parts to cut first. Each one lives in its own file, so it can be removed without touching the core feature code. Things I deliberately left out are listed under **Known limitations** below.
 
+## How I built this
+
+I used an LLM to generate a first working version (the `baseline` commit), then reworked it by hand in small commits: the feature-first structure, integer-paise money, the per-symbol price notifiers with once-per-frame batching, and the atomic store. I also removed parts that turned out to be unneeded (simulated reconnects, golden tests). The later history shows those decisions one at a time. More on this in [docs/HOW_LLMS_WERE_USED.md](docs/HOW_LLMS_WERE_USED.md).
+
 ## UI references
 
-The layout follows conventions from Indian retail broking apps, so that the screens are dense and familiar rather than novel:
-
-- **Zerodha Kite:** watchlists as tabs, compact rows with the price and change right-aligned, a brief green/red flash on each tick, and a buy/sell ticket that opens from a row.
-- **Groww:** a holdings summary card (invested, current value, total P&L) at the top, and a clear empty state when there are no holdings.
-- Indian number grouping (₹10,00,000.00) and the NSE symbols throughout.
+Dense rows and watchlist tabs follow Zerodha Kite. The holdings summary card follows Groww.
 
 ## What you start with
 
@@ -72,7 +72,7 @@ The layout follows conventions from Indian retail broking apps, so that the scre
   - Overall P&L is (LTP − average cost) × qty.
   - Today's P&L follows Zerodha's definition: carried shares are measured from the previous close, shares bought today from their buy price, and the realized P&L of today's sells is added.
   - Realized P&L is recorded on each sell order.
-- **UI toolkit.** The app imports `package:material_ui`, the official Material package. `package:flutter/material.dart` is deprecated since Flutter 3.47.
+- **UI toolkit.** The app imports `package:material_ui`, the official Material package from [flutter/packages](https://github.com/flutter/packages/tree/main/packages/material_ui). `package:flutter/material.dart` carries `@Deprecated('...after v3.47.0...')` in the SDK (see `packages/flutter/lib/material.dart` in your Flutter install).
 
 More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). AI use: [docs/HOW_LLMS_WERE_USED.md](docs/HOW_LLMS_WERE_USED.md).
 
