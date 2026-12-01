@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
+import 'package:trading_app/features/profile/presentation/profile_page.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_cubit.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_state.dart';
 import 'package:trading_app/features/watchlist/presentation/widgets/watchlist_body.dart';
@@ -12,8 +13,9 @@ import 'package:trading_app/features/watchlist/presentation/widgets/watchlist_di
 /// Built from design tokens and shared widgets.
 class WatchlistPage extends StatelessWidget {
   final void Function(String symbol)? onTapStock;
+  final VoidCallback? onOpenProfile;
 
-  const WatchlistPage({super.key, this.onTapStock});
+  const WatchlistPage({super.key, this.onTapStock, this.onOpenProfile});
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +33,8 @@ class WatchlistPage extends StatelessWidget {
               tooltip: l10n.createWatchlist,
               onPressed: () => showCreateWatchlistDialog(context),
             ),
+            if (onOpenProfile != null)
+              ProfileAvatarButton(onPressed: onOpenProfile!),
           ],
         ),
         body: WatchlistBody(onTapStock: onTapStock),

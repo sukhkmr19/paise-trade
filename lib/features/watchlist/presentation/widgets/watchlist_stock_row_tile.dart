@@ -23,7 +23,7 @@ class WatchlistStockRowTile extends StatelessWidget {
     return QuoteTile(
       symbol: symbol,
       showRange: false,
-      flash: false,
+      flash: true,
       onTap: (_) => onTap(),
       trailing: ReorderableDragStartListener(
         index: index,

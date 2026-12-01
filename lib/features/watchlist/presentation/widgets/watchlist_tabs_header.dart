@@ -2,12 +2,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
+import 'package:trading_app/core/theme/app_spacing.dart';
+import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/features/watchlist/domain/watchlist.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_cubit.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_state.dart';
 import 'package:trading_app/features/watchlist/presentation/widgets/watchlist_dialogs.dart';
 
-/// Horizontal watchlist selector chips plus a "new list" chip.
+/// Horizontal watchlist selector pills plus a "new list" pill.
+///
+/// The active tab's menu lives beside the selection tap area rather than inside
+/// `FilterChip.avatar`, so `_RenderChip.hitTest` never intercepts menu taps.
 class WatchlistTabsHeader extends StatelessWidget {
   final WatchlistState state;
 
@@ -15,9 +20,9 @@ class WatchlistTabsHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Height follows the text scale so chips are never clipped.
+    // Height follows the text scale so pills are never clipped.
     return Container(
-      height: 16 + MediaQuery.textScalerOf(context).scale(36).clamp(36, 96),
+      height: 16 + MediaQuery.textScalerOf(context).scale(38).clamp(38, 96),
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -35,21 +40,50 @@ class WatchlistTabsHeader extends StatelessWidget {
           }
           final watchlist = state.watchlists[index];
           final isSelected = watchlist.id == state.activeWatchlistId;
-          return FilterChip(
+          return Material(
             key: ValueKey('tab_${watchlist.id}'),
-            selected: isSelected,
-            label: Text(watchlist.name),
-            side: BorderSide(
-              color: isSelected ? AppColors.textSecondary : AppColors.border,
+            color: isSelected ? AppColors.surfaceRaised : AppColors.background,
+            shape: StadiumBorder(
+              side: BorderSide(
+                color: isSelected
+                    ? AppColors.textPrimary
+                    : AppColors.borderStrong,
+                width: isSelected ? 1.2 : 1,
+              ),
             ),
-            onSelected: (_) =>
-                context.read<WatchlistCubit>().selectWatchlist(watchlist.id),
-            avatar: isSelected
-                ? _WatchlistTabMenu(
+            clipBehavior: Clip.antiAlias,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                InkWell(
+                  onTap: () => context.read<WatchlistCubit>().selectWatchlist(
+                    watchlist.id,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpace.md + 2,
+                      AppSpace.xs + 2,
+                      isSelected ? AppSpace.xs : AppSpace.md + 2,
+                      AppSpace.xs + 2,
+                    ),
+                    child: Text(
+                      watchlist.name,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+                if (isSelected)
+                  _WatchlistTabMenu(
                     watchlist: watchlist,
                     canDelete: state.watchlists.length > 1,
-                  )
-                : null,
+                  ),
+              ],
+            ),
           );
         },
       ),
@@ -68,8 +102,10 @@ class _WatchlistTabMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_vert, size: 16, color: AppColors.textPrimary),
-      padding: EdgeInsets.zero,
+      tooltip: l10n.watchlistOptions,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm),
+      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      icon: const Icon(Icons.more_vert, size: 18, color: AppColors.textPrimary),
       onSelected: (action) {
         if (action == 'rename') {
           showRenameWatchlistDialog(context, watchlist.id, watchlist.name);

@@ -5,6 +5,7 @@ import 'package:trading_app/core/l10n/user_message.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/widgets/app_empty_state.dart';
 import 'package:trading_app/core/widgets/error_banner.dart';
+import 'package:trading_app/core/widgets/market_widgets.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_cubit.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_state.dart';
 import 'package:trading_app/features/watchlist/presentation/widgets/watchlist_dialogs.dart';
@@ -55,6 +56,11 @@ class WatchlistBody extends StatelessWidget {
               ),
             WatchlistTabsHeader(state: state),
             const Divider(height: 1, color: AppColors.border),
+            if (active.symbols.isNotEmpty)
+              ListHeader(
+                left: l10n.stocksCount(active.symbols.length),
+                right: l10n.marketPrice,
+              ),
             Expanded(
               child: active.symbols.isEmpty
                   ? AppEmptyState(

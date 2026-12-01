@@ -1,8 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/core/l10n/l10n_extension.dart';
+import 'package:trading_app/core/theme/app_colors.dart';
+import 'package:trading_app/core/theme/app_spacing.dart';
+import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/features/watchlist/domain/watchlist.dart';
 
-/// Name entry dialog for creating/renaming a watchlist.
+/// Name entry dialog for creating/renaming a watchlist, with quick
+/// suggestion pills when creating a new list.
 class WatchlistNameDialog extends StatefulWidget {
   final String title;
   final String actionLabel;
@@ -28,6 +32,8 @@ class WatchlistNameDialog extends StatefulWidget {
 }
 
 class _WatchlistNameDialogState extends State<WatchlistNameDialog> {
+  static const _suggestions = ['IT Picks', 'Energy', 'Large Cap', 'Dividend'];
+
   late final TextEditingController _controller = TextEditingController(
     text: widget.initialName,
   );
@@ -55,6 +61,14 @@ class _WatchlistNameDialogState extends State<WatchlistNameDialog> {
     }
   }
 
+  void _applySuggestion(String name) {
+    _controller.value = TextEditingValue(
+      text: name,
+      selection: TextSelection.collapsed(offset: name.length),
+    );
+    if (_error != null) setState(() => _error = null);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -63,22 +77,73 @@ class _WatchlistNameDialogState extends State<WatchlistNameDialog> {
       WatchlistNameError.duplicate => l10n.watchlistNameExists,
       null => null,
     };
+    final isCreating = widget.initialName.isEmpty;
+
     return AlertDialog(
-      title: Text(widget.title),
-      content: TextField(
-        key: widget.inputKey,
-        controller: _controller,
-        autofocus: true,
-        maxLength: 40,
-        textInputAction: TextInputAction.done,
-        onSubmitted: (_) => _submit(),
-        onChanged: (_) {
-          if (_error != null) setState(() => _error = null);
-        },
-        decoration: InputDecoration(
-          hintText: l10n.watchlistNameHint,
-          errorText: errorText,
-          errorMaxLines: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      title: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: AppColors.primarySubtle,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+            child: Icon(
+              isCreating ? Icons.bookmark_add_outlined : Icons.edit_outlined,
+              size: 18,
+              color: AppColors.primary,
+            ),
+          ),
+          const SizedBox(width: AppSpace.sm + 2),
+          Expanded(
+            child: Text(
+              widget.title,
+              style: AppTypography.h2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              key: widget.inputKey,
+              controller: _controller,
+              autofocus: true,
+              maxLength: 40,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(),
+              onChanged: (_) {
+                if (_error != null) setState(() => _error = null);
+              },
+              decoration: InputDecoration(
+                hintText: l10n.watchlistNameHint,
+                errorText: errorText,
+                errorMaxLines: 2,
+              ),
+            ),
+            if (isCreating) ...[
+              const SizedBox(height: AppSpace.xs),
+              Wrap(
+                spacing: AppSpace.xs + 2,
+                runSpacing: AppSpace.xs,
+                children: [
+                  for (final s in _suggestions)
+                    ActionChip(
+                      label: Text(s),
+                      onPressed: () => _applySuggestion(s),
+                    ),
+                ],
+              ),
+            ],
+          ],
         ),
       ),
       actions: [
@@ -88,6 +153,13 @@ class _WatchlistNameDialogState extends State<WatchlistNameDialog> {
         ),
         FilledButton(
           key: widget.submitKey,
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            foregroundColor: AppColors.onPrimary,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+            ),
+          ),
           onPressed: _busy ? null : _submit,
           child: Text(widget.actionLabel),
         ),

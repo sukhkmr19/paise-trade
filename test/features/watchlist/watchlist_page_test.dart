@@ -218,4 +218,98 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'Tapping active watchlist overflow menu opens Rename and Delete actions',
+    (tester) async {
+      await cubit.loadWatchlists();
+      await tester.pumpWidget(buildTestApp());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Rename Watchlist'), findsOneWidget);
+      expect(find.text('Delete Watchlist'), findsOneWidget);
+
+      await tester.tap(find.text('Rename Watchlist'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'Core Picks');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Core Picks'), findsOneWidget);
+      expect(cubit.state.activeWatchlist!.name, equals('Core Picks'));
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete Watchlist'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+
+      expect(cubit.state.watchlists.length, equals(1));
+      expect(find.text('Banking'), findsOneWidget);
+    },
+  );
+
+  testWidgets('Picker shows added count, clear search, and Done closes sheet', (
+    tester,
+  ) async {
+    await cubit.loadWatchlists();
+    await tester.pumpWidget(buildTestApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('add_stocks_fab')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('4 of 10 added'), findsOneWidget);
+    expect(find.text('Main Watchlist · 4 of 10 added'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'ITC');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('clear_picker_search')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('clear_picker_search')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('picker_RELIANCE')), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('picker_ITC')),
+      120,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .last,
+    );
+    await tester.tap(find.byKey(const ValueKey('picker_ITC')));
+    await tester.pumpAndSettle();
+    expect(find.text('5 of 10 added'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('picker_done_btn')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('picker_done_btn')), findsNothing);
+  });
+
+  testWidgets('Create dialog quick suggestion pill fills and creates list', (
+    tester,
+  ) async {
+    await cubit.loadWatchlists();
+    await tester.pumpWidget(buildTestApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('create_watchlist_chip')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('IT Picks'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('submit_create_watchlist')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('IT Picks'), findsOneWidget);
+    expect(cubit.state.activeWatchlist!.name, equals('IT Picks'));
+  });
 }
