@@ -2,40 +2,40 @@ import 'package:material_ui/material_ui.dart';
 
 /// Colour tokens. Components reference these roles, never raw hex.
 ///
-/// Direction: calm, dense, dark "terminal-lite". Neutral surfaces separated by
-/// hairlines; green/red are reserved for price direction and P&L only, so
-/// colour always carries meaning.
+/// Direction: clean, high-contrast light trading UI. Crisp white surfaces
+/// separated by light hairlines; emerald green and coral red are reserved
+/// for price direction, Buy/Sell actions, and P&L only.
 abstract class AppColors {
-  // Surfaces (darkest -> lightest)
-  static const Color background = Color(0xFF0D0F12);
-  static const Color cardSurface = Color(0xFF14171B); // panels, summary
-  static const Color surfaceRaised = Color(0xFF1B1F24); // inputs, chips
-  static const Color modalSurface = Color(0xFF15181C); // sheets
+  // Surfaces (light canvas & cards)
+  static const Color background = Color(0xFFFFFFFF);
+  static const Color cardSurface = Color(0xFFFFFFFF);
+  static const Color surfaceSubtle = Color(0xFFF8F9FB);
+  static const Color surfaceRaised = Color(0xFFF3F4F6); // inputs, chips
+  static const Color modalSurface = Color(0xFFFFFFFF); // sheets
 
   // Lines
-  static const Color border = Color(0xFF242930); // hairlines, dividers
-  static const Color borderStrong = Color(0xFF323842); // input outlines
+  static const Color border = Color(0xFFECEDEF); // hairlines, dividers
+  static const Color borderStrong = Color(0xFFD5D9E0); // input/card outlines
 
-  // Text
-  static const Color textPrimary = Color(0xFFE7E9EC);
-  static const Color textSecondary = Color(0xFF9AA1AB);
-  static const Color textMuted = Color(
-    0xFF838C98,
-  ); // >= 4.5:1 on all surfaces (AA)
+  // Text (verified AA contrast on white and surfaceRaised)
+  static const Color textPrimary = Color(0xFF1B1E28);
+  static const Color textSecondary = Color(0xFF525866);
+  static const Color textMuted = Color(0xFF646B78);
 
-  // Brand / action (neutral blue so it never reads as gain or loss)
-  static const Color primary = Color(0xFF4C8DFF);
-  static const Color primaryAccent = Color(0xFF7AAAFF);
+  // Brand / action (indigo-blue so navigation/actions stay distinct from gain/loss)
+  static const Color primary = Color(0xFF5367FF);
+  static const Color primaryAccent = Color(0xFF3E52E8);
+  static const Color primarySubtle = Color(0x145367FF);
   static const Color onPrimary = Color(0xFFFFFFFF);
 
   // Market direction
-  static const Color gain = Color(0xFF26C281);
-  static const Color loss = Color(0xFFF2545B);
-  static const Color gainSubtle = Color(0x2626C281); // 15% for pills/flash
-  static const Color lossSubtle = Color(0x26F2545B);
+  static const Color gain = Color(0xFF00A87E);
+  static const Color loss = Color(0xFFDF4730);
+  static const Color gainSubtle = Color(0x1A00A87E); // 10% mint fill
+  static const Color lossSubtle = Color(0x1ADF4730); // 10% coral fill
 
   // Feedback
-  static const Color warning = Color(0xFFF5B748);
+  static const Color warning = Color(0xFFD97706);
   static const Color error = loss;
 
   /// Direction colour for a signed value; neutral for zero.

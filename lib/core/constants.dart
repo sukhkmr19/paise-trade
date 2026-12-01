@@ -39,4 +39,5 @@ abstract class AppConstants {
   };
 
   static const int startingWalletBalancePaise = 100000000; // ₹10,00,000.00
+  static const int maxWalletBalancePaise = 10000000000; // ₹10,00,00,000.00 cap
 }

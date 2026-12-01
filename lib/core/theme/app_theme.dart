@@ -5,8 +5,8 @@ import 'package:trading_app/core/theme/app_typography.dart';
 
 /// Builds the single app theme from tokens.
 abstract class AppTheme {
-  static ThemeData dark() {
-    final scheme = const ColorScheme.dark(
+  static ThemeData light() {
+    const scheme = ColorScheme.light(
       primary: AppColors.primary,
       onPrimary: AppColors.onPrimary,
       secondary: AppColors.primaryAccent,
@@ -25,7 +25,7 @@ abstract class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.background,
       // Lightweight ink ripple avoids InkSparkle's fragment shader on taps.
@@ -51,7 +51,7 @@ abstract class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: AppTypography.h1,
-        iconTheme: IconThemeData(color: AppColors.textSecondary),
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
       ),
       cardTheme: const CardThemeData(
         color: AppColors.cardSurface,
@@ -61,13 +61,15 @@ abstract class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: AppColors.surfaceRaised,
+        indicatorColor: AppColors.primarySubtle,
         height: 64,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (s) => AppTypography.caption.copyWith(
-            fontWeight: FontWeight.w600,
+            fontWeight: s.contains(WidgetState.selected)
+                ? FontWeight.w600
+                : FontWeight.w500,
             color: s.contains(WidgetState.selected)
-                ? AppColors.textPrimary
+                ? AppColors.primary
                 : AppColors.textMuted,
           ),
         ),
@@ -75,7 +77,7 @@ abstract class AppTheme {
           (s) => IconThemeData(
             size: 22,
             color: s.contains(WidgetState.selected)
-                ? AppColors.textPrimary
+                ? AppColors.primary
                 : AppColors.textMuted,
           ),
         ),
@@ -91,11 +93,11 @@ abstract class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.fixed,
-        backgroundColor: AppColors.surfaceRaised,
+        backgroundColor: AppColors.textPrimary,
         contentTextStyle: AppTypography.bodyMedium.copyWith(
-          color: AppColors.textPrimary,
+          color: AppColors.background,
         ),
-        actionTextColor: AppColors.primaryAccent,
+        actionTextColor: AppColors.gain,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -105,7 +107,7 @@ abstract class AppTheme {
         hintStyle: AppTypography.bodyMedium.copyWith(
           color: AppColors.textMuted,
         ),
-        // Error text must be clearly readable (it was invisible before).
+        // Error text must be clearly readable.
         errorStyle: AppTypography.bodySmall.copyWith(color: AppColors.loss),
         border: outline(AppColors.borderStrong),
         enabledBorder: outline(AppColors.borderStrong),
@@ -120,7 +122,7 @@ abstract class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.background,
         selectedColor: AppColors.surfaceRaised,
-        side: const BorderSide(color: AppColors.border),
+        side: const BorderSide(color: AppColors.borderStrong),
         labelStyle: AppTypography.bodySmall.copyWith(
           color: AppColors.textPrimary,
           fontWeight: FontWeight.w600,
@@ -140,4 +142,7 @@ abstract class AppTheme {
       ),
     );
   }
+
+  /// Legacy alias kept so existing test harnesses continue to compile.
+  static ThemeData dark() => light();
 }

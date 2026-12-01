@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/core/l10n/l10n_extension.dart';
+import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/features/market/presentation/market_page.dart';
 import 'package:trading_app/features/portfolio/presentation/holdings_page.dart';
 import 'package:trading_app/features/portfolio/presentation/orders_page.dart';
+import 'package:trading_app/features/profile/presentation/profile_page.dart';
 import 'package:trading_app/features/trading/presentation/buy_sell_ticket_page.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_page.dart';
 
@@ -36,6 +38,16 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     unawaited(BuySellTicketPage.showAsModalSheet(context, symbol: symbol));
   }
 
+  void _openProfile() {
+    unawaited(
+      ProfilePage.open(
+        context,
+        showPerformanceOverlay: widget.showPerformanceOverlay,
+        onTogglePerformanceOverlay: widget.onTogglePerformanceOverlay,
+      ),
+    );
+  }
+
   void _onTabSelected(int index) {
     if (index != _selectedIndex) {
       setState(() {
@@ -56,13 +68,17 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           showPerformanceOverlay: widget.showPerformanceOverlay,
           onTogglePerformanceOverlay: widget.onTogglePerformanceOverlay,
           onStockSelected: _openBuySellTicket,
+          onOpenProfile: _openProfile,
         );
       case 1:
-        return WatchlistPage(onTapStock: _openBuySellTicket);
+        return WatchlistPage(
+          onTapStock: _openBuySellTicket,
+          onOpenProfile: _openProfile,
+        );
       case 2:
-        return const HoldingsPage();
+        return HoldingsPage(onOpenProfile: _openProfile);
       case 3:
-        return const OrdersPage();
+        return OrdersPage(onOpenProfile: _openProfile);
       default:
         return const SizedBox.shrink();
     }
@@ -71,6 +87,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Pause background tab tickers and flash animations whenever a modal sheet
+    // or pushed route covers the navigation shell.
+    final isRouteCurrent = ModalRoute.isCurrentOf(context) ?? true;
 
     return Scaffold(
       // All text fields live in modal sheets/dialogs; avoid re-laying out all
@@ -80,38 +99,43 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         index: _selectedIndex,
         children: List.generate(
           4,
-          // Hidden tabs stop animating (flash tickers) while off-screen.
+          // Hidden or covered tabs stop animating (flash tickers) off-screen.
           (index) => TickerMode(
-            enabled: index == _selectedIndex,
+            enabled: isRouteCurrent && index == _selectedIndex,
             child: _buildLazyTabChild(index),
           ),
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: _onTabSelected,
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.candlestick_chart_outlined),
-            selectedIcon: const Icon(Icons.candlestick_chart),
-            label: l10n.market,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.star_outline),
-            selectedIcon: const Icon(Icons.star),
-            label: l10n.watchlist,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.pie_chart_outline),
-            selectedIcon: const Icon(Icons.pie_chart),
-            label: l10n.portfolio,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.receipt_long_outlined),
-            selectedIcon: const Icon(Icons.receipt_long),
-            label: l10n.orders,
-          ),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.border)),
+        ),
+        child: NavigationBar(
+          selectedIndex: _selectedIndex,
+          onDestinationSelected: _onTabSelected,
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.candlestick_chart_outlined),
+              selectedIcon: const Icon(Icons.candlestick_chart),
+              label: l10n.market,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.bookmark_border),
+              selectedIcon: const Icon(Icons.bookmark),
+              label: l10n.watchlist,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.pie_chart_outline),
+              selectedIcon: const Icon(Icons.pie_chart),
+              label: l10n.portfolio,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.receipt_long_outlined),
+              selectedIcon: const Icon(Icons.receipt_long),
+              label: l10n.orders,
+            ),
+          ],
+        ),
       ),
     );
   }

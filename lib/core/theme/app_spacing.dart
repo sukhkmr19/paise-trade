@@ -22,5 +22,5 @@ abstract class AppRadius {
 abstract class AppMotion {
   static const Duration fast = Duration(milliseconds: 150);
   static const Duration base = Duration(milliseconds: 220);
-  static const Duration flash = Duration(milliseconds: 260);
+  static const Duration flash = Duration(milliseconds: 450);
 }

@@ -74,7 +74,7 @@ class _MyAppState extends State<MyApp> {
             AppLocalizations.delegate,
             ...GlobalMaterialLocalizations.delegates,
           ],
-          theme: AppTheme.dark(),
+          theme: AppTheme.light(),
           home: MainNavigationScreen(
             showPerformanceOverlay: _showPerformanceOverlay,
             onTogglePerformanceOverlay: (val) {
