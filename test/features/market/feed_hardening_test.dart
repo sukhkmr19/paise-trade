@@ -110,13 +110,6 @@ void main() {
       }
       expect(qa, qb);
     });
-
-    test('picks only known symbols', () {
-      final walk = RandomWalk(Random(3));
-      for (var i = 0; i < 100; i++) {
-        expect(AppConstants.symbols, contains(walk.pick(AppConstants.symbols)));
-      }
-    });
   });
 
   testWidgets('feed pauses in background and resumes in foreground', (

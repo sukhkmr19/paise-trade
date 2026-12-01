@@ -28,7 +28,4 @@ class RandomWalk {
       lowPaise: min(current.effectiveLow, ltp),
     );
   }
-
-  /// Picks a random symbol (avoids the round-robin "sweeping" flash).
-  String pick(List<String> symbols) => symbols[_random.nextInt(symbols.length)];
 }

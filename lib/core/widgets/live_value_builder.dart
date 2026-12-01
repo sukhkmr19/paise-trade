@@ -5,8 +5,6 @@ import 'package:material_ui/material_ui.dart';
 /// active ([TickerMode] enabled). Rows on hidden tabs (kept alive by the
 /// IndexedStack) therefore stop rebuilding on every tick, and read the
 /// current value the moment they become visible again.
-/// [ValueListenableBuilder] that only listens while its subtree is active
-/// ([TickerMode] enabled), so rows on hidden tabs stop rebuilding.
 class LiveValueBuilder<T> extends StatelessWidget {
   final ValueListenable<T> valueListenable;
   final Widget Function(BuildContext context, T value) builder;
