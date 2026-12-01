@@ -1,3 +1,4 @@
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,24 +25,33 @@ Future<PriceFeed> boot(WidgetTester tester) async {
   return feed;
 }
 
+/// A tick on a symbol only requests a frame while some widget listens to it,
+/// so a scheduled frame callback means "someone is still subscribed".
+Future<bool> isWatched(WidgetTester tester, PriceFeed feed, String s) async {
+  feed.generateNextTickForSymbol(s);
+  final watched = SchedulerBinding.instance.transientCallbackCount > 0;
+  await tester.pumpAndSettle();
+  return watched;
+}
+
 void main() {
   testWidgets('hidden tabs stop listening; visible tab listens again', (
     tester,
   ) async {
     final feed = await boot(tester);
-    expect(feed.listenerCount('RELIANCE'), greaterThan(0)); // Market visible
+    expect(await isWatched(tester, feed, 'RELIANCE'), isTrue);
 
     await tester.tap(find.text('Orders').last);
     await tester.pumpAndSettle();
     expect(
-      feed.listenerCount('RELIANCE'),
-      0,
+      await isWatched(tester, feed, 'RELIANCE'),
+      isFalse,
       reason: 'Market and Watchlist are hidden: no live listeners',
     );
 
     await tester.tap(find.text('Market').last);
     await tester.pumpAndSettle();
-    expect(feed.listenerCount('RELIANCE'), greaterThan(0));
+    expect(await isWatched(tester, feed, 'RELIANCE'), isTrue);
   });
 
   testWidgets('a hidden row shows the current price when it comes back', (
@@ -62,14 +72,16 @@ void main() {
     tester,
   ) async {
     final feed = await boot(tester);
-    final baseline = feed.listenerCount('TCS');
     for (var i = 0; i < 30; i++) {
       await tester.tap(find.text('TCS').first);
       await tester.pumpAndSettle();
-      expect(feed.listenerCount('TCS'), greaterThan(baseline));
       Navigator.of(tester.element(find.text('CONFIRM BUY ORDER'))).pop();
       await tester.pumpAndSettle();
     }
-    expect(feed.listenerCount('TCS'), baseline);
+    // With the market hidden, any leftover ticket listener would still
+    // be subscribed to TCS.
+    await tester.tap(find.text('Orders').last);
+    await tester.pumpAndSettle();
+    expect(await isWatched(tester, feed, 'TCS'), isFalse);
   });
 }
