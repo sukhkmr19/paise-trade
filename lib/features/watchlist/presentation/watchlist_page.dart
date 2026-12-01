@@ -27,143 +27,151 @@ class WatchlistPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.watchlists, style: AppTypography.h2),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            tooltip: l10n.createWatchlist,
-            onPressed: () => _showCreateWatchlistDialog(context),
-          ),
-        ],
-      ),
-      body: BlocBuilder<WatchlistCubit, WatchlistState>(
-        builder: (context, state) {
-          if (state.status == WatchlistStatus.loading &&
-              state.watchlists.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
-          }
+    // Own ScaffoldMessenger so the Undo SnackBar binds to this tab's Scaffold
+    // and lifts the Add Stocks FAB above it instead of overlapping it.
+    return ScaffoldMessenger(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.watchlists),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.add),
+              tooltip: l10n.createWatchlist,
+              onPressed: () => _showCreateWatchlistDialog(context),
+            ),
+          ],
+        ),
+        body: BlocBuilder<WatchlistCubit, WatchlistState>(
+          builder: (context, state) {
+            if (state.status == WatchlistStatus.loading &&
+                state.watchlists.isEmpty) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-          final cubit = context.read<WatchlistCubit>();
-          if (state.watchlists.isEmpty &&
-              state.status == WatchlistStatus.error) {
-            return AppEmptyState.error(
-              title: l10n.loadFailedTitle,
-              description: userMessage(l10n, state.errorMessage),
-              retryLabel: l10n.retry,
-              onRetry: cubit.loadWatchlists,
-            );
-          }
+            final cubit = context.read<WatchlistCubit>();
+            if (state.watchlists.isEmpty &&
+                state.status == WatchlistStatus.error) {
+              return AppEmptyState.error(
+                title: l10n.loadFailedTitle,
+                description: userMessage(l10n, state.errorMessage),
+                retryLabel: l10n.retry,
+                onRetry: cubit.loadWatchlists,
+              );
+            }
 
-          final activeWatchlist = state.activeWatchlist;
-          if (activeWatchlist == null) {
-            return AppEmptyState(
-              icon: Icons.star_outline,
-              title: l10n.noActiveWatchlist,
-              description: l10n.createFirstWatchlist,
-              actionLabel: l10n.createWatchlist,
-              onActionPressed: () => _showCreateWatchlistDialog(context),
-            );
-          }
+            final activeWatchlist = state.activeWatchlist;
+            if (activeWatchlist == null) {
+              return AppEmptyState(
+                icon: Icons.star_outline,
+                title: l10n.noActiveWatchlist,
+                description: l10n.createFirstWatchlist,
+                actionLabel: l10n.createWatchlist,
+                onActionPressed: () => _showCreateWatchlistDialog(context),
+              );
+            }
 
-          return Column(
-            children: [
-              if (state.errorMessage != null)
-                ErrorBanner(
-                  message: userMessage(l10n, state.errorMessage),
-                  actionLabel: l10n.retry,
-                  onAction: cubit.loadWatchlists,
+            return Column(
+              children: [
+                if (state.errorMessage != null)
+                  ErrorBanner(
+                    message: userMessage(l10n, state.errorMessage),
+                    actionLabel: l10n.retry,
+                    onAction: cubit.loadWatchlists,
+                  ),
+                // Watchlist selector tabs
+                _buildWatchlistHeaderTabs(context, state),
+                const Divider(height: 1, color: AppColors.border),
+                // Stock list or empty state
+                Expanded(
+                  child: activeWatchlist.symbols.isEmpty
+                      ? AppEmptyState(
+                          icon: Icons.star_outline,
+                          title: l10n.emptyWatchlist,
+                          description: l10n.emptyWatchlistDescription,
+                          actionLabel: l10n.addStocks,
+                          onActionPressed: () => _showStockPicker(
+                            context,
+                            activeWatchlist.symbols,
+                          ),
+                        )
+                      : ReorderableListView.builder(
+                          padding: const EdgeInsets.only(bottom: 96),
+                          buildDefaultDragHandles: false,
+                          itemCount: activeWatchlist.symbols.length,
+                          onReorderItem: (oldIndex, newIndex) {
+                            unawaited(
+                              context.read<WatchlistCubit>().reorderStocks(
+                                activeWatchlist.id,
+                                oldIndex,
+                                newIndex,
+                              ),
+                            );
+                          },
+                          itemBuilder: (context, index) {
+                            final symbol = activeWatchlist.symbols[index];
+                            return Dismissible(
+                              key: ValueKey('dismiss_$symbol'),
+                              direction: DismissDirection.endToStart,
+                              background: Container(
+                                alignment: Alignment.centerRight,
+                                padding: const EdgeInsets.only(
+                                  right: AppSpace.xl,
+                                ),
+                                color: AppColors.lossSubtle,
+                                child: Text(
+                                  l10n.remove,
+                                  style: AppTypography.bodySmall.copyWith(
+                                    color: AppColors.loss,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              onDismissed: (_) => _removeWithUndo(
+                                context,
+                                activeWatchlist.id,
+                                symbol,
+                                index,
+                              ),
+                              child: DecoratedBox(
+                                decoration: const BoxDecoration(
+                                  border: Border(
+                                    bottom: BorderSide(color: AppColors.border),
+                                  ),
+                                ),
+                                child: WatchlistStockRowTile(
+                                  key: ValueKey('stock_row_$symbol'),
+                                  symbol: symbol,
+                                  index: index,
+                                  onTap: () => onTapStock?.call(symbol),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                 ),
-              // Watchlist selector tabs
-              _buildWatchlistHeaderTabs(context, state),
-              const Divider(height: 1, color: AppColors.border),
-              // Stock list or empty state
-              Expanded(
-                child: activeWatchlist.symbols.isEmpty
-                    ? AppEmptyState(
-                        icon: Icons.star_outline,
-                        title: l10n.emptyWatchlist,
-                        description: l10n.emptyWatchlistDescription,
-                        actionLabel: l10n.addStocks,
-                        onActionPressed: () =>
-                            _showStockPicker(context, activeWatchlist.symbols),
-                      )
-                    : ReorderableListView.builder(
-                        padding: const EdgeInsets.only(bottom: 96),
-                        buildDefaultDragHandles: false,
-                        itemCount: activeWatchlist.symbols.length,
-                        onReorderItem: (oldIndex, newIndex) {
-                          unawaited(
-                            context.read<WatchlistCubit>().reorderStocks(
-                              activeWatchlist.id,
-                              oldIndex,
-                              newIndex,
-                            ),
-                          );
-                        },
-                        itemBuilder: (context, index) {
-                          final symbol = activeWatchlist.symbols[index];
-                          return Dismissible(
-                            key: ValueKey('dismiss_$symbol'),
-                            direction: DismissDirection.endToStart,
-                            background: Container(
-                              alignment: Alignment.centerRight,
-                              padding: const EdgeInsets.only(
-                                right: AppSpace.xl,
-                              ),
-                              color: AppColors.lossSubtle,
-                              child: Text(
-                                l10n.remove,
-                                style: AppTypography.bodySmall.copyWith(
-                                  color: AppColors.loss,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                            onDismissed: (_) => _removeWithUndo(
-                              context,
-                              activeWatchlist.id,
-                              symbol,
-                              index,
-                            ),
-                            child: DecoratedBox(
-                              decoration: const BoxDecoration(
-                                border: Border(
-                                  bottom: BorderSide(color: AppColors.border),
-                                ),
-                              ),
-                              child: WatchlistStockRowTile(
-                                key: ValueKey('stock_row_$symbol'),
-                                symbol: symbol,
-                                index: index,
-                                onTap: () => onTapStock?.call(symbol),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-              ),
-            ],
-          );
-        },
-      ),
-      floatingActionButton: BlocBuilder<WatchlistCubit, WatchlistState>(
-        builder: (context, state) {
-          final activeId = state.activeWatchlistId;
-          if (activeId == null) return const SizedBox.shrink();
-          final activeSymbols = state.activeWatchlist?.symbols ?? [];
+              ],
+            );
+          },
+        ),
+        floatingActionButton: BlocBuilder<WatchlistCubit, WatchlistState>(
+          builder: (context, state) {
+            final activeId = state.activeWatchlistId;
+            final activeSymbols = state.activeWatchlist?.symbols ?? const [];
+            if (activeId == null || activeSymbols.isEmpty) {
+              return const SizedBox.shrink();
+            }
 
-          return FloatingActionButton.extended(
-            backgroundColor: AppColors.primary,
-            foregroundColor: AppColors.onPrimary,
-            elevation: 0,
-            key: const ValueKey('add_stocks_fab'),
-            onPressed: () => _showStockPicker(context, activeSymbols),
-            icon: const Icon(Icons.add),
-            label: Text(l10n.addStocks),
-          );
-        },
+            return FloatingActionButton.extended(
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.onPrimary,
+              elevation: 0,
+              key: const ValueKey('add_stocks_fab'),
+              onPressed: () => _showStockPicker(context, activeSymbols),
+              icon: const Icon(Icons.add),
+              label: Text(l10n.addStocks),
+            );
+          },
+        ),
       ),
     );
   }
@@ -205,7 +213,11 @@ class WatchlistPage extends StatelessWidget {
             },
             avatar: isSelected
                 ? PopupMenuButton<String>(
-                    icon: const Icon(Icons.more_vert, size: 16),
+                    icon: const Icon(
+                      Icons.more_vert,
+                      size: 16,
+                      color: AppColors.textPrimary,
+                    ),
                     padding: EdgeInsets.zero,
                     onSelected: (action) {
                       if (action == 'rename') {
@@ -286,13 +298,16 @@ class WatchlistPage extends StatelessWidget {
                   .firstOrNull;
               if (list == null) return;
               await cubit.addStockToWatchlist(watchlistId, symbol);
-              final symbols = cubit.state.watchlists
-                  .firstWhere((w) => w.id == watchlistId)
-                  .symbols;
+              final updated = cubit.state.watchlists
+                  .where((w) => w.id == watchlistId)
+                  .firstOrNull;
+              if (updated == null) return;
+              final currentIdx = updated.symbols.indexOf(symbol);
+              if (currentIdx < 0) return;
               await cubit.reorderStocks(
                 watchlistId,
-                symbols.length - 1,
-                index.clamp(0, symbols.length - 1),
+                currentIdx,
+                index.clamp(0, updated.symbols.length - 1),
               );
             },
           ),
@@ -403,6 +418,7 @@ class WatchlistStockRowTile extends StatelessWidget {
     return QuoteTile(
       symbol: symbol,
       showRange: false,
+      flash: false,
       onTap: (_) => onTap(),
       trailing: ReorderableDragStartListener(
         index: index,
@@ -496,6 +512,7 @@ class _WatchlistNameDialogState extends State<WatchlistNameDialog> {
         decoration: InputDecoration(
           hintText: l10n.watchlistNameHint,
           errorText: errorText,
+          errorMaxLines: 2,
         ),
       ),
       actions: [

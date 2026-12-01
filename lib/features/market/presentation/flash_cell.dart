@@ -22,6 +22,8 @@ class FlashCell extends StatefulWidget {
 @visibleForTesting
 class FlashCellState extends State<FlashCell>
     with SingleTickerProviderStateMixin {
+  static const _radius = BorderRadius.all(Radius.circular(AppRadius.sm));
+
   late final AnimationController _controller;
   late final CurvedAnimation _curve;
   Color _from = Colors.transparent;
@@ -65,16 +67,21 @@ class FlashCellState extends State<FlashCell>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _curve,
-      builder: (context, child) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: currentColor,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-        ),
-        child: child,
+    // Own RepaintBoundary isolates the 260ms fade animation to just the price
+    // pill so sibling static text and CustomPaint in QuoteTile never repaint.
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _curve,
+        builder: (context, child) {
+          final color = currentColor;
+          if (color.a == 0) return child!;
+          return DecoratedBox(
+            decoration: BoxDecoration(color: color, borderRadius: _radius),
+            child: child,
+          );
+        },
+        child: widget.child,
       ),
-      child: widget.child,
     );
   }
 }

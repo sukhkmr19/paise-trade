@@ -210,6 +210,54 @@ class ListHeader extends StatelessWidget {
   }
 }
 
+/// Returns whether horizontal numeric layouts should use tight/scale-down mode
+/// (narrow phones <360dp or accessibility text scaling >1.2x).
+bool isCompactMetrics(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(10) > 12 ||
+    MediaQuery.sizeOf(context).width < 360;
+
+/// Wraps [child] in [FittedBox] only when compact/large-text scaling is
+/// needed, avoiding dry-layout overhead on standard 1.0x viewports.
+class ScaleDownIfTight extends StatelessWidget {
+  final AlignmentGeometry alignment;
+  final Widget child;
+
+  const ScaleDownIfTight({
+    super.key,
+    this.alignment = Alignment.center,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isCompactMetrics(context)) return child;
+    return FittedBox(fit: BoxFit.scaleDown, alignment: alignment, child: child);
+  }
+}
+
+/// On standard screens lets a right-hand `Row` child take its natural width
+/// alongside an [Expanded] left child (zero `FittedBox` / flex overhead); on
+/// compact/large-text screens caps and scales it down cleanly.
+Widget compactFlexibleRight({
+  required BuildContext context,
+  required Widget child,
+  AlignmentGeometry alignment = Alignment.centerRight,
+  int flex = 1,
+}) {
+  if (!isCompactMetrics(context)) return child;
+  return Flexible(
+    flex: flex,
+    child: Align(
+      alignment: alignment,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: alignment,
+        child: child,
+      ),
+    ),
+  );
+}
+
 /// BUY / SELL pill. Colour plus the word itself (not colour alone).
 class SidePill extends StatelessWidget {
   final bool isBuy;

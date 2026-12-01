@@ -12,11 +12,21 @@ void main() {
       expect(m2.rupees, equals(1000000.0));
     });
 
-    test('Formatting as Indian Rupee currency', () {
-      final m = PaiseMoney.fromPaise(294535);
-      final formatted = m.format();
-      expect(formatted, contains('₹'));
-      expect(formatted, contains('2,945.35'));
+    test('Formatting as Indian Rupee currency matches exact INR grouping', () {
+      expect(const PaiseMoney.fromPaise(0).format(), '₹0.00');
+      expect(const PaiseMoney.fromPaise(5).format(), '₹0.05');
+      expect(const PaiseMoney.fromPaise(99).format(), '₹0.99');
+      expect(const PaiseMoney.fromPaise(10000).format(), '₹100.00');
+      expect(const PaiseMoney.fromPaise(99999).format(), '₹999.99');
+      expect(const PaiseMoney.fromPaise(100000).format(), '₹1,000.00');
+      expect(const PaiseMoney.fromPaise(294535).format(), '₹2,945.35');
+      expect(const PaiseMoney.fromPaise(10000000).format(), '₹1,00,000.00');
+      expect(const PaiseMoney.fromPaise(100000000).format(), '₹10,00,000.00');
+      expect(
+        const PaiseMoney.fromPaise(12345678901).format(),
+        '₹12,34,56,789.01',
+      );
+      expect(const PaiseMoney.fromPaise(-294535).format(), '-₹2,945.35');
     });
 
     test('Arithmetic operations', () {

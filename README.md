@@ -2,14 +2,14 @@
 
 Watchlists, live market prices, buy/sell orders and holdings with live P&L, all driven by a simulated NSE market-data feed for 10 stocks.
 
-**Walkthrough video (2 min):** [docs/walkthrough.mp4](docs/walkthrough.mp4)
+**Walkthrough video (36 s):** [docs/walkthrough.mp4](docs/walkthrough.mp4)
 
 ## Run
 
 ```bash
 flutter pub get && flutter run          # no codegen, no backend, no .env
 flutter analyze                         # strict mode, 0 issues
-flutter test --exclude-tags golden      # 151 tests: unit, widget, flow, acceptance
+flutter test --exclude-tags golden      # 157 tests: unit, widget, flow, acceptance
 ```
 
 The debug sheet (⚙ on Markets) lets you:
@@ -27,7 +27,7 @@ The debug sheet (⚙ on Markets) lets you:
 - **Money is integer paise end to end.**
   - A holding stores quantity and total cost. Average cost is derived from them, so it can never drift.
   - Order size is bounded, and very large partial sells use `BigInt`.
-  - *Trade-off:* every display needs formatting, done by one shared `NumberFormat`.
+  - *Trade-off:* every display needs formatting, handled in pure integer arithmetic (`PaiseMoney.formatPaise`) to avoid per-tick `NumberFormat` allocations.
 - **One atomic JSON value for wallet, holdings and orders; writes go through a mutex.**
   - Corrupt records are skipped and reported.
   - Concurrent orders cannot lose updates; this is tested.

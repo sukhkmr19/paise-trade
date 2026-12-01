@@ -37,6 +37,7 @@ class AggregateSummaryCard extends StatefulWidget {
 class AggregateSummaryCardState extends State<AggregateSummaryCard> {
   final Map<String, VoidCallback> _listeners = {};
   final Map<String, int> _mark = {};
+  final ValueNotifier<int> _liveRevision = ValueNotifier<int>(0);
   late MarketFeed _feed;
   int _invested = 0;
   int _current = 0;
@@ -79,6 +80,7 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
   @override
   void dispose() {
     _detach();
+    _liveRevision.dispose();
     super.dispose();
   }
 
@@ -100,10 +102,9 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
         final prev = _mark[h.symbol]!;
         if (next == prev) return;
         _mark[h.symbol] = next;
-        setState(() {
-          _current += h.quantity * (next - prev);
-          if (listenable.value.isAvailable) _day += h.quantity * (next - prev);
-        });
+        _current += h.quantity * (next - prev);
+        if (listenable.value.isAvailable) _day += h.quantity * (next - prev);
+        _liveRevision.value++;
       }
 
       listenable.addListener(onTick);
@@ -121,82 +122,100 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final pnl = _current - _invested;
-    final pct = _invested == 0 ? 0.0 : pnl * 100.0 / _invested;
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpace.lg),
-      decoration: BoxDecoration(
-        color: AppColors.cardSurface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.currentValue.toUpperCase(), style: AppTypography.overline),
-          const SizedBox(height: AppSpace.xs),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              PaiseMoney.fromPaise(_current).format(),
-              style: AppTypography.display,
+    return RepaintBoundary(
+      child: Container(
+        padding: const EdgeInsets.all(AppSpace.lg),
+        decoration: BoxDecoration(
+          color: AppColors.cardSurface,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Only the live figures update on price ticks; container, borders,
+            // divider and static invested/cash stats remain untouched.
+            RepaintBoundary(
+              child: ValueListenableBuilder<int>(
+                valueListenable: _liveRevision,
+                builder: (context, _, _) {
+                  final pnl = _current - _invested;
+                  final pct = _invested == 0 ? 0.0 : pnl * 100.0 / _invested;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.currentValue.toUpperCase(),
+                        style: AppTypography.overline,
+                      ),
+                      const SizedBox(height: AppSpace.xs),
+                      ScaleDownIfTight(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          PaiseMoney.fromPaise(_current).format(),
+                          style: AppTypography.display,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpace.xs),
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: AppSpace.sm,
+                        runSpacing: AppSpace.xs,
+                        children: [
+                          Text(
+                            signedRupees(pnl),
+                            style: AppTypography.numSmall.copyWith(
+                              color: AppColors.forSign(pnl),
+                              fontSize: 14,
+                            ),
+                          ),
+                          ChangePill(percent: pct, sign: pnl),
+                          Text(l10n.totalPnL, style: AppTypography.caption),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpace.xs),
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: AppSpace.sm,
+                        children: [
+                          Text(
+                            signedRupees(_day),
+                            style: AppTypography.numSmall.copyWith(
+                              color: AppColors.forSign(_day),
+                            ),
+                          ),
+                          Text(l10n.dayPnl, style: AppTypography.caption),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpace.xs),
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpace.sm,
-            runSpacing: AppSpace.xs,
-            children: [
-              Text(
-                signedRupees(pnl),
-                style: AppTypography.numSmall.copyWith(
-                  color: AppColors.forSign(pnl),
-                  fontSize: 14,
+            const SizedBox(height: AppSpace.lg),
+            const Divider(),
+            const SizedBox(height: AppSpace.md),
+            Row(
+              children: [
+                Expanded(
+                  child: _Stat(
+                    label: l10n.totalInvested,
+                    value: PaiseMoney.fromPaise(_invested).format(),
+                  ),
                 ),
-              ),
-              ChangePill(percent: pct, sign: pnl),
-              Text(l10n.totalPnL, style: AppTypography.caption),
-            ],
-          ),
-          const SizedBox(height: AppSpace.xs),
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpace.sm,
-            children: [
-              Text(
-                signedRupees(_day),
-                style: AppTypography.numSmall.copyWith(
-                  color: AppColors.forSign(_day),
+                const SizedBox(width: AppSpace.md),
+                Expanded(
+                  child: _Stat(
+                    label: l10n.cashAvailable,
+                    value: PaiseMoney.fromPaise(widget.cashPaise).format(),
+                    alignEnd: true,
+                  ),
                 ),
-              ),
-              Text(l10n.dayPnl, style: AppTypography.caption),
-            ],
-          ),
-          const SizedBox(height: AppSpace.lg),
-          const Divider(),
-          const SizedBox(height: AppSpace.md),
-          Row(
-            children: [
-              Expanded(
-                child: _Stat(
-                  label: l10n.totalInvested,
-                  value: PaiseMoney.fromPaise(_invested).format(),
-                ),
-              ),
-              const SizedBox(width: AppSpace.md),
-              Expanded(
-                child: _Stat(
-                  label: l10n.cashAvailable,
-                  value: PaiseMoney.fromPaise(widget.cashPaise).format(),
-                  alignEnd: true,
-                ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -221,10 +240,7 @@ class _Stat extends StatelessWidget {
       children: [
         Text(label, style: AppTypography.caption),
         const SizedBox(height: AppSpace.xxs),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(value, style: AppTypography.num),
-        ),
+        ScaleDownIfTight(child: Text(value, style: AppTypography.num)),
       ],
     );
   }

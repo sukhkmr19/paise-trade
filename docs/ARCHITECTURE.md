@@ -6,12 +6,12 @@ Feature-first, with clean-architecture layers inside each feature.
 lib/
   main.dart                 bootstrap: storage, feed, repositories -> MyApp
   app/                      MyApp (providers above MaterialApp, theme, l10n), bottom navigation
-  core/                     money (PaiseMoney), constants, storage (LocalStore), theme, shared widgets, l10n extension
+  core/                     money (PaiseMoney), constants, serial_executor, error_reporter, storage (LocalStore), theme, shared widgets, l10n
   features/
     market/
-      domain/               Quote, MarketFeed + FeedSimulationControls contracts
-      data/                 PriceFeed: simulated random-walk feed, frame-batched
-      presentation/         MarketPage, QuoteTile, FlashCell, DebugSheet
+      domain/               Quote, MarketFeed, FeedSimulationControls, FeedDiagnostics contracts
+      data/                 PriceFeed, RandomWalk: simulated random-walk feed, frame-batched + backoff reconnect
+      presentation/         MarketPage, QuoteTile, FlashCell, ConnectionIndicator, ReconnectingBanner, DebugSheet
     watchlist/
       domain/               Watchlist entity, WatchlistRepository contract
       data/                 WatchlistRepositoryImpl, JSON mapping
@@ -19,7 +19,7 @@ lib/
     portfolio/
       domain/               Holding, Order, Wallet, PortfolioRepository contract + exceptions
       data/                 PortfolioRepositoryImpl (atomic single-key save), JSON mapping
-      presentation/         PortfolioCubit, HoldingsPage, AggregateSummaryCard, OrdersPage
+      presentation/         PortfolioCubit, HoldingsPage, AggregateSummaryCard, OrdersPage, mark_price
     trading/
       domain/               OrderValidator (sealed OrderRejection)
       presentation/         BuySellTicketPage, OrderConfirmationPage, error text mapping

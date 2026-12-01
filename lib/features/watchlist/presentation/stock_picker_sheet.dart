@@ -60,124 +60,123 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
       return q.isEmpty || s.toLowerCase().contains(q) || name.contains(q);
     }).toList();
 
-    return Padding(
-      // Keep the list above the keyboard.
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: DraggableScrollableSheet(
-        initialChildSize: 0.75,
-        minChildSize: 0.4,
-        maxChildSize: 0.95,
-        expand: false,
-        builder: (context, scrollController) => Column(
-          children: [
-            const SizedBox(height: AppSpace.md),
-            Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.borderStrong,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-              ),
+    return DraggableScrollableSheet(
+      initialChildSize: 0.75,
+      minChildSize: 0.4,
+      maxChildSize: 0.95,
+      expand: false,
+      builder: (context, scrollController) => Column(
+        children: [
+          const SizedBox(height: AppSpace.md),
+          Container(
+            width: 36,
+            height: 4,
+            decoration: BoxDecoration(
+              color: AppColors.borderStrong,
+              borderRadius: BorderRadius.circular(AppRadius.pill),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpace.gutter,
-                AppSpace.sm,
-                AppSpace.xs,
-                AppSpace.sm,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(l10n.addStocks, style: AppTypography.h2),
-                  ),
-                  IconButton(
-                    tooltip: l10n.done,
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.gutter,
+              AppSpace.sm,
+              AppSpace.xs,
+              AppSpace.sm,
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
-              child: TextField(
-                controller: _search,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: l10n.searchStocks,
-                  prefixIcon: const Icon(Icons.search),
-                  isDense: true,
+            child: Row(
+              children: [
+                Expanded(child: Text(l10n.addStocks, style: AppTypography.h2)),
+                IconButton(
+                  tooltip: l10n.done,
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.pop(context),
                 ),
-                onChanged: (v) => setState(() => _query = v),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.gutter),
+            child: TextField(
+              controller: _search,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: l10n.searchStocks,
+                prefixIcon: const Icon(Icons.search),
+                isDense: true,
               ),
+              onChanged: (v) => setState(() => _query = v),
             ),
-            const SizedBox(height: AppSpace.sm),
-            Expanded(
-              child: symbols.isEmpty
-                  ? AppEmptyState(
-                      icon: Icons.search_off,
-                      title: l10n.noStocksFound,
-                      description: l10n.noStocksMatching(_query),
-                    )
-                  : BlocBuilder<WatchlistCubit, WatchlistState>(
-                      builder: (context, state) {
-                        final current =
-                            state.watchlists
-                                .where((w) => w.id == widget.watchlistId)
-                                .firstOrNull
-                                ?.symbols ??
-                            const <String>[];
-                        return ListView.separated(
-                          controller: scrollController,
-                          itemCount: symbols.length,
-                          separatorBuilder: (_, _) => const Divider(
-                            indent: AppSpace.gutter,
-                            endIndent: AppSpace.gutter,
-                          ),
-                          itemBuilder: (context, i) {
-                            final s = symbols[i];
-                            final added = current.contains(s);
-                            final cubit = context.read<WatchlistCubit>();
-                            void toggle() => added
-                                ? cubit.removeStockFromWatchlist(
-                                    widget.watchlistId,
-                                    s,
-                                  )
-                                : cubit.addStockToWatchlist(
-                                    widget.watchlistId,
-                                    s,
-                                  );
-                            return ListTile(
-                              key: ValueKey('picker_$s'),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: AppSpace.gutter,
-                              ),
-                              title: Text(s, style: AppTypography.h3),
-                              subtitle: Text(
-                                AppConstants.stockFullNames[s] ?? s,
-                                style: AppTypography.caption,
-                              ),
-                              trailing: Icon(
-                                added
-                                    ? Icons.check_circle
-                                    : Icons.add_circle_outline,
-                                color: added
-                                    ? AppColors.gain
-                                    : AppColors.textSecondary,
-                                semanticLabel: added
-                                    ? l10n.pickerAdded(s)
-                                    : l10n.pickerAdd(s),
-                              ),
-                              onTap: toggle,
-                            );
-                          },
-                        );
-                      },
-                    ),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: AppSpace.sm),
+          Expanded(
+            child: symbols.isEmpty
+                ? AppEmptyState(
+                    icon: Icons.search_off,
+                    title: l10n.noStocksFound,
+                    description: l10n.noStocksMatching(_query),
+                  )
+                : BlocBuilder<WatchlistCubit, WatchlistState>(
+                    builder: (context, state) {
+                      final current =
+                          state.watchlists
+                              .where((w) => w.id == widget.watchlistId)
+                              .firstOrNull
+                              ?.symbols ??
+                          const <String>[];
+                      return ListView.separated(
+                        controller: scrollController,
+                        padding: EdgeInsets.only(
+                          bottom:
+                              MediaQuery.viewInsetsOf(context).bottom +
+                              AppSpace.lg,
+                        ),
+                        itemCount: symbols.length,
+                        separatorBuilder: (_, _) => const Divider(
+                          indent: AppSpace.gutter,
+                          endIndent: AppSpace.gutter,
+                        ),
+                        itemBuilder: (context, i) {
+                          final s = symbols[i];
+                          final added = current.contains(s);
+                          final cubit = context.read<WatchlistCubit>();
+                          void toggle() => added
+                              ? cubit.removeStockFromWatchlist(
+                                  widget.watchlistId,
+                                  s,
+                                )
+                              : cubit.addStockToWatchlist(
+                                  widget.watchlistId,
+                                  s,
+                                );
+                          return ListTile(
+                            key: ValueKey('picker_$s'),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: AppSpace.gutter,
+                            ),
+                            title: Text(s, style: AppTypography.h3),
+                            subtitle: Text(
+                              AppConstants.stockFullNames[s] ?? s,
+                              style: AppTypography.caption,
+                            ),
+                            trailing: Icon(
+                              added
+                                  ? Icons.check_circle
+                                  : Icons.add_circle_outline,
+                              color: added
+                                  ? AppColors.gain
+                                  : AppColors.textSecondary,
+                              semanticLabel: added
+                                  ? l10n.pickerAdded(s)
+                                  : l10n.pickerAdd(s),
+                            ),
+                            onTap: toggle,
+                          );
+                        },
+                      );
+                    },
+                  ),
+          ),
+        ],
       ),
     );
   }

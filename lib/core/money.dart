@@ -1,5 +1,3 @@
-import 'package:intl/intl.dart';
-
 /// Represents money in Indian Rupees, stored internally as integer paise.
 /// E.g. ₹2,945.35 = 294535 paise.
 class PaiseMoney implements Comparable<PaiseMoney> {
@@ -13,16 +11,33 @@ class PaiseMoney implements Comparable<PaiseMoney> {
 
   double get rupees => paise / 100.0;
 
-  /// Formats paise as Indian currency (e.g. ₹2,945.35).
-  // One shared formatter: format() runs several times per tick, so it must
-  // not allocate a NumberFormat each call.
-  static final NumberFormat _inr = NumberFormat.currency(
-    locale: 'en_IN',
-    symbol: '₹',
-    decimalDigits: 2,
-  );
+  /// Formats [paise] using Indian numbering (e.g. `₹10,00,000.00`,
+  /// `-₹2,945.35`) in pure integer arithmetic.
+  ///
+  /// Avoids `intl`'s `NumberFormat` per-call state-machine & double conversions
+  /// on high-frequency tick hot paths.
+  static String formatPaise(int paise) {
+    final neg = paise < 0;
+    final abs = neg ? -paise : paise;
+    final p = abs % 100;
+    final whole = abs ~/ 100;
+    final pStr = p < 10 ? '0$p' : '$p';
+    final prefix = neg ? '-₹' : '₹';
+    if (whole < 1000) return '$prefix$whole.$pStr';
 
-  String format() => _inr.format(rupees);
+    final lastThree = (whole % 1000).toString().padLeft(3, '0');
+    var rem = whole ~/ 1000;
+    var grouped = lastThree;
+    while (rem >= 100) {
+      final pair = (rem % 100).toString().padLeft(2, '0');
+      grouped = '$pair,$grouped';
+      rem ~/= 100;
+    }
+    return '$prefix$rem,$grouped.$pStr';
+  }
+
+  /// Formats paise as Indian currency (e.g. ₹2,945.35).
+  String format() => formatPaise(paise);
 
   PaiseMoney operator +(PaiseMoney other) =>
       PaiseMoney.fromPaise(paise + other.paise);

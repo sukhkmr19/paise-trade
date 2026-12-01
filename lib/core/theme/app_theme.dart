@@ -28,7 +28,17 @@ abstract class AppTheme {
       brightness: Brightness.dark,
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.background,
-      splashFactory: InkSparkle.splashFactory,
+      // Lightweight ink ripple avoids InkSparkle's fragment shader on taps.
+      splashFactory: InkRipple.splashFactory,
+      // Lightweight upward fade avoids ZoomPageTransitionsBuilder GPU snapshots.
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.macOS: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.linux: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.windows: FadeUpwardsPageTransitionsBuilder(),
+        },
+      ),
       dividerTheme: const DividerThemeData(
         color: AppColors.border,
         thickness: 1,
@@ -80,15 +90,12 @@ abstract class AppTheme {
         surfaceTintColor: Colors.transparent,
       ),
       snackBarTheme: SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
+        behavior: SnackBarBehavior.fixed,
         backgroundColor: AppColors.surfaceRaised,
         contentTextStyle: AppTypography.bodyMedium.copyWith(
           color: AppColors.textPrimary,
         ),
         actionTextColor: AppColors.primaryAccent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

@@ -28,6 +28,9 @@ class _DebugSheetState extends State<DebugSheet> {
   // Local copy: the sheet was opened with a snapshot of the flag, so the
   // switch must track its own value to visibly toggle.
   late bool _overlay = widget.showPerformanceOverlay;
+  late final Stream<void> _diagStream = Stream<void>.periodic(
+    const Duration(seconds: 1),
+  );
 
   @override
   void initState() {
@@ -124,7 +127,7 @@ class _DebugSheetState extends State<DebugSheet> {
           ),
           // Live diagnostics: proves batching and hidden-tab unsubscription.
           StreamBuilder<void>(
-            stream: Stream<void>.periodic(const Duration(seconds: 1)),
+            stream: _diagStream,
             builder: (context, _) {
               final c = context.read<FeedSimulationControls>();
               if (c is! FeedDiagnostics) return const SizedBox.shrink();

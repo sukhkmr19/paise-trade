@@ -42,6 +42,12 @@ class HoldingsPage extends StatelessWidget {
         ],
       ),
       body: BlocBuilder<PortfolioCubit, PortfolioState>(
+        buildWhen: (prev, curr) =>
+            prev.holdings != curr.holdings ||
+            prev.sortOption != curr.sortOption ||
+            prev.wallet.balancePaise != curr.wallet.balancePaise ||
+            prev.hasError != curr.hasError ||
+            (curr.holdings.isEmpty && prev.isLoading != curr.isLoading),
         builder: (context, state) {
           final retry = context.read<PortfolioCubit>().loadPortfolio;
           if (state.isLoading && state.holdings.isEmpty) {
@@ -97,13 +103,33 @@ class _HoldingsList extends StatefulWidget {
 class _HoldingsListState extends State<_HoldingsList> {
   static const _resortInterval = Duration(milliseconds: 400);
   Timer? _timer;
-  List<Holding> _ordered = const [];
+  late final ValueNotifier<List<Holding>> _ordered =
+      ValueNotifier<List<Holding>>(const []);
+
+  void _syncTimer() {
+    final shouldRun =
+        mounted &&
+        TickerMode.valuesOf(context).enabled &&
+        widget.state.sortOption != SortOption.symbolAsc &&
+        widget.state.holdings.length > 1;
+    if (shouldRun && _timer == null) {
+      _timer = Timer.periodic(_resortInterval, (_) => _resortIfChanged());
+    } else if (!shouldRun && _timer != null) {
+      _timer!.cancel();
+      _timer = null;
+    }
+  }
 
   @override
   void initState() {
     super.initState();
-    _ordered = _computeOrder();
-    _timer = Timer.periodic(_resortInterval, (_) => _resortIfChanged());
+    _ordered.value = _computeOrder();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncTimer();
   }
 
   @override
@@ -111,13 +137,15 @@ class _HoldingsListState extends State<_HoldingsList> {
     super.didUpdateWidget(old);
     if (old.state.holdings != widget.state.holdings ||
         old.state.sortOption != widget.state.sortOption) {
-      _ordered = _computeOrder();
+      _ordered.value = _computeOrder();
+      _syncTimer();
     }
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _ordered.dispose();
     super.dispose();
   }
 
@@ -133,12 +161,13 @@ class _HoldingsListState extends State<_HoldingsList> {
   void _resortIfChanged() {
     if (widget.state.sortOption == SortOption.symbolAsc) return;
     if (!TickerMode.valuesOf(context).enabled) return; // tab not visible
+    final prev = _ordered.value;
     final next = _computeOrder();
     final changed =
-        next.length != _ordered.length ||
+        next.length != prev.length ||
         Iterable<int>.generate(next.length)
-            .any((i) => next[i].symbol != _ordered[i].symbol);
-    if (changed && mounted) setState(() => _ordered = next);
+            .any((i) => next[i].symbol != prev[i].symbol);
+    if (changed && mounted) _ordered.value = next;
   }
 
   @override
@@ -199,30 +228,37 @@ class _HoldingsListState extends State<_HoldingsList> {
               right: l10n.holdingsRight,
             ),
           ),
-          SliverPadding(
-            padding: const EdgeInsets.only(bottom: AppSpace.xl),
-            sliver: SliverList.separated(
-              // Keeps row state when the live sort moves rows.
-              findItemIndexCallback: (key) {
-                final i = _ordered.indexWhere((h) => key == ValueKey(h.symbol));
-                return i < 0 ? null : i;
-              },
-              separatorBuilder: (_, _) => const Divider(
-                indent: AppSpace.gutter,
-                endIndent: AppSpace.gutter,
+          // Live rank changes update ONLY this sliver, never rebuilding the
+          // CustomScrollView, RefreshIndicator, summary card or sort chips.
+          ValueListenableBuilder<List<Holding>>(
+            valueListenable: _ordered,
+            builder: (context, ordered, _) => SliverPadding(
+              padding: const EdgeInsets.only(bottom: AppSpace.xl),
+              sliver: SliverList.separated(
+                // Keeps row state when the live sort moves rows.
+                findItemIndexCallback: (key) {
+                  final i = ordered.indexWhere(
+                    (h) => key == ValueKey(h.symbol),
+                  );
+                  return i < 0 ? null : i;
+                },
+                separatorBuilder: (_, _) => const Divider(
+                  indent: AppSpace.gutter,
+                  endIndent: AppSpace.gutter,
+                ),
+                itemCount: ordered.length,
+                itemBuilder: (context, i) {
+                  final holding = ordered[i];
+                  return _HoldingRowTile(
+                    key: ValueKey(holding.symbol),
+                    holding: holding,
+                    onTap: () => BuySellTicketPage.showAsModalSheet(
+                      context,
+                      symbol: holding.symbol,
+                    ),
+                  );
+                },
               ),
-              itemCount: _ordered.length,
-              itemBuilder: (context, i) {
-                final holding = _ordered[i];
-                return _HoldingRowTile(
-                  key: ValueKey(holding.symbol),
-                  holding: holding,
-                  onTap: () => BuySellTicketPage.showAsModalSheet(
-                    context,
-                    symbol: holding.symbol,
-                  ),
-                );
-              },
             ),
           ),
         ],
@@ -289,31 +325,23 @@ class _HoldingRowTile extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: AppSpace.md),
-                  Flexible(
-                    child: Align(
-                      alignment: Alignment.topRight,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              PaiseMoney.fromPaise(
-                                holding.currentValuePaise(ltp),
-                              ).format(),
-                              style: AppTypography.num,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpace.xxs),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: ChangeText(
-                              changePaise: pnl,
-                              changePercent: holding.unrealizedPnLPercent(ltp),
-                            ),
-                          ),
-                        ],
-                      ),
+                  compactFlexibleRight(
+                    context: context,
+                    alignment: Alignment.topRight,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          PaiseMoney.fromPaise(holding.currentValuePaise(ltp))
+                              .format(),
+                          style: AppTypography.num,
+                        ),
+                        const SizedBox(height: AppSpace.xxs),
+                        ChangeText(
+                          changePaise: pnl,
+                          changePercent: holding.unrealizedPnLPercent(ltp),
+                        ),
+                      ],
                     ),
                   ),
                 ],

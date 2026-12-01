@@ -19,6 +19,7 @@ class QuoteTile extends StatelessWidget {
   final String symbol;
   final ValueChanged<String>? onTap;
   final bool showRange;
+  final bool flash;
   final Widget? trailing;
 
   const QuoteTile({
@@ -26,6 +27,7 @@ class QuoteTile extends StatelessWidget {
     required this.symbol,
     this.onTap,
     this.showRange = true,
+    this.flash = true,
     this.trailing,
   });
 
@@ -33,9 +35,7 @@ class QuoteTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = AppConstants.stockFullNames[symbol] ?? symbol;
     // Drop the range bar when space is tight (large text / narrow phone).
-    final compact =
-        MediaQuery.textScalerOf(context).scale(10) > 13 ||
-        MediaQuery.sizeOf(context).width < 360;
+    final compact = isCompactMetrics(context);
     return RepaintBoundary(
       child: Material(
         color: Colors.transparent,
@@ -67,81 +67,72 @@ class QuoteTile extends StatelessWidget {
                   ),
                 ),
                 // Live part: the only subtree rebuilt by a tick. Scales down
-                // rather than overflowing on narrow / large-text screens.
-                Flexible(
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerRight,
-                      child: LiveValueBuilder<Quote>(
-                        valueListenable: context.read<MarketFeed>().watch(
-                          symbol,
+                // on narrow / large-text screens without dry-layout cost at 1x.
+                compactFlexibleRight(
+                  context: context,
+                  child: LiveValueBuilder<Quote>(
+                    valueListenable: context.read<MarketFeed>().watch(symbol),
+                    builder: (context, quote) {
+                      final ltpText = quote.isAvailable
+                          ? PaiseMoney.fromPaise(quote.ltpPaise).format()
+                          : '--';
+                      final ltpWidget = Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpace.xs,
+                          vertical: 1,
                         ),
-                        builder: (context, quote) => Semantics(
-                          // One spoken label per row.
-                          label: quote.isAvailable
-                              ? context.l10n.quoteSemantics(
-                                  symbol,
-                                  name,
-                                  PaiseMoney.fromPaise(quote.ltpPaise).format(),
-                                  quote.changePaise >= 0
-                                      ? context.l10n.up
-                                      : context.l10n.down,
-                                  quote.changePercent.abs().toStringAsFixed(2),
-                                )
-                              : context.l10n.priceUnavailableShort(symbol),
-                          child: ExcludeSemantics(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (showRange && !compact) ...[
-                                  const SizedBox(width: AppSpace.md),
-                                  DayRangeBar(
-                                    lowPaise: quote.effectiveLow,
-                                    highPaise: quote.effectiveHigh,
-                                    ltpPaise: quote.ltpPaise,
-                                  ),
-                                ],
-                                const SizedBox(width: AppSpace.lg),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    FlashCell(
-                                      quote: quote,
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: AppSpace.xs,
-                                          vertical: 1,
-                                        ),
-                                        child: Text(
-                                          quote.isAvailable
-                                              ? PaiseMoney.fromPaise(
-                                                  quote.ltpPaise,
-                                                ).format()
-                                              : '--',
-                                          style: AppTypography.num,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: AppSpace.xxs),
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                        right: AppSpace.xs,
-                                      ),
-                                      child: ChangeText(
-                                        changePaise: quote.changePaise,
-                                        changePercent: quote.changePercent,
-                                      ),
-                                    ),
-                                  ],
+                        child: Text(ltpText, style: AppTypography.num),
+                      );
+                      return Semantics(
+                        // One spoken label per row.
+                        label: quote.isAvailable
+                            ? context.l10n.quoteSemantics(
+                                symbol,
+                                name,
+                                ltpText,
+                                quote.changePaise >= 0
+                                    ? context.l10n.up
+                                    : context.l10n.down,
+                                quote.changePercent.abs().toStringAsFixed(2),
+                              )
+                            : context.l10n.priceUnavailableShort(symbol),
+                        child: ExcludeSemantics(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (showRange && !compact) ...[
+                                const SizedBox(width: AppSpace.md),
+                                DayRangeBar(
+                                  lowPaise: quote.effectiveLow,
+                                  highPaise: quote.effectiveHigh,
+                                  ltpPaise: quote.ltpPaise,
                                 ),
                               ],
-                            ),
+                              const SizedBox(width: AppSpace.lg),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  if (flash)
+                                    FlashCell(quote: quote, child: ltpWidget)
+                                  else
+                                    ltpWidget,
+                                  const SizedBox(height: AppSpace.xxs),
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      right: AppSpace.xs,
+                                    ),
+                                    child: ChangeText(
+                                      changePaise: quote.changePaise,
+                                      changePercent: quote.changePercent,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
                 ),
                 if (trailing != null) ...[

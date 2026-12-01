@@ -26,7 +26,7 @@ This document details the user stories and acceptance criteria for all 4 feature
 - **US-2.1**: As a trader, I want to see a live market overview of all 10 stocks with LTP, Change, and Change %.
   - *Acceptance Criteria*: Overview displays all 10 stocks with real-time updating prices.
 - **US-2.2**: As a trader, I want a visual color flash (Green for price up, Red for price down) on price updates.
-  - *Acceptance Criteria*: `FlashCell` executes a smooth 300ms background color flash (green when `dir > 0`, red when `dir < 0`).
+  - *Acceptance Criteria*: `FlashCell` executes a smooth 260ms background color flash (green when `dir > 0`, red when `dir < 0`).
 - **US-2.3**: As a trader, I want to adjust the tick feed rate via a debug settings sheet to test market volatility and UI performance.
   - *Acceptance Criteria*: Debug sheet slider adjusts tick rate from 1 to 20 ticks/sec/stock (10 to 200 ticks/sec overall). Includes Flutter Performance Overlay toggle.
 - **US-2.4**: As a trader, I want the market feed to stay smooth under stress loads (5+ ticks/sec per stock).

@@ -66,11 +66,13 @@ class _LiveValueBuilderState<T> extends State<LiveValueBuilder<T>> {
 /// (same rule as [LiveValueBuilder]).
 class LiveListenableBuilder extends StatefulWidget {
   final Listenable listenable;
-  final WidgetBuilder builder;
+  final Widget Function(BuildContext context, Widget? child) builder;
+  final Widget? child;
   const LiveListenableBuilder({
     super.key,
     required this.listenable,
     required this.builder,
+    this.child,
   });
 
   @override
@@ -115,5 +117,5 @@ class _LiveListenableBuilderState extends State<LiveListenableBuilder> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder(context);
+  Widget build(BuildContext context) => widget.builder(context, widget.child);
 }

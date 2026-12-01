@@ -117,86 +117,109 @@ class _MarketBreadthState extends State<_MarketBreadth> {
   Widget build(BuildContext context) {
     final symbols = widget.symbols;
     final feed = context.read<MarketFeed>();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpace.gutter,
-        AppSpace.xs,
-        AppSpace.gutter,
-        AppSpace.sm,
-      ),
-      child: LiveListenableBuilder(
-        listenable: _merged ??= Listenable.merge([
-          for (final s in symbols) feed.watch(s),
-        ]),
-        builder: (context) {
-          final l10n = context.l10n;
-          var up = 0, down = 0;
-          for (final s in symbols) {
-            final c = feed.latest(s).changePaise;
-            if (c > 0) up++;
-            if (c < 0) down++;
-          }
-          final flat = symbols.length - up - down;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                spacing: AppSpace.md,
-                runSpacing: AppSpace.xxs,
-                children: [
-                  Text(
-                    l10n.advancingCount(up),
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.gain,
-                    ),
-                  ),
-                  Text(
-                    l10n.decliningCount(down),
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.loss,
-                    ),
-                  ),
-                  if (flat > 0)
+    return RepaintBoundary(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.gutter,
+          AppSpace.xs,
+          AppSpace.gutter,
+          AppSpace.sm,
+        ),
+        child: LiveListenableBuilder(
+          listenable: _merged ??= Listenable.merge([
+            for (final s in symbols) feed.watch(s),
+          ]),
+          builder: (context, _) {
+            final l10n = context.l10n;
+            var up = 0, down = 0;
+            for (final s in symbols) {
+              final c = feed.latest(s).changePaise;
+              if (c > 0) up++;
+              if (c < 0) down++;
+            }
+            final flat = symbols.length - up - down;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: AppSpace.md,
+                  runSpacing: AppSpace.xxs,
+                  children: [
                     Text(
-                      l10n.unchangedCount(flat),
-                      style: AppTypography.bodySmall,
+                      l10n.advancingCount(up),
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.gain,
+                      ),
                     ),
-                ],
-              ),
-              const SizedBox(height: AppSpace.sm),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                child: SizedBox(
+                    Text(
+                      l10n.decliningCount(down),
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.loss,
+                      ),
+                    ),
+                    if (flat > 0)
+                      Text(
+                        l10n.unchangedCount(flat),
+                        style: AppTypography.bodySmall,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpace.sm),
+                SizedBox(
                   height: 4,
                   width: double.infinity,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (up > 0)
-                        Expanded(
-                          flex: up,
-                          child: const ColoredBox(color: AppColors.gain),
-                        ),
-                      if (flat > 0)
-                        Expanded(
-                          flex: flat,
-                          child: const ColoredBox(
-                            color: AppColors.borderStrong,
-                          ),
-                        ),
-                      if (down > 0)
-                        Expanded(
-                          flex: down,
-                          child: const ColoredBox(color: AppColors.loss),
-                        ),
-                    ],
+                  child: CustomPaint(
+                    painter: _BreadthPainter(up: up, flat: flat, down: down),
                   ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }
+}
+
+class _BreadthPainter extends CustomPainter {
+  final int up;
+  final int flat;
+  final int down;
+
+  const _BreadthPainter({
+    required this.up,
+    required this.flat,
+    required this.down,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final total = up + flat + down;
+    if (total <= 0 || size.width <= 0 || size.height <= 0) return;
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      const Radius.circular(AppRadius.pill),
+    );
+    canvas.save();
+    canvas.clipRRect(rrect);
+    var x = 0.0;
+    void drawSeg(int count, Color color) {
+      if (count <= 0) return;
+      final w = size.width * (count / total);
+      canvas.drawRect(
+        Rect.fromLTWH(x, 0, w, size.height),
+        Paint()..color = color,
+      );
+      x += w;
+    }
+
+    drawSeg(up, AppColors.gain);
+    drawSeg(flat, AppColors.borderStrong);
+    drawSeg(down, AppColors.loss);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_BreadthPainter old) =>
+      old.up != up || old.flat != flat || old.down != down;
 }

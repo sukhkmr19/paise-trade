@@ -133,17 +133,18 @@ class PortfolioCubit extends Cubit<PortfolioState> {
   void changeHoldingsSort(SortOption option) =>
       emit(state.copyWith(sortOption: option));
 
-  /// Places a market order and refreshes state.
+  /// Places a market order and emits a single updated snapshot.
   ///
   /// Concurrent calls are safe: the repository serialises them, and each
-  /// completes against the state left by the previous one.
+  /// completes against the state left by the previous one. Avoids emitting an
+  /// intermediate `isLoading: true` state so Holdings/Orders tabs don't rebuild
+  /// twice per trade while the ticket handles its own busy state.
   Future<Order> executeOrder({
     required String symbol,
     required OrderSide side,
     required int quantity,
     required int pricePaise,
   }) async {
-    emit(state.copyWith(isLoading: true, clearError: true));
     try {
       final order = side == OrderSide.buy
           ? await repository.placeBuyOrder(
@@ -156,7 +157,16 @@ class PortfolioCubit extends Cubit<PortfolioState> {
               quantity: quantity,
               pricePaise: pricePaise,
             );
-      await loadPortfolio();
+      final snap = await repository.getSnapshot();
+      emit(
+        state.copyWith(
+          wallet: snap.wallet,
+          holdings: snap.holdings,
+          orders: snap.orders,
+          isLoading: false,
+          clearError: true,
+        ),
+      );
       return order;
     } catch (e) {
       emit(state.copyWith(isLoading: false, error: e));

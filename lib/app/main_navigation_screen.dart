@@ -78,6 +78,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final l10n = context.l10n;
 
     return Scaffold(
+      // All text fields live in modal sheets/dialogs; avoid re-laying out all
+      // 4 IndexedStack tabs on every frame of Android's IME animation.
+      resizeToAvoidBottomInset: false,
       body: IndexedStack(
         index: _selectedIndex,
         children: List.generate(

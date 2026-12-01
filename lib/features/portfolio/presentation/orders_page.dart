@@ -22,6 +22,10 @@ class OrdersPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.orderHistory)),
       body: BlocBuilder<PortfolioCubit, PortfolioState>(
+        buildWhen: (prev, curr) =>
+            prev.orders != curr.orders ||
+            prev.hasError != curr.hasError ||
+            (curr.orders.isEmpty && prev.isLoading != curr.isLoading),
         builder: (context, state) {
           final retry = context.read<PortfolioCubit>().loadPortfolio;
           if (state.isLoading && state.orders.isEmpty) {
@@ -56,15 +60,19 @@ class OrdersPage extends StatelessWidget {
                 right: l10n.totalValue,
               ),
               Expanded(
-                child: ListView.separated(
-                  padding: const EdgeInsets.only(bottom: AppSpace.xl),
-                  itemCount: orders.length,
-                  separatorBuilder: (_, _) => const Divider(
-                    indent: AppSpace.gutter,
-                    endIndent: AppSpace.gutter,
+                child: RefreshIndicator(
+                  onRefresh: () =>
+                      context.read<PortfolioCubit>().loadPortfolio(),
+                  child: ListView.separated(
+                    padding: const EdgeInsets.only(bottom: AppSpace.xl),
+                    itemCount: orders.length,
+                    separatorBuilder: (_, _) => const Divider(
+                      indent: AppSpace.gutter,
+                      endIndent: AppSpace.gutter,
+                    ),
+                    itemBuilder: (context, i) =>
+                        OrderRow(key: ValueKey(orders[i].id), order: orders[i]),
                   ),
-                  itemBuilder: (context, i) =>
-                      OrderRow(key: ValueKey(orders[i].id), order: orders[i]),
                 ),
               ),
             ],
@@ -81,7 +89,7 @@ class OrderRow extends StatelessWidget {
   const OrderRow({super.key, required this.order});
 
   // Shared formatter: not re-created per row per build.
-  static final DateFormat _time = DateFormat('d MMM, hh:mm a');
+  static final DateFormat _time = DateFormat('d MMM yyyy, hh:mm a');
 
   @override
   Widget build(BuildContext context) {
@@ -114,31 +122,25 @@ class OrderRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpace.md),
-          Flexible(
+          compactFlexibleRight(
+            context: context,
             flex: 2,
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      // Signed from the wallet's point of view: buy spends cash.
-                      signedRupees(
-                        isBuy ? -order.totalValuePaise : order.totalValuePaise,
-                      ),
-                      style: AppTypography.num,
-                    ),
-                    const SizedBox(height: AppSpace.xxs),
-                    Text(
-                      _time.format(order.timestamp),
-                      style: AppTypography.caption,
-                    ),
-                  ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  // Signed from the wallet's point of view: buy spends cash.
+                  signedRupees(
+                    isBuy ? -order.totalValuePaise : order.totalValuePaise,
+                  ),
+                  style: AppTypography.num,
                 ),
-              ),
+                const SizedBox(height: AppSpace.xxs),
+                Text(
+                  _time.format(order.timestamp),
+                  style: AppTypography.caption,
+                ),
+              ],
             ),
           ),
         ],

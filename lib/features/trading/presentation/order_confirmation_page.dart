@@ -93,8 +93,7 @@ class OrderConfirmationPage extends StatelessWidget {
                     style: AppTypography.overline,
                   ),
                   const SizedBox(height: AppSpace.xs),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
+                  ScaleDownIfTight(
                     alignment: Alignment.centerLeft,
                     child: Text(
                       PaiseMoney.fromPaise(order.totalValuePaise).format(),
@@ -147,9 +146,10 @@ class _Row extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Flexible(child: Text(label, style: AppTypography.bodySmall)),
+          Expanded(flex: 2, child: Text(label, style: AppTypography.bodySmall)),
           const SizedBox(width: AppSpace.lg),
           Expanded(
+            flex: 3,
             child: Text(
               value,
               textAlign: TextAlign.end,
