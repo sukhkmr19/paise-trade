@@ -3,6 +3,19 @@ import 'package:trading_app/features/watchlist/domain/watchlist.dart';
 import 'package:trading_app/features/watchlist/domain/watchlist_repository.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_state.dart';
 
+/// What [WatchlistCubit.removeWithUndo] removed, so it can be put back.
+class StockRestoreToken {
+  final String watchlistId;
+  final String symbol;
+  final int index;
+
+  const StockRestoreToken({
+    required this.watchlistId,
+    required this.symbol,
+    required this.index,
+  });
+}
+
 class WatchlistCubit extends Cubit<WatchlistState> {
   final WatchlistRepository repository;
 
@@ -177,4 +190,49 @@ class WatchlistCubit extends Cubit<WatchlistState> {
       emit(state.copyWith(errorMessage: e));
     }
   }
+
+  /// Adds [symbol] if absent, removes it if present.
+  Future<void> toggleStock(String watchlistId, String symbol) async {
+    final list = _find(watchlistId);
+    if (list == null) return;
+    if (list.symbols.contains(symbol)) {
+      await removeStockFromWatchlist(watchlistId, symbol);
+    } else {
+      await addStockToWatchlist(watchlistId, symbol);
+    }
+  }
+
+  /// Removes [symbol] and returns a token for [restoreStock], or null when
+  /// nothing was removed.
+  Future<StockRestoreToken?> removeWithUndo(
+    String watchlistId,
+    String symbol,
+  ) async {
+    final index = _find(watchlistId)?.symbols.indexOf(symbol) ?? -1;
+    if (index < 0) return null;
+    await removeStockFromWatchlist(watchlistId, symbol);
+    if (_find(watchlistId)?.symbols.contains(symbol) ?? true) return null;
+    return StockRestoreToken(
+      watchlistId: watchlistId,
+      symbol: symbol,
+      index: index,
+    );
+  }
+
+  /// Puts a removed stock back at its original position. No-op if the
+  /// watchlist was deleted meanwhile.
+  Future<void> restoreStock(StockRestoreToken token) async {
+    if (_find(token.watchlistId) == null) return;
+    await addStockToWatchlist(token.watchlistId, token.symbol);
+    final updated = _find(token.watchlistId);
+    if (updated == null) return;
+    final currentIdx = updated.symbols.indexOf(token.symbol);
+    if (currentIdx < 0) return;
+    final target = token.index.clamp(0, updated.symbols.length - 1);
+    if (target == currentIdx) return;
+    await reorderStocks(token.watchlistId, currentIdx, target);
+  }
+
+  Watchlist? _find(String id) =>
+      state.watchlists.where((w) => w.id == id).firstOrNull;
 }

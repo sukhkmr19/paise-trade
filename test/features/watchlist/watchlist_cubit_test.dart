@@ -111,5 +111,73 @@ void main() {
       await cubit.reorderStocks(activeId, 0, 2);
       expect(cubit.state.activeWatchlist!.symbols[1], equals(originalFirst));
     });
+
+    test(
+      'toggleStock adds a missing stock and removes a present one',
+      () async {
+        await cubit.loadWatchlists();
+        final id = cubit.state.activeWatchlistId!;
+        expect(cubit.state.activeWatchlist!.symbols, isNot(contains('ITC')));
+
+        await cubit.toggleStock(id, 'ITC');
+        expect(cubit.state.activeWatchlist!.symbols, contains('ITC'));
+
+        await cubit.toggleStock(id, 'ITC');
+        expect(cubit.state.activeWatchlist!.symbols, isNot(contains('ITC')));
+      },
+    );
+
+    test('toggleStock is a no-op for an unknown watchlist', () async {
+      await cubit.loadWatchlists();
+      final before = cubit.state;
+      await cubit.toggleStock('missing', 'ITC');
+      expect(cubit.state, equals(before));
+    });
+
+    test('removeWithUndo returns a token and restoreStock puts the stock '
+        'back at its original index', () async {
+      await cubit.loadWatchlists();
+      final id = cubit.state.activeWatchlistId!;
+      final original = List<String>.from(cubit.state.activeWatchlist!.symbols);
+      final symbol = original[1];
+
+      final token = await cubit.removeWithUndo(id, symbol);
+      expect(token, isNotNull);
+      expect(token!.index, equals(1));
+      expect(cubit.state.activeWatchlist!.symbols, isNot(contains(symbol)));
+
+      await cubit.restoreStock(token);
+      expect(cubit.state.activeWatchlist!.symbols, equals(original));
+    });
+
+    test('restoreStock handles the last position', () async {
+      await cubit.loadWatchlists();
+      final id = cubit.state.activeWatchlistId!;
+      final original = List<String>.from(cubit.state.activeWatchlist!.symbols);
+
+      final token = await cubit.removeWithUndo(id, original.last);
+      await cubit.restoreStock(token!);
+      expect(cubit.state.activeWatchlist!.symbols, equals(original));
+    });
+
+    test(
+      'removeWithUndo returns null when the stock is not in the list',
+      () async {
+        await cubit.loadWatchlists();
+        final id = cubit.state.activeWatchlistId!;
+        expect(await cubit.removeWithUndo(id, 'NOT_THERE'), isNull);
+      },
+    );
+
+    test('restoreStock is a no-op once the watchlist is deleted', () async {
+      await cubit.loadWatchlists();
+      final id = cubit.state.activeWatchlistId!;
+      final symbol = cubit.state.activeWatchlist!.symbols.first;
+
+      final token = await cubit.removeWithUndo(id, symbol);
+      await cubit.deleteWatchlist(id);
+      await cubit.restoreStock(token!);
+      expect(cubit.state.watchlists.any((w) => w.id == id), isFalse);
+    });
   });
 }

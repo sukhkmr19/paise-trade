@@ -139,15 +139,8 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
                           final s = symbols[i];
                           final added = current.contains(s);
                           final cubit = context.read<WatchlistCubit>();
-                          void toggle() => added
-                              ? cubit.removeStockFromWatchlist(
-                                  widget.watchlistId,
-                                  s,
-                                )
-                              : cubit.addStockToWatchlist(
-                                  widget.watchlistId,
-                                  s,
-                                );
+                          void toggle() =>
+                              cubit.toggleStock(widget.watchlistId, s);
                           return ListTile(
                             key: ValueKey('picker_$s'),
                             contentPadding: const EdgeInsets.symmetric(
