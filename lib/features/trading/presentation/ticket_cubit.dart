@@ -188,7 +188,11 @@ class TicketCubit extends Cubit<TicketState> {
   /// outcome is also emitted (unless the cubit was closed meanwhile).
   Future<TicketOutcome?> submit() async {
     if (state.isSubmitting || state.submitted) return null;
-    final ltp = feed.latest(symbol).ltpPaise;
+    final quote = feed.latest(symbol);
+    if (!quote.isAvailable) {
+      return _emitOutcome(const SubmitBlocked(PriceUnavailable()));
+    }
+    final ltp = quote.ltpPaise;
     final side = state.side;
     final qty = state.quantity;
     final rejection = _validator.validate(

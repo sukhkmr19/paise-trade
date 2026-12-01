@@ -26,7 +26,7 @@ extension OrderJson on Order {
     'side': side.name,
     'quantity': quantity,
     'pricePaise': pricePaise,
-    'timestamp': timestamp.toIso8601String(),
+    'timestamp': timestamp.toUtc().toIso8601String(),
     if (realizedPnlPaise != null) 'realizedPnlPaise': realizedPnlPaise,
   };
 
@@ -37,7 +37,7 @@ extension OrderJson on Order {
     side: OrderSide.values.byName(json['side'] as String),
     quantity: json['quantity'] as int,
     pricePaise: json['pricePaise'] as int,
-    timestamp: DateTime.parse(json['timestamp'] as String),
+    timestamp: DateTime.parse(json['timestamp'] as String).toLocal(),
     realizedPnlPaise: json['realizedPnlPaise'] as int?,
   );
 }

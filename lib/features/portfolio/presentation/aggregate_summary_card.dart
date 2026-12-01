@@ -104,7 +104,10 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
     _current = 0;
     _day = 0;
     _realized = Order.totalRealizedPaise(widget.orders);
-    final today = day.todayBuys(widget.orders, widget.now());
+    final now = widget.now();
+    final today = day.todayBuys(widget.orders, now);
+    // Shares bought and sold today still count towards today's P&L.
+    _day = day.todayRealizedPaise(widget.orders, now);
     for (final h in widget.holdings) {
       _invested += h.totalCostPaise;
       final mark = markPaise(h, _feed.latest(h.symbol));
@@ -120,7 +123,17 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
         );
       }
       final listenable = _feed.watch(h.symbol);
+      var wasAvailable = q.isAvailable;
       void onTick() {
+        if (listenable.value.isAvailable != wasAvailable) {
+          // Price appeared or vanished: recompute rather than add a delta
+          // measured from the at-cost fallback.
+          wasAvailable = listenable.value.isAvailable;
+          _detach();
+          _attach();
+          _liveRevision.value++;
+          return;
+        }
         final next = markPaise(h, listenable.value);
         final prev = _mark[h.symbol]!;
         if (next == prev) return;

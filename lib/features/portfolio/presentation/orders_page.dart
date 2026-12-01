@@ -147,7 +147,7 @@ class OrderRow extends StatelessWidget {
                 ],
                 const SizedBox(height: AppSpace.xxs),
                 Text(
-                  _time.format(order.timestamp),
+                  _time.format(order.timestamp.toLocal()),
                   style: AppTypography.caption,
                 ),
               ],

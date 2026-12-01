@@ -110,7 +110,7 @@ class OrderConfirmationPage extends StatelessWidget {
                     l10n.updatedWalletBalance,
                     PaiseMoney.fromPaise(updatedWalletBalancePaise).format(),
                   ),
-                  _Row(l10n.timestamp, _time.format(order.timestamp)),
+                  _Row(l10n.timestamp, _time.format(order.timestamp.toLocal())),
                   _Row(l10n.orderId, order.id),
                 ],
               ),

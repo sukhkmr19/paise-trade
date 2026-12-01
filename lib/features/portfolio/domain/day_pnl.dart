@@ -27,6 +27,19 @@ Map<String, TodayBuys> todayBuys(Iterable<Order> orders, DateTime now) {
   return out;
 }
 
+/// Realized P&L of sells executed today (local calendar day of [now]).
+int todayRealizedPaise(Iterable<Order> orders, DateTime now) {
+  var sum = 0;
+  for (final o in orders) {
+    if (o.side != OrderSide.sell) continue;
+    final t = o.timestamp.toLocal();
+    if (t.year == now.year && t.month == now.month && t.day == now.day) {
+      sum += o.realizedPnlPaise ?? 0;
+    }
+  }
+  return sum;
+}
+
 /// Day P&L of [h] (Zerodha style): shares carried from before today move
 /// from previous close, shares bought today move from their buy price.
 ///
