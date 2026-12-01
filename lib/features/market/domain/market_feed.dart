@@ -28,15 +28,4 @@ abstract interface class FeedSimulationControls {
   int get ticksPerSecPerStock;
   set ticksPerSecPerStock(int value);
   void reset();
-
-  /// Drops the connection for [outage]; the feed then reconnects with
-  /// exponential backoff, exactly like a real socket feed would.
-  void simulateDisconnect({Duration outage});
-}
-
-/// Read-only runtime diagnostics (shown in the debug sheet).
-abstract interface class FeedDiagnostics {
-  int get ticksGenerated;
-  int get watchedSymbols;
-  int get reconnectAttempts;
 }

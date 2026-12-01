@@ -203,7 +203,11 @@ void main() {
       app.feed.start();
       await tester.pump(const Duration(seconds: 2));
       app.feed.pause();
-      expect(app.feed.ticksGenerated, greaterThanOrEqualTo(390));
+      final ticks = AppConstants.symbols.fold(
+        0,
+        (sum, s) => sum + app.feed.latest(s).seq,
+      );
+      expect(ticks, greaterThanOrEqualTo(390));
       expect(tester.takeException(), isNull);
     });
   });

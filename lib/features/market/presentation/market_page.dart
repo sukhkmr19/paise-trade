@@ -10,7 +10,6 @@ import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/live_value_builder.dart';
 import 'package:trading_app/core/widgets/market_widgets.dart';
 import 'package:trading_app/features/market/domain/market_feed.dart';
-import 'package:trading_app/features/market/presentation/connection_status.dart';
 import 'package:trading_app/features/market/presentation/debug_sheet.dart';
 import 'package:trading_app/features/market/presentation/quote_tile.dart';
 
@@ -59,7 +58,7 @@ class MarketPage extends StatelessWidget {
               child: Text(l10n.appTitle, overflow: TextOverflow.ellipsis),
             ),
             const SizedBox(width: AppSpace.md),
-            const ConnectionIndicator(),
+            LiveDot(label: l10n.live),
           ],
         ),
         actions: [
@@ -73,7 +72,6 @@ class MarketPage extends StatelessWidget {
       ),
       body: CustomScrollView(
         slivers: [
-          const SliverToBoxAdapter(child: ReconnectingBanner()),
           const SliverToBoxAdapter(child: _MarketBreadth(symbols: symbols)),
           SliverToBoxAdapter(
             child: ListHeader(

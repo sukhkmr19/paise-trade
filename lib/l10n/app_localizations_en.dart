@@ -414,21 +414,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dayPnl => 'Today\'s P&L';
 
   @override
-  String feedDiagnostics(int ticks, int watched) {
-    return 'Ticks generated: $ticks · Symbols on screen: $watched';
-  }
-
-  @override
-  String get simulateDisconnect => 'Simulate network drop (3 s)';
-
-  @override
-  String get reconnecting => 'Reconnecting';
-
-  @override
-  String get reconnectingBanner =>
-      'Connection lost. Reconnecting… prices are paused.';
-
-  @override
   String get waitingForPrices =>
       'Waiting for live prices. Orders are paused while reconnecting.';
 }

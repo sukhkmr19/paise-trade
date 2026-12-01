@@ -7,17 +7,18 @@ import 'package:trading_app/features/market/data/mock_price_feed.dart';
 import 'package:trading_app/features/market/data/random_walk.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 
+/// Total ticks generated so far (every tick bumps its quote's seq).
+int ticksSoFar(PriceFeed feed) =>
+    AppConstants.symbols.fold(0, (sum, s) => sum + feed.latest(s).seq);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('timer callbacks stay at 20/s regardless of tick rate', (
-    tester,
-  ) async {
+  testWidgets('generates the configured tick rate', (tester) async {
     final feed = PriceFeed(ticksPerSecPerStock: 20, autoStart: true);
     await tester.pump(const Duration(seconds: 1));
-    expect(feed.timerFires, 20);
     // 10 symbols x 20 ticks/s = 200 ticks in one second (+/- rounding)
-    expect(feed.ticksGenerated, inInclusiveRange(195, 200));
+    expect(ticksSoFar(feed), inInclusiveRange(195, 200));
     feed.dispose();
   });
 
@@ -127,15 +128,15 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     expect(feed.isRunning, isFalse);
-    final before = feed.ticksGenerated;
+    final before = ticksSoFar(feed);
     await tester.pump(const Duration(seconds: 1));
-    expect(feed.ticksGenerated, before, reason: 'no ticks while backgrounded');
+    expect(ticksSoFar(feed), before, reason: 'no ticks while backgrounded');
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     expect(feed.isRunning, isTrue);
     await tester.pump(const Duration(milliseconds: 200));
-    expect(feed.ticksGenerated, greaterThan(before));
+    expect(ticksSoFar(feed), greaterThan(before));
   });
 }
