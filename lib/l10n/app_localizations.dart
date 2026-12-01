@@ -763,6 +763,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today\'s P&L'**
   String get dayPnl;
+
+  /// No description provided for @performance.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance'**
+  String get performance;
+
+  /// No description provided for @todaysLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s low'**
+  String get todaysLow;
+
+  /// No description provided for @todaysHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s high'**
+  String get todaysHigh;
+
+  /// No description provided for @previousClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Prev. close'**
+  String get previousClose;
+
+  /// No description provided for @watchlistOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlist options'**
+  String get watchlistOptions;
+
+  /// No description provided for @stocksCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stock} other{{count} stocks}}'**
+  String stocksCount(int count);
+
+  /// No description provided for @profileAndWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile & Wallet'**
+  String get profileAndWallet;
+
+  /// No description provided for @traderAccountName.
+  ///
+  /// In en, this message translates to:
+  /// **'Apex Trader'**
+  String get traderAccountName;
+
+  /// No description provided for @traderAccountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated NSE Trading Account'**
+  String get traderAccountSubtitle;
+
+  /// No description provided for @walletBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet Balance'**
+  String get walletBalance;
+
+  /// No description provided for @addMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Money'**
+  String get addMoney;
+
+  /// No description provided for @addCustomAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom amount (₹)'**
+  String get addCustomAmount;
+
+  /// No description provided for @topUpAmountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter rupees, e.g. 25000'**
+  String get topUpAmountHint;
+
+  /// No description provided for @invalidTopUpAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole amount between ₹1 and ₹1,00,00,000'**
+  String get invalidTopUpAmount;
+
+  /// No description provided for @walletCapReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet limit is ₹10,00,00,000'**
+  String get walletCapReached;
+
+  /// No description provided for @walletToppedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} added to wallet'**
+  String walletToppedUp(String amount);
+
+  /// No description provided for @liveFeedStream.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Market Feed'**
+  String get liveFeedStream;
+
+  /// No description provided for @feedRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming live prices'**
+  String get feedRunning;
+
+  /// No description provided for @feedPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed paused'**
+  String get feedPaused;
+
+  /// No description provided for @pauseFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause Feed'**
+  String get pauseFeed;
+
+  /// No description provided for @resumeFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume Feed'**
+  String get resumeFeed;
+
+  /// No description provided for @paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get paused;
+
+  /// No description provided for @accountSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Summary'**
+  String get accountSummary;
+
+  /// No description provided for @activeWatchlists.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Watchlists'**
+  String get activeWatchlists;
+
+  /// No description provided for @resetPortfolio.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Account & Wallet'**
+  String get resetPortfolio;
+
+  /// No description provided for @resetPortfolioSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clears holdings & orders, restores ₹10,00,000 cash'**
+  String get resetPortfolioSubtitle;
+
+  /// No description provided for @resetPortfolioConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your wallet back to ₹10,00,000 and clear all holdings and order history?'**
+  String get resetPortfolioConfirm;
+
+  /// No description provided for @portfolioResetSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Account reset to ₹10,00,000.00'**
+  String get portfolioResetSuccess;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// No description provided for @selectedOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} added'**
+  String selectedOfTotal(int count, int total);
+
+  /// No description provided for @addedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get addedLabel;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
 }
 
 class _AppLocalizationsDelegate

@@ -415,4 +415,115 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dayPnl => 'Today\'s P&L';
+
+  @override
+  String get performance => 'Performance';
+
+  @override
+  String get todaysLow => 'Today\'s low';
+
+  @override
+  String get todaysHigh => 'Today\'s high';
+
+  @override
+  String get previousClose => 'Prev. close';
+
+  @override
+  String get watchlistOptions => 'Watchlist options';
+
+  @override
+  String stocksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stocks',
+      one: '1 stock',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileAndWallet => 'Profile & Wallet';
+
+  @override
+  String get traderAccountName => 'Apex Trader';
+
+  @override
+  String get traderAccountSubtitle => 'Simulated NSE Trading Account';
+
+  @override
+  String get walletBalance => 'Wallet Balance';
+
+  @override
+  String get addMoney => 'Add Money';
+
+  @override
+  String get addCustomAmount => 'Custom amount (₹)';
+
+  @override
+  String get topUpAmountHint => 'Enter rupees, e.g. 25000';
+
+  @override
+  String get invalidTopUpAmount =>
+      'Enter a whole amount between ₹1 and ₹1,00,00,000';
+
+  @override
+  String get walletCapReached => 'Wallet limit is ₹10,00,00,000';
+
+  @override
+  String walletToppedUp(String amount) {
+    return '$amount added to wallet';
+  }
+
+  @override
+  String get liveFeedStream => 'Live Market Feed';
+
+  @override
+  String get feedRunning => 'Streaming live prices';
+
+  @override
+  String get feedPaused => 'Feed paused';
+
+  @override
+  String get pauseFeed => 'Pause Feed';
+
+  @override
+  String get resumeFeed => 'Resume Feed';
+
+  @override
+  String get paused => 'Paused';
+
+  @override
+  String get accountSummary => 'Account Summary';
+
+  @override
+  String get activeWatchlists => 'Active Watchlists';
+
+  @override
+  String get resetPortfolio => 'Reset Account & Wallet';
+
+  @override
+  String get resetPortfolioSubtitle =>
+      'Clears holdings & orders, restores ₹10,00,000 cash';
+
+  @override
+  String get resetPortfolioConfirm =>
+      'Reset your wallet back to ₹10,00,000 and clear all holdings and order history?';
+
+  @override
+  String get portfolioResetSuccess => 'Account reset to ₹10,00,000.00';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String selectedOfTotal(int count, int total) {
+    return '$count of $total added';
+  }
+
+  @override
+  String get addedLabel => 'Added';
+
+  @override
+  String get clearSearch => 'Clear search';
 }

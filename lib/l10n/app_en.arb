@@ -296,5 +296,61 @@
       }
     }
   },
-  "dayPnl": "Today's P&L"
+  "dayPnl": "Today's P&L",
+  "performance": "Performance",
+  "todaysLow": "Today's low",
+  "todaysHigh": "Today's high",
+  "previousClose": "Prev. close",
+  "watchlistOptions": "Watchlist options",
+  "stocksCount": "{count, plural, =1{1 stock} other{{count} stocks}}",
+  "@stocksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileAndWallet": "Profile & Wallet",
+  "traderAccountName": "Apex Trader",
+  "traderAccountSubtitle": "Simulated NSE Trading Account",
+  "walletBalance": "Wallet Balance",
+  "addMoney": "Add Money",
+  "addCustomAmount": "Custom amount (₹)",
+  "topUpAmountHint": "Enter rupees, e.g. 25000",
+  "invalidTopUpAmount": "Enter a whole amount between ₹1 and ₹1,00,00,000",
+  "walletCapReached": "Wallet limit is ₹10,00,00,000",
+  "walletToppedUp": "{amount} added to wallet",
+  "@walletToppedUp": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "liveFeedStream": "Live Market Feed",
+  "feedRunning": "Streaming live prices",
+  "feedPaused": "Feed paused",
+  "pauseFeed": "Pause Feed",
+  "resumeFeed": "Resume Feed",
+  "paused": "Paused",
+  "accountSummary": "Account Summary",
+  "activeWatchlists": "Active Watchlists",
+  "resetPortfolio": "Reset Account & Wallet",
+  "resetPortfolioSubtitle": "Clears holdings & orders, restores ₹10,00,000 cash",
+  "resetPortfolioConfirm": "Reset your wallet back to ₹10,00,000 and clear all holdings and order history?",
+  "portfolioResetSuccess": "Account reset to ₹10,00,000.00",
+  "reset": "Reset",
+  "selectedOfTotal": "{count} of {total} added",
+  "@selectedOfTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "addedLabel": "Added",
+  "clearSearch": "Clear search"
 }
