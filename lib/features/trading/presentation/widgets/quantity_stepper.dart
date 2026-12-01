@@ -27,8 +27,22 @@ class QuantityStepper extends StatelessWidget {
         FilteringTextInputFormatter.digitsOnly,
         LengthLimitingTextInputFormatter(7),
       ],
-      style: AppTypography.num.copyWith(fontSize: 20),
-      decoration: const InputDecoration(hintText: '0', isDense: true),
+      style: AppTypography.num.copyWith(
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+      ),
+      decoration: const InputDecoration(
+        hintText: '0',
+        isDense: true,
+        filled: false,
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: AppSpace.md,
+          vertical: AppSpace.md,
+        ),
+      ),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,13 +60,7 @@ class QuantityStepper extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpace.sm),
-            Expanded(
-              child: BlocSelector<TicketCubit, TicketState, bool>(
-                selector: (s) => s.hasQtyInputError,
-                builder: (context, hasError) =>
-                    hasError ? _ErrorBorder(child: field) : field,
-              ),
-            ),
+            Expanded(child: _QtyBorderBox(child: field)),
             const SizedBox(width: AppSpace.sm),
             StepButton(
               icon: Icons.add,
@@ -64,16 +72,14 @@ class QuantityStepper extends StatelessWidget {
         const SizedBox(height: AppSpace.md),
         Wrap(
           spacing: AppSpace.sm,
+          runSpacing: AppSpace.xs,
           children: [
             for (final q in _quickQuantities)
-              ActionChip(
-                label: Text('$q'),
-                onPressed: () => cubit.setQuantity(q),
-              ),
+              _QuickQtyPill(label: '$q', onPressed: () => cubit.setQuantity(q)),
             BlocSelector<TicketCubit, TicketState, int>(
               selector: (s) => s.maxQuantity,
-              builder: (context, maxQty) => ActionChip(
-                label: Text(l10n.maxQty(maxQty)),
+              builder: (context, maxQty) => _QuickQtyPill(
+                label: l10n.maxQty(maxQty),
                 onPressed: maxQty > 0 ? cubit.setMax : null,
               ),
             ),
@@ -84,23 +90,27 @@ class QuantityStepper extends StatelessWidget {
   }
 }
 
-class _ErrorBorder extends StatelessWidget {
+/// Permanent container so error state toggles only recolour its border
+/// without reparenting [child] or dismissing the soft keyboard.
+class _QtyBorderBox extends StatelessWidget {
   final Widget child;
-  const _ErrorBorder({required this.child});
+  const _QtyBorderBox({required this.child});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Theme(
-      data: theme.copyWith(
-        inputDecorationTheme: theme.inputDecorationTheme.copyWith(
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            borderSide: const BorderSide(color: AppColors.loss),
+    return BlocSelector<TicketCubit, TicketState, bool>(
+      selector: (s) => s.hasQtyInputError,
+      builder: (context, hasError) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.surfaceRaised,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(
+            color: hasError ? AppColors.loss : AppColors.borderStrong,
+            width: hasError ? 1.5 : 1,
           ),
         ),
+        child: child,
       ),
-      child: child,
     );
   }
 }
@@ -127,6 +137,57 @@ class StepButton extends StatelessWidget {
         side: const BorderSide(color: AppColors.borderStrong),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+      ),
+    );
+  }
+}
+
+/// Lightweight pill button avoiding Material 3 [ActionChip]'s multi-pass
+/// [_RenderChip] layout overhead on sheet open.
+class _QuickQtyPill extends StatelessWidget {
+  final String label;
+  final VoidCallback? onPressed;
+
+  const _QuickQtyPill({required this.label, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      child: Material(
+        color: AppColors.background,
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: enabled ? AppColors.borderStrong : AppColors.border,
+          ),
+        ),
+        child: InkWell(
+          onTap: onPressed,
+          customBorder: const StadiumBorder(),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 38),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.md,
+                vertical: AppSpace.sm,
+              ),
+              child: Center(
+                widthFactor: 1,
+                child: Text(
+                  label,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: enabled
+                        ? AppColors.textPrimary
+                        : AppColors.textMuted,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

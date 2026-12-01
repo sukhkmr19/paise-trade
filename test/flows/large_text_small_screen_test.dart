@@ -48,6 +48,10 @@ void main() {
       }
 
       await settle('market');
+      await tester.tap(find.byKey(const ValueKey('profile_avatar_btn')).first);
+      await settle('profile');
+      await tester.pageBack();
+      await settle('profile closed');
       await tester.tap(find.byIcon(Icons.tune).first);
       await settle('debug sheet');
       await tester.tap(find.byTooltip('Done').last);

@@ -14,6 +14,7 @@ import 'package:trading_app/features/portfolio/domain/holding.dart';
 import 'package:trading_app/features/portfolio/domain/order.dart';
 import 'package:trading_app/features/portfolio/domain/portfolio_repository.dart';
 import 'package:trading_app/features/portfolio/domain/valuation.dart';
+import 'package:trading_app/features/portfolio/domain/wallet.dart';
 import 'package:trading_app/features/portfolio/presentation/holdings_page.dart';
 import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
 import 'package:trading_app/features/watchlist/data/watchlist_repository_impl.dart';
@@ -61,6 +62,8 @@ class FlakyRepo implements PortfolioRepository {
     quantity: quantity,
     pricePaise: pricePaise,
   );
+  @override
+  Future<Wallet> topUpWallet(int amountPaise) => inner.topUpWallet(amountPaise);
   @override
   Future<void> clearPortfolio() => inner.clearPortfolio();
 }

@@ -17,16 +17,15 @@ class ConfirmBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final viewPaddingBottom = MediaQuery.viewPaddingOf(context).bottom;
-    final viewInsetsBottom = MediaQuery.viewInsetsOf(context).bottom;
     return Container(
-      padding: EdgeInsets.fromLTRB(
+      padding: const EdgeInsets.fromLTRB(
         AppSpace.xl,
         AppSpace.md,
         AppSpace.xl,
-        AppSpace.md + math.max(viewPaddingBottom, viewInsetsBottom),
+        AppSpace.md,
       ),
       decoration: const BoxDecoration(
+        color: AppColors.background,
         border: Border(top: BorderSide(color: AppColors.border)),
       ),
       child: Column(
@@ -38,7 +37,7 @@ class ConfirmBar extends StatelessWidget {
               return AppButton(
                 label: isBuy ? l10n.confirmBuyOrder : l10n.confirmSellOrder,
                 backgroundColor: isBuy ? AppColors.gain : AppColors.loss,
-                textColor: AppColors.background,
+                textColor: AppColors.onPrimary,
                 isLoading: isSubmitting,
                 onPressed: canSubmit ? onSubmit : null,
               );
@@ -46,8 +45,22 @@ class ConfirmBar extends StatelessWidget {
           ),
           const SizedBox(height: AppSpace.sm),
           Text(l10n.marketOrderNote, style: AppTypography.caption),
+          const _BottomInsetSpacer(),
         ],
       ),
     );
+  }
+}
+
+/// Isolates keyboard/navigation-bar bottom inset changes so sliding the IME
+/// doesn't rebuild [ConfirmBar]'s CTA button on every animation frame.
+class _BottomInsetSpacer extends StatelessWidget {
+  const _BottomInsetSpacer();
+
+  @override
+  Widget build(BuildContext context) {
+    final viewPaddingBottom = MediaQuery.viewPaddingOf(context).bottom;
+    final viewInsetsBottom = MediaQuery.viewInsetsOf(context).bottom;
+    return SizedBox(height: math.max(viewPaddingBottom, viewInsetsBottom));
   }
 }

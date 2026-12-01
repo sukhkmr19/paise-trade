@@ -129,4 +129,36 @@ class PortfolioCubit extends Cubit<PortfolioState> {
       rethrow;
     }
   }
+
+  /// Adds [amountPaise] to the wallet balance and updates [PortfolioState].
+  Future<Wallet> topUpWallet(int amountPaise) async {
+    try {
+      final wallet = await repository.topUpWallet(amountPaise);
+      emit(state.copyWith(wallet: wallet, clearError: true));
+      return wallet;
+    } catch (e) {
+      emit(state.copyWith(error: e));
+      rethrow;
+    }
+  }
+
+  /// Resets wallet, holdings, and orders back to initial starting funds.
+  Future<void> resetPortfolio() async {
+    emit(state.copyWith(isLoading: true, clearError: true));
+    try {
+      await repository.clearPortfolio();
+      final snap = await repository.getSnapshot();
+      emit(
+        state.copyWith(
+          wallet: snap.wallet,
+          holdings: snap.holdings,
+          orders: snap.orders,
+          isLoading: false,
+        ),
+      );
+    } catch (e) {
+      emit(state.copyWith(isLoading: false, error: e));
+      rethrow;
+    }
+  }
 }

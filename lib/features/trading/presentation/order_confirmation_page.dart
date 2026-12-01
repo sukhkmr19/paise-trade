@@ -101,17 +101,38 @@ class OrderConfirmationPage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpace.xl),
-                  const Divider(),
-                  _Row(
-                    l10n.executedLtp,
-                    PaiseMoney.fromPaise(order.pricePaise).format(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.lg,
+                      vertical: AppSpace.xs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
+                      border: Border.all(color: AppColors.borderStrong),
+                    ),
+                    child: Column(
+                      children: [
+                        _Row(
+                          l10n.executedLtp,
+                          PaiseMoney.fromPaise(order.pricePaise).format(),
+                        ),
+                        const Divider(),
+                        _Row(
+                          l10n.updatedWalletBalance,
+                          PaiseMoney.fromPaise(updatedWalletBalancePaise)
+                              .format(),
+                        ),
+                        const Divider(),
+                        _Row(
+                          l10n.timestamp,
+                          _time.format(order.timestamp.toLocal()),
+                        ),
+                        const Divider(),
+                        _Row(l10n.orderId, order.id),
+                      ],
+                    ),
                   ),
-                  _Row(
-                    l10n.updatedWalletBalance,
-                    PaiseMoney.fromPaise(updatedWalletBalancePaise).format(),
-                  ),
-                  _Row(l10n.timestamp, _time.format(order.timestamp.toLocal())),
-                  _Row(l10n.orderId, order.id),
                 ],
               ),
             ),

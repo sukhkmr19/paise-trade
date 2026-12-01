@@ -14,17 +14,21 @@ import 'package:trading_app/core/widgets/error_banner.dart';
 import 'package:trading_app/core/l10n/user_message.dart';
 import 'package:trading_app/features/market/domain/market_feed.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
+import 'package:trading_app/features/market/presentation/flash_cell.dart';
 import 'package:trading_app/features/portfolio/domain/holding.dart';
 import 'package:trading_app/features/portfolio/presentation/aggregate_summary_card.dart';
 import 'package:trading_app/features/portfolio/domain/valuation.dart';
 import 'package:trading_app/features/portfolio/presentation/holdings_order_controller.dart';
 import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
+import 'package:trading_app/features/profile/presentation/profile_page.dart';
 import 'package:trading_app/features/trading/presentation/buy_sell_ticket_page.dart';
 
 /// Screen displaying the user's active stock portfolio positions and overall P&L.
 /// Built from design tokens and shared widgets.
 class HoldingsPage extends StatelessWidget {
-  const HoldingsPage({super.key});
+  final VoidCallback? onOpenProfile;
+
+  const HoldingsPage({super.key, this.onOpenProfile});
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +44,8 @@ class HoldingsPage extends StatelessWidget {
             onPressed: () =>
                 unawaited(context.read<PortfolioCubit>().loadPortfolio()),
           ),
+          if (onOpenProfile != null)
+            ProfileAvatarButton(onPressed: onOpenProfile!),
         ],
       ),
       body: BlocBuilder<PortfolioCubit, PortfolioState>(
@@ -167,8 +173,8 @@ class _HoldingsListState extends State<_HoldingsList> {
                       selected: state.sortOption == option,
                       side: BorderSide(
                         color: state.sortOption == option
-                            ? AppColors.textSecondary
-                            : AppColors.border,
+                            ? AppColors.textPrimary
+                            : AppColors.borderStrong,
                       ),
                       onSelected: (_) => context
                           .read<PortfolioCubit>()
@@ -239,6 +245,7 @@ class _HoldingRowTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = isCompactMetrics(context);
     return RepaintBoundary(
       child: InkWell(
         onTap: onTap,
@@ -253,8 +260,12 @@ class _HoldingRowTile extends StatelessWidget {
               final ltp = markPaise(holding, quote);
               final pnl = holding.unrealizedPnLPaise(ltp);
               return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  if (!compact) ...[
+                    StockEmblem(symbol: holding.symbol, size: 36),
+                    const SizedBox(width: AppSpace.md),
+                  ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -271,13 +282,29 @@ class _HoldingRowTile extends StatelessWidget {
                           style: AppTypography.numSmall,
                         ),
                         const SizedBox(height: AppSpace.xxs),
-                        Text(
-                          context.l10n.ltpValue(
-                            PaiseMoney.fromPaise(ltp).format(),
-                          ),
-                          style: AppTypography.numSmall.copyWith(
-                            color: AppColors.textMuted,
-                          ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            FlashDirectionArrow(
+                              quote: quote,
+                              size: 9,
+                              padding: const EdgeInsets.only(
+                                right: AppSpace.xs,
+                              ),
+                            ),
+                            Flexible(
+                              child: Text(
+                                context.l10n.ltpValue(
+                                  PaiseMoney.fromPaise(ltp).format(),
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.numSmall.copyWith(
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),

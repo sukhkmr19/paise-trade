@@ -43,6 +43,11 @@ abstract class PortfolioRepository {
     required int pricePaise,
   });
 
+  /// Adds [amountPaise] funds to the virtual wallet balance atomically.
+  ///
+  /// Throws [ArgumentError] if [amountPaise] <= 0 or exceeds safe balance limits.
+  Future<Wallet> topUpWallet(int amountPaise);
+
   /// Resets the portfolio back to initial starting state (for debug/testing).
   Future<void> clearPortfolio();
 }

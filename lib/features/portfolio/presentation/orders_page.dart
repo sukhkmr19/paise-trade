@@ -12,16 +12,25 @@ import 'package:trading_app/core/widgets/error_banner.dart';
 import 'package:trading_app/core/widgets/market_widgets.dart';
 import 'package:trading_app/features/portfolio/domain/order.dart';
 import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
+import 'package:trading_app/features/profile/presentation/profile_page.dart';
 
 /// Executed orders, newest first. Lazily built, keyed rows.
 class OrdersPage extends StatelessWidget {
-  const OrdersPage({super.key});
+  final VoidCallback? onOpenProfile;
+
+  const OrdersPage({super.key, this.onOpenProfile});
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.orderHistory)),
+      appBar: AppBar(
+        title: Text(l10n.orderHistory),
+        actions: [
+          if (onOpenProfile != null)
+            ProfileAvatarButton(onPressed: onOpenProfile!),
+        ],
+      ),
       body: BlocBuilder<PortfolioCubit, PortfolioState>(
         buildWhen: (prev, curr) =>
             prev.orders != curr.orders ||

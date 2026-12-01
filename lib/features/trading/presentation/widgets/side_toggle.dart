@@ -42,7 +42,7 @@ class SideToggle extends StatelessWidget {
                 label,
                 style: AppTypography.h3.copyWith(
                   color: selected
-                      ? AppColors.background
+                      ? AppColors.onPrimary
                       : AppColors.textSecondary,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   letterSpacing: 1,

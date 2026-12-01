@@ -38,10 +38,12 @@ class BuySellTicketPage extends StatefulWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) => DraggableScrollableSheet(
+        expand: false,
         initialChildSize: 0.85,
         minChildSize: 0.5,
         maxChildSize: 0.95,
         builder: (_, scrollController) => Container(
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: Theme.of(sheetContext).scaffoldBackgroundColor,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
@@ -180,6 +182,11 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
                     QuantityStepper(controller: _qty),
                     const SizedBox(height: AppSpace.lg),
                     const TicketSummary(),
+                    const SizedBox(height: AppSpace.lg),
+                    TicketPerformanceCard(
+                      symbol: widget.symbol,
+                      feed: _cubit.feed,
+                    ),
                   ],
                 ),
               ),

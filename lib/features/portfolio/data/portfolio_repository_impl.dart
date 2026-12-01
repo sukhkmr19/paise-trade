@@ -198,6 +198,24 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
   }
 
   @override
+  Future<Wallet> topUpWallet(int amountPaise) => _serial(() async {
+    if (amountPaise <= 0 || amountPaise > AppConstants.maxWalletBalancePaise) {
+      throw ArgumentError.value(amountPaise, 'amountPaise', 'out of range');
+    }
+    final (wallet, holdings, orders) = await _snapshot();
+    final nextBalance = wallet.balancePaise + amountPaise;
+    if (nextBalance > AppConstants.maxWalletBalancePaise) {
+      throw ArgumentError.value(
+        amountPaise,
+        'amountPaise',
+        'exceeds max wallet balance',
+      );
+    }
+    await _persist(nextBalance, holdings, orders);
+    return Wallet(balancePaise: nextBalance);
+  });
+
+  @override
   Future<void> clearPortfolio() =>
       _serial(() => _persist(AppConstants.startingWalletBalancePaise, [], []));
 }
