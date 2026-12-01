@@ -758,30 +758,6 @@ abstract class AppLocalizations {
   /// **'Today\'s P&L'**
   String get dayPnl;
 
-  /// No description provided for @feedDiagnostics.
-  ///
-  /// In en, this message translates to:
-  /// **'Ticks generated: {ticks} · Symbols on screen: {watched}'**
-  String feedDiagnostics(int ticks, int watched);
-
-  /// No description provided for @simulateDisconnect.
-  ///
-  /// In en, this message translates to:
-  /// **'Simulate network drop (3 s)'**
-  String get simulateDisconnect;
-
-  /// No description provided for @reconnecting.
-  ///
-  /// In en, this message translates to:
-  /// **'Reconnecting'**
-  String get reconnecting;
-
-  /// No description provided for @reconnectingBanner.
-  ///
-  /// In en, this message translates to:
-  /// **'Connection lost. Reconnecting… prices are paused.'**
-  String get reconnectingBanner;
-
   /// No description provided for @waitingForPrices.
   ///
   /// In en, this message translates to:

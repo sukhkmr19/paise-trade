@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/core/storage/local_store.dart';
-import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_theme.dart';
 import 'package:trading_app/features/market/data/mock_price_feed.dart';
 import 'package:trading_app/features/market/domain/market_feed.dart';
@@ -176,39 +175,4 @@ void main() {
     final fieldAfter = tester.widget<TextField>(find.byType(TextField));
     expect(identical(fieldBefore, fieldAfter), isTrue);
   });
-
-  testWidgets(
-    'BuySellTicketPage shows no red border for valid qty when reconnecting',
-    (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final cubit = PortfolioCubit(
-        repository: PortfolioRepositoryImpl(
-          localStore: LocalStore(prefs: await SharedPreferences.getInstance()),
-        ),
-      );
-      await cubit.loadPortfolio();
-      final feed = PriceFeed();
-      addTearDown(feed.dispose);
-      feed.simulateDisconnect();
-      addTearDown(() => tester.pump(const Duration(seconds: 6)));
-      await tester.pumpWidget(
-        host(feed, const BuySellTicketPage(symbol: 'TCS'), cubit: cubit),
-      );
-      await tester.pump();
-      expect(
-        find.text(
-          'Waiting for live prices. Orders are paused while reconnecting.',
-        ),
-        findsWidgets,
-      );
-      final inputDecorator = tester.widget<InputDecorator>(
-        find.byType(InputDecorator),
-      );
-      final border = inputDecorator.decoration.enabledBorder;
-      final sideColor = border is OutlineInputBorder
-          ? border.borderSide.color
-          : null;
-      expect(sideColor, isNot(AppColors.loss));
-    },
-  );
 }
