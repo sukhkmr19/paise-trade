@@ -40,6 +40,10 @@ class Order extends Equatable {
   /// Timestamp when the order was executed.
   final DateTime timestamp;
 
+  /// Realized P&L of a sell in integer paise: sell value minus the average
+  /// cost removed from the holding. Always null for buys.
+  final int? realizedPnlPaise;
+
   /// Creates an immutable [Order] record.
   const Order({
     required this.id,
@@ -48,12 +52,17 @@ class Order extends Equatable {
     required this.quantity,
     required this.pricePaise,
     required this.timestamp,
+    this.realizedPnlPaise,
   });
 
   /// The total transaction value of this order in integer paise.
   ///
   /// Formula: `quantity * pricePaise`.
   int get totalValuePaise => quantity * pricePaise;
+
+  /// Sum of realized P&L across [orders] (buys contribute nothing).
+  static int totalRealizedPaise(Iterable<Order> orders) =>
+      orders.fold(0, (a, o) => a + (o.realizedPnlPaise ?? 0));
 
   @override
   List<Object?> get props => [
@@ -63,5 +72,6 @@ class Order extends Equatable {
     quantity,
     pricePaise,
     timestamp,
+    realizedPnlPaise,
   ];
 }

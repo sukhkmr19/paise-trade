@@ -151,6 +151,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalPnL => 'Total P&L';
 
   @override
+  String get realizedPnl => 'Realized P&L';
+
+  @override
   String get noHoldingsYet => 'No Holdings Yet';
 
   @override

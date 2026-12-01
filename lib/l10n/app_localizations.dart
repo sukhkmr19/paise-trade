@@ -376,6 +376,12 @@ abstract class AppLocalizations {
   /// **'Total P&L'**
   String get totalPnL;
 
+  /// No description provided for @realizedPnl.
+  ///
+  /// In en, this message translates to:
+  /// **'Realized P&L'**
+  String get realizedPnl;
+
   /// No description provided for @noHoldingsYet.
   ///
   /// In en, this message translates to:

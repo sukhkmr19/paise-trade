@@ -50,6 +50,7 @@
   "totalInvested": "Total Invested",
   "currentValue": "Current Value",
   "totalPnL": "Total P&L",
+  "realizedPnl": "Realized P&L",
   "noHoldingsYet": "No Holdings Yet",
   "emptyHoldingsDescription": "Your portfolio is currently empty. Buy stocks from Market or Watchlist to see them listed here.",
   "orderHistory": "Order History",
