@@ -151,23 +151,31 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
     }
     final h = holdings[i];
     final updated = List<Holding>.from(holdings);
-    if (h.quantity == quantity) {
-      updated.removeAt(i);
-    } else {
-      // Proportional cost removed: totalCost * q ~/ qty. The product can
-      // exceed 2^63 (cost up to 1e15 x qty up to 1e6), so use BigInt.
-      final removedCost =
-          (BigInt.from(h.totalCostPaise) *
+    // Proportional cost removed: totalCost * q ~/ qty (all of it when
+    // selling to zero). The product can exceed 2^63 (cost up to 1e15 x qty
+    // up to 1e6), so use BigInt.
+    final removedCost = h.quantity == quantity
+        ? h.totalCostPaise
+        : (BigInt.from(h.totalCostPaise) *
                   BigInt.from(quantity) ~/
                   BigInt.from(h.quantity))
               .toInt();
+    if (h.quantity == quantity) {
+      updated.removeAt(i);
+    } else {
       updated[i] = Holding(
         symbol: symbol,
         quantity: h.quantity - quantity,
         totalCostPaise: h.totalCostPaise - removedCost,
       );
     }
-    final order = _order(symbol, OrderSide.sell, quantity, pricePaise);
+    final order = _order(
+      symbol,
+      OrderSide.sell,
+      quantity,
+      pricePaise,
+      realizedPnlPaise: quantity * pricePaise - removedCost,
+    );
     await _persist(wallet.balancePaise + quantity * pricePaise, updated, [
       order,
       ...orders,
@@ -186,7 +194,13 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
     }
   }
 
-  Order _order(String symbol, OrderSide side, int qty, int price) {
+  Order _order(
+    String symbol,
+    OrderSide side,
+    int qty,
+    int price, {
+    int? realizedPnlPaise,
+  }) {
     final now = DateTime.now();
     return Order(
       id: _newOrderId(now),
@@ -195,6 +209,7 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
       quantity: qty,
       pricePaise: price,
       timestamp: now,
+      realizedPnlPaise: realizedPnlPaise,
     );
   }
 

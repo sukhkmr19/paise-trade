@@ -3,13 +3,10 @@ import 'package:trading_app/core/money.dart';
 
 void main() {
   group('PaiseMoney Tests', () {
-    test('Conversions from rupees to paise and back', () {
-      final m1 = PaiseMoney.fromRupees(2945.35);
+    test('Stores integer paise only', () {
+      const m1 = PaiseMoney.fromPaise(294535);
       expect(m1.paise, equals(294535));
-      expect(m1.rupees, equals(2945.35));
-
-      final m2 = PaiseMoney.fromPaise(100000000);
-      expect(m2.rupees, equals(1000000.0));
+      expect(m1.format(), '₹2,945.35');
     });
 
     test('Formatting as Indian Rupee currency matches exact INR grouping', () {
@@ -30,13 +27,13 @@ void main() {
     });
 
     test('Arithmetic operations', () {
-      final a = PaiseMoney.fromRupees(100.0);
-      final b = PaiseMoney.fromRupees(50.0);
+      const a = PaiseMoney.fromPaise(10000);
+      const b = PaiseMoney.fromPaise(5000);
 
-      expect((a + b).rupees, equals(150.0));
-      expect((a - b).rupees, equals(50.0));
-      expect((a * 3).rupees, equals(300.0));
-      expect((a ~/ 4).rupees, equals(25.0));
+      expect((a + b).paise, equals(15000));
+      expect((a - b).paise, equals(5000));
+      expect((a * 3).paise, equals(30000));
+      expect((a ~/ 4).paise, equals(2500));
     });
 
     test('Comparison operators and equality', () {

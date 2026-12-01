@@ -27,6 +27,7 @@ extension OrderJson on Order {
     'quantity': quantity,
     'pricePaise': pricePaise,
     'timestamp': timestamp.toIso8601String(),
+    if (realizedPnlPaise != null) 'realizedPnlPaise': realizedPnlPaise,
   };
 
   static Order fromJson(Map<String, dynamic> json) => Order(
@@ -37,6 +38,7 @@ extension OrderJson on Order {
     quantity: json['quantity'] as int,
     pricePaise: json['pricePaise'] as int,
     timestamp: DateTime.parse(json['timestamp'] as String),
+    realizedPnlPaise: json['realizedPnlPaise'] as int?,
   );
 }
 

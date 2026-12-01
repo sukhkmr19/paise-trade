@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/core/l10n/user_message.dart';
 import 'package:trading_app/core/money.dart';
+import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_spacing.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/app_empty_state.dart';
@@ -135,6 +136,15 @@ class OrderRow extends StatelessWidget {
                   ),
                   style: AppTypography.num,
                 ),
+                if (order.realizedPnlPaise case final pnl?) ...[
+                  const SizedBox(height: AppSpace.xxs),
+                  Text(
+                    '${l10n.realizedPnl} ${signedRupees(pnl)}',
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.forSign(pnl),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpace.xxs),
                 Text(
                   _time.format(order.timestamp),
