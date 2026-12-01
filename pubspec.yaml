@@ -1,5 +1,5 @@
 name: trading_app
-description: "ApexTrader - Institutional Grade Mobile Trading Platform."
+description: "Flutter trading app take-home: watchlists, live prices, orders, holdings."
 publish_to: 'none'
 
 version: 1.0.0+1
