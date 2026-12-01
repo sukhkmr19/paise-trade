@@ -42,13 +42,14 @@ Parts of it may be, and on purpose. I treated the brief as if real money were mo
 
 - **Rollback when a save fails, and serialized writes.** A trading app should never show an order that was not persisted.
 - **Price listeners pause while hidden.** Without this, three tabs subscribed to a 200 ticks/s feed waste frames.
-- **Localized strings, a Profile & Wallet screen, and Today's P&L in Zerodha's style.** These are product polish beyond the four features.
+- **Profile & Wallet screen.** Without top-ups, the wallet runs dry after a few large buys. This screen lets me add funds and test with large quantities and crore-scale balances, which is where integer overflow and number formatting would break.
+- **Localized strings and Today's P&L in Zerodha's style.** These are product polish beyond the four features.
 
 If the review values minimal scope, these are the parts to cut first. Each one lives in its own file, so it can be removed without touching the core feature code. Things I deliberately left out are listed under **Known limitations** below.
 
 ## How I built this
 
-I built this with Claude Code as a coding agent, which is why commits carry its name. The `baseline` commit is its first working version. After that I directed the changes, reviewed them, and committed each one only after `flutter analyze` and the tests passed. The main changes were the feature-first structure, integer-paise money, per-symbol price notifiers batched once per frame, and the atomic store. I also cut parts that did not earn their place, such as simulated reconnects and golden tests. More on this in [docs/HOW_LLMS_WERE_USED.md](docs/HOW_LLMS_WERE_USED.md).
+I built this with an AI coding agent. The `baseline` commit is its first working version. After that I directed the changes, reviewed them, and committed each one only after `flutter analyze` and the tests passed. The main changes were the feature-first structure, integer-paise money, per-symbol price notifiers batched once per frame, and the atomic store. I also cut parts that did not earn their place, such as simulated reconnects and golden tests. More on this in [docs/HOW_LLMS_WERE_USED.md](docs/HOW_LLMS_WERE_USED.md).
 
 ## UI references
 

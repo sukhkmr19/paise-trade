@@ -1,6 +1,6 @@
 # How LLMs were used
 
-I wrote this app with Claude Code as a coding agent. The agent wrote most of the code and made the commits, which is why they are authored by "Claude Code".
+I wrote this app with an AI coding agent, which wrote most of the code.
 
 My part was choosing the design, reviewing what the agent produced, and deciding what stayed:
 
