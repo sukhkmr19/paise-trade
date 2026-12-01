@@ -53,7 +53,7 @@ class PortfolioSummaryController extends ChangeNotifier {
     realized = Order.totalRealizedPaise(_orders);
     dayPnl = day.todayRealizedPaise(_orders, now);
     for (final h in _holdings) {
-      final q = _feed.latest(h.symbol);
+      final q = _feed.watch(h.symbol).value;
       final mark = markPaise(h, q);
       invested += h.totalCostPaise;
       current += h.quantity * mark;
