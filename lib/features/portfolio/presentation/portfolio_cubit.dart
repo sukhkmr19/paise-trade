@@ -3,22 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:trading_app/features/portfolio/domain/portfolio_repository.dart';
 import 'package:trading_app/features/portfolio/domain/holding.dart';
 import 'package:trading_app/features/portfolio/domain/order.dart';
+import 'package:trading_app/features/portfolio/domain/valuation.dart';
 import 'package:trading_app/features/portfolio/domain/wallet.dart';
-
-/// Available sorting options for portfolio holdings list.
-enum SortOption {
-  /// Sort by unrealized profit & loss descending (highest gain first).
-  pnlDesc,
-
-  /// Sort by unrealized profit & loss ascending (highest loss first).
-  pnlAsc,
-
-  /// Sort alphabetically by stock ticker symbol (A to Z).
-  symbolAsc,
-
-  /// Sort by current total position market value descending.
-  valueDesc,
-}
 
 /// Immutable state for [PortfolioCubit].
 class PortfolioState extends Equatable {
@@ -44,35 +30,6 @@ class PortfolioState extends Equatable {
   });
 
   bool get hasError => error != null;
-
-  /// Holdings sorted by [sortOption] using live marks [ltpMap].
-  ///
-  /// Sort keys are computed once per holding (O(n)), then sorted, instead
-  /// of recomputing P&L inside the comparator. Ties break on
-  /// symbol so the order is stable between re-sorts.
-  List<Holding> getSortedHoldings(Map<String, int> ltpMap) {
-    if (sortOption == SortOption.symbolAsc) {
-      return [...holdings]..sort((a, b) => a.symbol.compareTo(b.symbol));
-    }
-    final keyed = [
-      for (final h in holdings)
-        (
-          h,
-          switch (sortOption) {
-            SortOption.valueDesc => h.currentValuePaise(
-              ltpMap[h.symbol] ?? h.avgCostPaise,
-            ),
-            _ => h.unrealizedPnLPaise(ltpMap[h.symbol] ?? h.avgCostPaise),
-          },
-        ),
-    ];
-    final asc = sortOption == SortOption.pnlAsc;
-    keyed.sort((a, b) {
-      final c = asc ? a.$2.compareTo(b.$2) : b.$2.compareTo(a.$2);
-      return c != 0 ? c : a.$1.symbol.compareTo(b.$1.symbol);
-    });
-    return [for (final k in keyed) k.$1];
-  }
 
   /// Errors are kept unless [clearError] is true.
   PortfolioState copyWith({

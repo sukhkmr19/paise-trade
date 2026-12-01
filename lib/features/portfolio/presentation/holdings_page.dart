@@ -16,7 +16,8 @@ import 'package:trading_app/features/market/domain/market_feed.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 import 'package:trading_app/features/portfolio/domain/holding.dart';
 import 'package:trading_app/features/portfolio/presentation/aggregate_summary_card.dart';
-import 'package:trading_app/features/portfolio/presentation/mark_price.dart';
+import 'package:trading_app/features/portfolio/domain/valuation.dart';
+import 'package:trading_app/features/portfolio/presentation/holdings_order_controller.dart';
 import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
 import 'package:trading_app/features/trading/presentation/buy_sell_ticket_page.dart';
 
@@ -101,35 +102,14 @@ class _HoldingsList extends StatefulWidget {
 }
 
 class _HoldingsListState extends State<_HoldingsList> {
-  static const _resortInterval = Duration(milliseconds: 400);
-  Timer? _timer;
-  late final ValueNotifier<List<Holding>> _ordered =
-      ValueNotifier<List<Holding>>(const []);
-
-  void _syncTimer() {
-    final shouldRun =
-        mounted &&
-        TickerMode.valuesOf(context).enabled &&
-        widget.state.sortOption != SortOption.symbolAsc &&
-        widget.state.holdings.length > 1;
-    if (shouldRun && _timer == null) {
-      _timer = Timer.periodic(_resortInterval, (_) => _resortIfChanged());
-    } else if (!shouldRun && _timer != null) {
-      _timer!.cancel();
-      _timer = null;
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _ordered.value = _computeOrder();
-  }
+  late final HoldingsOrderController _ordered = HoldingsOrderController(
+    context.read<MarketFeed>(),
+  )..update(widget.state.holdings, widget.state.sortOption);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _syncTimer();
+    _ordered.setActive(TickerMode.valuesOf(context).enabled);
   }
 
   @override
@@ -137,37 +117,14 @@ class _HoldingsListState extends State<_HoldingsList> {
     super.didUpdateWidget(old);
     if (old.state.holdings != widget.state.holdings ||
         old.state.sortOption != widget.state.sortOption) {
-      _ordered.value = _computeOrder();
-      _syncTimer();
+      _ordered.update(widget.state.holdings, widget.state.sortOption);
     }
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
     _ordered.dispose();
     super.dispose();
-  }
-
-  List<Holding> _computeOrder() {
-    final feed = context.read<MarketFeed>();
-    final ltp = {
-      for (final h in widget.state.holdings)
-        h.symbol: markPaise(h, feed.latest(h.symbol)),
-    };
-    return widget.state.getSortedHoldings(ltp);
-  }
-
-  void _resortIfChanged() {
-    if (widget.state.sortOption == SortOption.symbolAsc) return;
-    if (!TickerMode.valuesOf(context).enabled) return; // tab not visible
-    final prev = _ordered.value;
-    final next = _computeOrder();
-    final changed =
-        next.length != prev.length ||
-        Iterable<int>.generate(next.length)
-            .any((i) => next[i].symbol != prev[i].symbol);
-    if (changed && mounted) _ordered.value = next;
   }
 
   @override

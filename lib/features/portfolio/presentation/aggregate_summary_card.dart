@@ -7,10 +7,9 @@ import 'package:trading_app/core/theme/app_spacing.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/market_widgets.dart';
 import 'package:trading_app/features/market/domain/market_feed.dart';
-import 'package:trading_app/features/portfolio/domain/day_pnl.dart' as day;
 import 'package:trading_app/features/portfolio/domain/holding.dart';
 import 'package:trading_app/features/portfolio/domain/order.dart';
-import 'package:trading_app/features/portfolio/presentation/mark_price.dart';
+import 'package:trading_app/features/portfolio/presentation/portfolio_summary_controller.dart';
 
 /// Portfolio summary: one focal number (current value) plus invested,
 /// total P&L and free cash.
@@ -40,120 +39,39 @@ class AggregateSummaryCard extends StatefulWidget {
   State<AggregateSummaryCard> createState() => AggregateSummaryCardState();
 }
 
-/// Keeps a running total: a tick adjusts it by qty x (new - old) in O(1)
-/// instead of re-summing every holding. Listeners are attached once
-/// per holdings change, not on every build.
+/// Wires a [PortfolioSummaryController] to the widget lifecycle; all the
+/// arithmetic lives in the controller.
 @visibleForTesting
 class AggregateSummaryCardState extends State<AggregateSummaryCard> {
-  final Map<String, VoidCallback> _listeners = {};
-  final Map<String, int> _mark = {};
-  final ValueNotifier<int> _liveRevision = ValueNotifier<int>(0);
-  late MarketFeed _feed;
-  int _invested = 0;
-  int _current = 0;
-  int _day = 0; // today's P&L (prev close for carried, buy price for today)
-  int _realized = 0;
+  late final PortfolioSummaryController _c = PortfolioSummaryController(
+    context.read<MarketFeed>(),
+    now: widget.now,
+  )..update(widget.holdings, widget.orders);
 
-  int get currentPaise => _current;
-  int get investedPaise => _invested;
-  int get dayPnlPaise => _day;
-  int get realizedPnlPaise => _realized;
+  int get currentPaise => _c.current;
+  int get investedPaise => _c.invested;
+  int get dayPnlPaise => _c.dayPnl;
+  int get realizedPnlPaise => _c.realized;
 
-  bool _attached = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _feed = context.read<MarketFeed>();
-  }
-
-  /// Listens only while visible (hidden tab => detached, review: offstage
-  /// listeners); re-attaching recomputes the total from current prices.
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final active = TickerMode.valuesOf(context).enabled;
-    if (active && !_attached) {
-      _attach();
-    } else if (!active && _attached) {
-      _detach();
-    }
+    _c.setActive(TickerMode.valuesOf(context).enabled);
   }
 
   @override
   void didUpdateWidget(AggregateSummaryCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if ((!identical(oldWidget.holdings, widget.holdings) ||
-            !identical(oldWidget.orders, widget.orders)) &&
-        _attached) {
-      _detach();
-      _attach();
+    if (!identical(oldWidget.holdings, widget.holdings) ||
+        !identical(oldWidget.orders, widget.orders)) {
+      _c.update(widget.holdings, widget.orders);
     }
   }
 
   @override
   void dispose() {
-    _detach();
-    _liveRevision.dispose();
+    _c.dispose();
     super.dispose();
-  }
-
-  void _attach() {
-    _attached = true;
-    _invested = 0;
-    _current = 0;
-    _day = 0;
-    _realized = Order.totalRealizedPaise(widget.orders);
-    final now = widget.now();
-    final today = day.todayBuys(widget.orders, now);
-    // Shares bought and sold today still count towards today's P&L.
-    _day = day.todayRealizedPaise(widget.orders, now);
-    for (final h in widget.holdings) {
-      _invested += h.totalCostPaise;
-      final mark = markPaise(h, _feed.latest(h.symbol));
-      _mark[h.symbol] = mark;
-      _current += h.quantity * mark;
-      final q = _feed.latest(h.symbol);
-      if (q.isAvailable) {
-        _day += day.dayPnlPaise(
-          h,
-          today[h.symbol] ?? day.TodayBuys.none,
-          mark,
-          q.prevClosePaise,
-        );
-      }
-      final listenable = _feed.watch(h.symbol);
-      var wasAvailable = q.isAvailable;
-      void onTick() {
-        if (listenable.value.isAvailable != wasAvailable) {
-          // Price appeared or vanished: recompute rather than add a delta
-          // measured from the at-cost fallback.
-          wasAvailable = listenable.value.isAvailable;
-          _detach();
-          _attach();
-          _liveRevision.value++;
-          return;
-        }
-        final next = markPaise(h, listenable.value);
-        final prev = _mark[h.symbol]!;
-        if (next == prev) return;
-        _mark[h.symbol] = next;
-        _current += h.quantity * (next - prev);
-        // Day P&L is linear in ltp with slope = quantity.
-        if (listenable.value.isAvailable) _day += h.quantity * (next - prev);
-        _liveRevision.value++;
-      }
-
-      listenable.addListener(onTick);
-      _listeners[h.symbol] = onTick;
-    }
-  }
-
-  void _detach() {
-    _attached = false;
-    _listeners.forEach((s, l) => _feed.watch(s).removeListener(l));
-    _listeners.clear();
-    _mark.clear();
   }
 
   @override
@@ -174,11 +92,13 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
             // Only the live figures update on price ticks; container, borders,
             // divider and static invested/cash stats remain untouched.
             RepaintBoundary(
-              child: ValueListenableBuilder<int>(
-                valueListenable: _liveRevision,
-                builder: (context, _, _) {
-                  final pnl = _current - _invested;
-                  final pct = _invested == 0 ? 0.0 : pnl * 100.0 / _invested;
+              child: ListenableBuilder(
+                listenable: _c,
+                builder: (context, _) {
+                  final pnl = _c.current - _c.invested;
+                  final pct = _c.invested == 0
+                      ? 0.0
+                      : pnl * 100.0 / _c.invested;
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -190,7 +110,7 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
                       ScaleDownIfTight(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          PaiseMoney.fromPaise(_current).format(),
+                          PaiseMoney.fromPaise(_c.current).format(),
                           style: AppTypography.display,
                         ),
                       ),
@@ -217,9 +137,9 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
                         spacing: AppSpace.sm,
                         children: [
                           Text(
-                            signedRupees(_day),
+                            signedRupees(_c.dayPnl),
                             style: AppTypography.numSmall.copyWith(
-                              color: AppColors.forSign(_day),
+                              color: AppColors.forSign(_c.dayPnl),
                             ),
                           ),
                           Text(l10n.dayPnl, style: AppTypography.caption),
@@ -231,9 +151,9 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
                         spacing: AppSpace.sm,
                         children: [
                           Text(
-                            signedRupees(_realized),
+                            signedRupees(_c.realized),
                             style: AppTypography.numSmall.copyWith(
-                              color: AppColors.forSign(_realized),
+                              color: AppColors.forSign(_c.realized),
                             ),
                           ),
                           Text(l10n.realizedPnl, style: AppTypography.caption),
@@ -252,7 +172,7 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
                 Expanded(
                   child: _Stat(
                     label: l10n.totalInvested,
-                    value: PaiseMoney.fromPaise(_invested).format(),
+                    value: PaiseMoney.fromPaise(_c.invested).format(),
                   ),
                 ),
                 const SizedBox(width: AppSpace.md),

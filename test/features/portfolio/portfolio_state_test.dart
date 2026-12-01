@@ -13,6 +13,7 @@ import 'package:trading_app/features/portfolio/data/portfolio_repository_impl.da
 import 'package:trading_app/features/portfolio/domain/holding.dart';
 import 'package:trading_app/features/portfolio/domain/order.dart';
 import 'package:trading_app/features/portfolio/domain/portfolio_repository.dart';
+import 'package:trading_app/features/portfolio/domain/valuation.dart';
 import 'package:trading_app/features/portfolio/presentation/holdings_page.dart';
 import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
 import 'package:trading_app/features/watchlist/data/watchlist_repository_impl.dart';
@@ -133,10 +134,8 @@ void main() {
       'B': 90,
       'C': 50,
     }; // pnl: A+50 B-10 C 0 ; value A150 B90 C100
-    List<String> order(SortOption o) => PortfolioState(
-      holdings: const [b, c, a],
-      sortOption: o,
-    ).getSortedHoldings(ltp).map((h) => h.symbol).toList();
+    List<String> order(SortOption o) =>
+        sortHoldings(const [b, c, a], o, ltp).map((h) => h.symbol).toList();
     test('P&L desc / asc / value / name', () {
       expect(order(SortOption.pnlDesc), ['A', 'C', 'B']);
       expect(order(SortOption.pnlAsc), ['B', 'C', 'A']);
@@ -144,8 +143,11 @@ void main() {
       expect(order(SortOption.symbolAsc), ['A', 'B', 'C']);
     });
     test('ties break by symbol (stable between re-sorts)', () {
-      final s = PortfolioState(holdings: const [b, a])
-          .getSortedHoldings({'A': 100, 'B': 100});
+      final s = sortHoldings(
+        const [b, a],
+        SortOption.pnlDesc,
+        {'A': 100, 'B': 100},
+      );
       expect(s.map((h) => h.symbol), ['A', 'B']);
     });
   });
