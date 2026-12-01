@@ -1,4 +1,0 @@
-tags:
-  # Pixel snapshots depend on the host's font rasteriser; regenerate with
-  # `flutter test --tags golden --update-goldens` on the reference machine.
-  golden: {}
