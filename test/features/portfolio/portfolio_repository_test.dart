@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trading_app/core/storage/local_store.dart';
 import 'package:trading_app/features/portfolio/data/portfolio_repository_impl.dart';
+import 'package:trading_app/features/portfolio/domain/order_rejection.dart';
 import 'package:trading_app/features/portfolio/domain/order.dart';
-import 'package:trading_app/features/portfolio/domain/portfolio_repository.dart';
 
 void main() {
   late LocalStore localStore;
@@ -61,14 +61,20 @@ void main() {
     },
   );
 
-  test('placeBuyOrder throws InsufficientBalanceException when funds are insufficient', () async {
+  test('placeBuyOrder rejects with InsufficientBalance when funds are insufficient', () async {
     expect(
       () => repository.placeBuyOrder(
         symbol: 'TCS',
         quantity: 1000,
         pricePaise: 400000, // ₹4,00,00,000 > ₹10,00,000
       ),
-      throwsA(isA<InsufficientBalanceException>()),
+      throwsA(
+        isA<OrderRejectedException>().having(
+          (e) => e.rejection,
+          'rejection',
+          isA<InsufficientBalance>(),
+        ),
+      ),
     );
   });
 
@@ -112,14 +118,20 @@ void main() {
     expect(holdings, isEmpty); // Removed when 0
   });
 
-  test('placeSellOrder throws InsufficientSharesException when selling unheld or excessive shares', () async {
+  test('placeSellOrder rejects with InsufficientHolding when selling unheld or excessive shares', () async {
     expect(
       () => repository.placeSellOrder(
         symbol: 'INFY',
         quantity: 5,
         pricePaise: 180000,
       ),
-      throwsA(isA<InsufficientSharesException>()),
+      throwsA(
+        isA<OrderRejectedException>().having(
+          (e) => e.rejection,
+          'rejection',
+          isA<InsufficientHolding>(),
+        ),
+      ),
     );
   });
 }

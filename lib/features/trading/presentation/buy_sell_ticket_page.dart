@@ -88,8 +88,7 @@ class _BuySellTicketPageState extends State<BuySellTicketPage> {
     final l10n = _l10n!;
     final s = _cubit.state;
     if (pending != null &&
-        s.isSubmitting &&
-        !s.submitted &&
+        s.phase == TicketPhase.submitting &&
         messenger != null) {
       unawaited(
         pending.then((o) {

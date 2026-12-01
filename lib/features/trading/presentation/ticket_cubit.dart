@@ -48,14 +48,16 @@ class OrderFailed extends TicketOutcome {
   const OrderFailed(this.error);
 }
 
+/// editing -> submitting -> placed; a failed submit returns to editing.
+enum TicketPhase { editing, submitting, placed }
+
 class TicketState {
   final OrderSide side;
   final String qtyText;
   final Quote quote;
   final int cashPaise;
   final int heldQuantity;
-  final bool isSubmitting;
-  final bool submitted;
+  final TicketPhase phase;
   final TicketOutcome? outcome;
 
   const TicketState({
@@ -64,11 +66,14 @@ class TicketState {
     required this.quote,
     required this.cashPaise,
     required this.heldQuantity,
-    this.isSubmitting = false,
-    this.submitted = false,
+    this.phase = TicketPhase.editing,
     this.outcome,
   });
 
+  /// True from submit until the ticket closes (the button keeps its spinner
+  /// after a fill, while the confirmation screen opens).
+  bool get isSubmitting => phase != TicketPhase.editing;
+  bool get submitted => phase == TicketPhase.placed;
   bool get isBuy => side == OrderSide.buy;
   int get quantity => int.tryParse(qtyText.trim()) ?? 0;
   int get ltpPaise => quote.ltpPaise;
@@ -109,8 +114,7 @@ class TicketState {
     Quote? quote,
     int? cashPaise,
     int? heldQuantity,
-    bool? isSubmitting,
-    bool? submitted,
+    TicketPhase? phase,
     TicketOutcome? outcome,
   }) => TicketState(
     side: side ?? this.side,
@@ -118,8 +122,7 @@ class TicketState {
     quote: quote ?? this.quote,
     cashPaise: cashPaise ?? this.cashPaise,
     heldQuantity: heldQuantity ?? this.heldQuantity,
-    isSubmitting: isSubmitting ?? this.isSubmitting,
-    submitted: submitted ?? this.submitted,
+    phase: phase ?? this.phase,
     // Outcomes are one-shot: only set by the emit that produced them.
     outcome: outcome,
   );
@@ -185,7 +188,7 @@ class TicketCubit extends Cubit<TicketState> {
   /// it. A second call while one is in flight is ignored. The returned
   /// outcome is also emitted (unless the cubit was closed meanwhile).
   Future<TicketOutcome?> submit() async {
-    if (state.isSubmitting || state.submitted) return null;
+    if (state.phase != TicketPhase.editing) return null;
     final quote = feed.latest(symbol);
     if (!quote.isAvailable) {
       return _emitOutcome(const SubmitBlocked(PriceUnavailable()));
@@ -204,7 +207,7 @@ class TicketCubit extends Cubit<TicketState> {
       return _emitOutcome(SubmitBlocked(Rejected(rejection)));
     }
 
-    emit(state.copyWith(isSubmitting: true));
+    emit(state.copyWith(phase: TicketPhase.submitting));
     try {
       final order = await portfolio.executeOrder(
         symbol: symbol,
@@ -214,13 +217,13 @@ class TicketCubit extends Cubit<TicketState> {
       );
       final outcome = OrderPlaced(order, portfolio.state.wallet.balancePaise);
       if (!isClosed) {
-        emit(state.copyWith(submitted: true, outcome: outcome));
+        emit(state.copyWith(phase: TicketPhase.placed, outcome: outcome));
       }
       return outcome;
     } catch (e) {
       final outcome = OrderFailed(e);
       if (!isClosed) {
-        emit(state.copyWith(isSubmitting: false, outcome: outcome));
+        emit(state.copyWith(phase: TicketPhase.editing, outcome: outcome));
       }
       return outcome;
     }

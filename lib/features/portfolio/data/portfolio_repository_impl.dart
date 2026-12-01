@@ -5,6 +5,7 @@ import 'package:trading_app/core/storage/persistence_exception.dart';
 import 'package:trading_app/features/portfolio/domain/holding.dart';
 import 'package:trading_app/features/portfolio/domain/order.dart';
 import 'package:trading_app/features/portfolio/domain/wallet.dart';
+import 'package:trading_app/features/portfolio/domain/order_rejection.dart';
 import 'package:trading_app/features/portfolio/domain/portfolio_repository.dart';
 import 'package:trading_app/features/portfolio/data/portfolio_json.dart';
 
@@ -93,9 +94,11 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
     final (wallet, holdings, orders) = await _snapshot();
     final value = quantity * pricePaise;
     if (value > wallet.balancePaise) {
-      throw InsufficientBalanceException(
-        availablePaise: wallet.balancePaise,
-        requiredPaise: value,
+      throw OrderRejectedException(
+        InsufficientBalance(
+          availablePaise: wallet.balancePaise,
+          requiredPaise: value,
+        ),
       );
     }
     final updated = List<Holding>.from(holdings);
@@ -128,10 +131,7 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
     final i = holdings.indexWhere((h) => h.symbol == symbol);
     final held = i < 0 ? 0 : holdings[i].quantity;
     if (i < 0 || quantity > held) {
-      throw InsufficientSharesException(
-        availableShares: held,
-        requestedShares: quantity,
-      );
+      throw OrderRejectedException(InsufficientHolding(heldQuantity: held));
     }
     final h = holdings[i];
     final updated = List<Holding>.from(holdings);

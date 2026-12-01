@@ -1,28 +1,7 @@
 import 'package:trading_app/features/portfolio/domain/order.dart';
+import 'package:trading_app/features/portfolio/domain/order_rejection.dart';
 
-/// Why an order cannot be placed. Pure domain values; the UI maps them to
-/// localized, rupee-formatted messages.
-sealed class OrderRejection {
-  const OrderRejection();
-}
-
-class InvalidQuantity extends OrderRejection {
-  const InvalidQuantity();
-}
-
-class InsufficientBalance extends OrderRejection {
-  final int availablePaise;
-  final int requiredPaise;
-  const InsufficientBalance({
-    required this.availablePaise,
-    required this.requiredPaise,
-  });
-}
-
-class InsufficientHolding extends OrderRejection {
-  final int heldQuantity;
-  const InsufficientHolding({required this.heldQuantity});
-}
+export 'package:trading_app/features/portfolio/domain/order_rejection.dart';
 
 /// Single source of order validation, used by the ticket UI (inline errors)
 /// and again at submit time with the price of that instant.

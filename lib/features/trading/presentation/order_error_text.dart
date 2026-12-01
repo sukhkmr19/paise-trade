@@ -1,5 +1,4 @@
 import 'package:trading_app/core/money.dart';
-import 'package:trading_app/features/portfolio/domain/portfolio_repository.dart';
 import 'package:trading_app/features/trading/domain/order_validator.dart';
 import 'package:trading_app/features/trading/presentation/ticket_cubit.dart';
 import 'package:trading_app/l10n/app_localizations.dart';
@@ -21,18 +20,7 @@ String rejectionText(AppLocalizations l10n, OrderRejection r) => switch (r) {
 
 /// Maps repository exceptions to user-facing text.
 String errorText(AppLocalizations l10n, Object e) => switch (e) {
-  InsufficientBalanceException(:final availablePaise, :final requiredPaise) =>
-    rejectionText(
-      l10n,
-      InsufficientBalance(
-        availablePaise: availablePaise,
-        requiredPaise: requiredPaise,
-      ),
-    ),
-  InsufficientSharesException(:final availableShares) => rejectionText(
-    l10n,
-    InsufficientHolding(heldQuantity: availableShares),
-  ),
+  OrderRejectedException(:final rejection) => rejectionText(l10n, rejection),
   _ => l10n.orderFailed,
 };
 

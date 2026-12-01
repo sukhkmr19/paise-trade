@@ -2,44 +2,6 @@ import 'package:trading_app/features/portfolio/domain/holding.dart';
 import 'package:trading_app/features/portfolio/domain/order.dart';
 import 'package:trading_app/features/portfolio/domain/wallet.dart';
 
-/// Exception thrown when an order execution fails due to insufficient wallet funds.
-class InsufficientBalanceException implements Exception {
-  /// Available wallet balance in integer paise.
-  final int availablePaise;
-
-  /// Required order value in integer paise.
-  final int requiredPaise;
-
-  /// Creates an [InsufficientBalanceException] with details.
-  const InsufficientBalanceException({
-    required this.availablePaise,
-    required this.requiredPaise,
-  });
-
-  @override
-  String toString() =>
-      'Insufficient balance: Available paise: $availablePaise, Required paise: $requiredPaise';
-}
-
-/// Exception thrown when attempting to sell more shares than currently held.
-class InsufficientSharesException implements Exception {
-  /// Number of shares available in portfolio holdings.
-  final int availableShares;
-
-  /// Number of shares requested to sell.
-  final int requestedShares;
-
-  /// Creates an [InsufficientSharesException] with details.
-  const InsufficientSharesException({
-    required this.availableShares,
-    required this.requestedShares,
-  });
-
-  @override
-  String toString() =>
-      'Insufficient shares: Available: $availableShares, Requested: $requestedShares';
-}
-
 /// Everything the portfolio screens need, read from storage in one go.
 class PortfolioSnapshot {
   final Wallet wallet;
@@ -59,7 +21,7 @@ abstract class PortfolioRepository {
   /// Atomically validates funds, deducts wallet balance, adds/updates holdings,
   /// records order history, and persists state to local storage.
   ///
-  /// Throws [InsufficientBalanceException] if order value exceeds wallet balance.
+  /// Throws [OrderRejectedException] with [InsufficientBalance] if order value exceeds wallet balance.
   /// Throws [ArgumentError] if [quantity] or [pricePaise] <= 0.
   Future<Order> placeBuyOrder({
     required String symbol,
@@ -73,7 +35,7 @@ abstract class PortfolioRepository {
   /// credits wallet balance, reduces/removes holding, records order history,
   /// and persists state to local storage.
   ///
-  /// Throws [InsufficientSharesException] if [quantity] exceeds held shares.
+  /// Throws [OrderRejectedException] with [InsufficientHolding] if [quantity] exceeds held shares.
   /// Throws [ArgumentError] if [quantity] or [pricePaise] <= 0.
   Future<Order> placeSellOrder({
     required String symbol,
