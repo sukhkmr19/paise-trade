@@ -27,6 +27,14 @@ void main() {
       expect(list[1].symbols, contains('HDFCBANK'));
     });
 
+    test('deleting every watchlist stays empty after restart', () async {
+      for (final w in await repo.getWatchlists()) {
+        await repo.deleteWatchlist(w.id);
+      }
+      final restarted = WatchlistRepositoryImpl(localStore: store);
+      expect(await restarted.getWatchlists(), isEmpty);
+    });
+
     test('addWatchlist adds new watchlist and persists it', () async {
       await repo.getWatchlists();
       final updated = await repo.addWatchlist('Energy');

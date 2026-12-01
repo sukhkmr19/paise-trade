@@ -67,7 +67,11 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
       });
     }
 
-    if (loaded.isEmpty) {
+    // Defaults only on first launch (nothing saved yet) or when every saved
+    // entry was unreadable. An empty list the user saved stays empty.
+    final savedList = data['watchlists'];
+    final userEmptied = savedList is List && savedList.isEmpty;
+    if (loaded.isEmpty && !userEmptied) {
       loaded = defaultWatchlists;
       await saveWatchlists(loaded);
     } else {
@@ -117,10 +121,9 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
     final current = List<Watchlist>.from(
       _cachedWatchlists ?? await getWatchlists(),
     );
+    // Deleting the last one leaves none; the page shows a "create a
+    // watchlist" empty state instead of silently bringing defaults back.
     current.removeWhere((w) => w.id == id);
-    if (current.isEmpty) {
-      current.addAll(defaultWatchlists);
-    }
     await saveWatchlists(current);
     return current;
   }
