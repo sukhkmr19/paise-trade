@@ -415,8 +415,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dayPnl => 'Today\'s P&L';
-
-  @override
-  String get waitingForPrices =>
-      'Waiting for live prices. Orders are paused while reconnecting.';
 }

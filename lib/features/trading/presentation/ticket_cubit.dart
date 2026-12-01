@@ -12,10 +12,6 @@ sealed class TicketIssue {
   const TicketIssue();
 }
 
-class WaitingForPrices extends TicketIssue {
-  const WaitingForPrices();
-}
-
 class PriceUnavailable extends TicketIssue {
   const PriceUnavailable();
 }
@@ -54,7 +50,6 @@ class TicketState {
   final OrderSide side;
   final String qtyText;
   final Quote quote;
-  final bool feedLive;
   final int cashPaise;
   final int heldQuantity;
   final bool isSubmitting;
@@ -65,7 +60,6 @@ class TicketState {
     required this.side,
     required this.qtyText,
     required this.quote,
-    required this.feedLive,
     required this.cashPaise,
     required this.heldQuantity,
     this.isSubmitting = false,
@@ -101,7 +95,6 @@ class TicketState {
 
   TicketIssue? get issue {
     if (submitted) return null;
-    if (!feedLive) return const WaitingForPrices();
     if (!quote.isAvailable) return const PriceUnavailable();
     if (qtyText.trim().isEmpty) return const EmptyQuantity();
     final r = rejection;
@@ -114,7 +107,6 @@ class TicketState {
     OrderSide? side,
     String? qtyText,
     Quote? quote,
-    bool? feedLive,
     int? cashPaise,
     int? heldQuantity,
     bool? isSubmitting,
@@ -124,7 +116,6 @@ class TicketState {
     side: side ?? this.side,
     qtyText: qtyText ?? this.qtyText,
     quote: quote ?? this.quote,
-    feedLive: feedLive ?? this.feedLive,
     cashPaise: cashPaise ?? this.cashPaise,
     heldQuantity: heldQuantity ?? this.heldQuantity,
     isSubmitting: isSubmitting ?? this.isSubmitting,
@@ -152,26 +143,18 @@ class TicketCubit extends Cubit<TicketState> {
            side: OrderSide.buy,
            qtyText: '1',
            quote: feed.latest(symbol),
-           feedLive: _isLive(feed),
            cashPaise: portfolio.state.wallet.balancePaise,
            heldQuantity: _heldIn(portfolio.state, symbol),
          ),
        ) {
     feed.watch(symbol).addListener(_onQuote);
-    feed.connection.addListener(_onConnection);
     _portfolioSub = portfolio.stream.listen(_onPortfolio);
   }
-
-  /// The only place the feed connection gates orders.
-  static bool _isLive(MarketFeed feed) =>
-      feed.connection.value == FeedConnection.live;
 
   static int _heldIn(PortfolioState s, String symbol) =>
       s.holdings.where((h) => h.symbol == symbol).firstOrNull?.quantity ?? 0;
 
   void _onQuote() => emit(state.copyWith(quote: feed.latest(symbol)));
-
-  void _onConnection() => emit(state.copyWith(feedLive: _isLive(feed)));
 
   void _onPortfolio(PortfolioState s) {
     final cash = s.wallet.balancePaise;
@@ -205,9 +188,6 @@ class TicketCubit extends Cubit<TicketState> {
   /// outcome is also emitted (unless the cubit was closed meanwhile).
   Future<TicketOutcome?> submit() async {
     if (state.isSubmitting || state.submitted) return null;
-    if (!_isLive(feed)) {
-      return _emitOutcome(const SubmitBlocked(WaitingForPrices()));
-    }
     final ltp = feed.latest(symbol).ltpPaise;
     final side = state.side;
     final qty = state.quantity;
@@ -252,7 +232,6 @@ class TicketCubit extends Cubit<TicketState> {
   @override
   Future<void> close() async {
     feed.watch(symbol).removeListener(_onQuote);
-    feed.connection.removeListener(_onConnection);
     await _portfolioSub.cancel();
     return super.close();
   }

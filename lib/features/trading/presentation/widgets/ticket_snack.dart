@@ -11,10 +11,7 @@ void showTicketSnack(
   TicketOutcome outcome,
 ) {
   final (text, isError) = switch (outcome) {
-    SubmitBlocked(:final issue) => (
-      issueText(l10n, issue),
-      issue is! WaitingForPrices,
-    ),
+    SubmitBlocked(:final issue) => (issueText(l10n, issue), true),
     OrderPlaced(:final order) => (l10n.orderPlacedSnack(order.symbol), false),
     OrderFailed(:final error) => (
       '${l10n.orderFailed}: ${errorText(l10n, error)}',

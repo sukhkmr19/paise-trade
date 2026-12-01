@@ -38,7 +38,6 @@ String errorText(AppLocalizations l10n, Object e) => switch (e) {
 
 /// Maps the ticket's current blocking issue to user-facing text.
 String issueText(AppLocalizations l10n, TicketIssue issue) => switch (issue) {
-  WaitingForPrices() => l10n.waitingForPrices,
   PriceUnavailable() => l10n.priceUnavailable,
   EmptyQuantity() => l10n.invalidQuantity,
   Rejected(:final rejection) => rejectionText(l10n, rejection),

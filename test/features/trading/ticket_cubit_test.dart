@@ -126,12 +126,4 @@ void main() {
     expect(outcome, isA<SubmitBlocked>());
     expect((await repo.getOrders()).length, 1); // only the setup buy
   });
-
-  test('orders are blocked while the feed is not live', () async {
-    feed.simulateDisconnect();
-    expect(ticket.state.issue, isA<WaitingForPrices>());
-    final outcome = await ticket.submit();
-    expect((outcome! as SubmitBlocked).issue, isA<WaitingForPrices>());
-    expect(await repo.getOrders(), isEmpty);
-  });
 }

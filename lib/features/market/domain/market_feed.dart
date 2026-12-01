@@ -14,14 +14,7 @@ abstract interface class MarketFeed {
   /// Latest known quote, including ticks not yet published to the UI.
   /// Use this at order submission time.
   Quote latest(String symbol);
-
-  /// Connection health of the feed. While not [FeedConnection.live],
-  /// prices are stale and orders must not be placed.
-  ValueListenable<FeedConnection> get connection;
 }
-
-/// Connection state of a market-data feed.
-enum FeedConnection { live, reconnecting }
 
 /// Debug-only controls of the simulated feed.
 abstract interface class FeedSimulationControls {

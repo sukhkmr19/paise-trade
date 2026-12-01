@@ -43,14 +43,6 @@ class PriceFeed
   bool _isRunning = false;
   bool _wasPausedByAppLifecycle = false;
 
-  // The simulated feed never drops; a real socket feed would drive this.
-  final ValueNotifier<FeedConnection> _connection = ValueNotifier(
-    FeedConnection.live,
-  );
-
-  @override
-  ValueListenable<FeedConnection> get connection => _connection;
-
   PriceFeed._internal({Random? random, bool autoStart = true})
     : _walk = RandomWalk(random) {
     _seed();
@@ -221,7 +213,6 @@ class PriceFeed
 
   void dispose() {
     pause();
-    _connection.dispose();
     try {
       WidgetsBinding.instance.removeObserver(this);
     } on FlutterError {

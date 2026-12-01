@@ -296,6 +296,5 @@
       }
     }
   },
-  "dayPnl": "Today's P&L",
-  "waitingForPrices": "Waiting for live prices. Orders are paused while reconnecting."
+  "dayPnl": "Today's P&L"
 }

@@ -763,12 +763,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today\'s P&L'**
   String get dayPnl;
-
-  /// No description provided for @waitingForPrices.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for live prices. Orders are paused while reconnecting.'**
-  String get waitingForPrices;
 }
 
 class _AppLocalizationsDelegate
