@@ -37,40 +37,66 @@ void main() {
   final yesterday = DateTime(2026, 11, 30, 10);
 
   group('day P&L', () {
+    int dayOf(List<Order> orders, int held, int ltp, int prev) => dayPnlPaise(
+      heldQty: held,
+      flow: todayFlows(orders, now)['TCS'] ?? TodayFlow.none,
+      ltpPaise: ltp,
+      prevClosePaise: prev,
+    );
+
     test('carried shares use previous close, today\'s buys use buy price', () {
       // 10 carried (prev close 100.00) + 5 bought today @ 105.00; ltp 110.00.
-      const h = Holding(symbol: 'TCS', quantity: 15, totalCostPaise: 152500);
       final orders = [
         _o('1', OrderSide.buy, 10, 10000, yesterday),
         _o('2', OrderSide.buy, 5, 10500, now),
       ];
-      final today = todayBuys(orders, now)['TCS']!;
-      expect(today.quantity, 5);
-      expect(today.costPaise, 52500);
+      final today = todayFlows(orders, now)['TCS']!;
+      expect(today.boughtQty, 5);
+      expect(today.buyCostPaise, 52500);
       // 10 x (11000-10000) + 5 x 11000 - 52500 = 10000 + 2500
-      expect(dayPnlPaise(h, today, 11000, 10000), 12500);
+      expect(dayOf(orders, 15, 11000, 10000), 12500);
     });
 
     test('position opened today ignores previous close', () {
-      const h = Holding(symbol: 'TCS', quantity: 4, totalCostPaise: 40000);
-      final today = todayBuys([_o('1', OrderSide.buy, 4, 10000, now)], now);
+      final orders = [_o('1', OrderSide.buy, 4, 10000, now)];
       // Bought @100, ltp 101, prev close 90: day P&L = 4 x 1.00, not 4 x 11.
-      expect(dayPnlPaise(h, today['TCS']!, 10100, 9000), 400);
+      expect(dayOf(orders, 4, 10100, 9000), 400);
     });
 
-    test('no buys today matches qty x (ltp - prevClose)', () {
-      const h = Holding(symbol: 'TCS', quantity: 3, totalCostPaise: 30000);
-      expect(
-        todayBuys([_o('1', OrderSide.buy, 3, 10000, yesterday)], now),
-        isEmpty,
-      );
-      expect(dayPnlPaise(h, TodayBuys.none, 10500, 10200), 900);
+    test('no orders today matches qty x (ltp - prevClose)', () {
+      final orders = [_o('1', OrderSide.buy, 3, 10000, yesterday)];
+      expect(todayFlows(orders, now), isEmpty);
+      expect(dayOf(orders, 3, 10500, 10200), 900);
     });
 
-    test('today\'s qty is capped at holding qty after a sell', () {
-      // Bought 10 today @ 100, sold 6: 4 remain, all today's at avg 100.
-      const h = Holding(symbol: 'TCS', quantity: 4, totalCostPaise: 40000);
-      expect(dayPnlPaise(h, const TodayBuys(10, 100000), 10200, 9000), 800);
+    test('bought and partly sold today: only today\'s prices count', () {
+      // Bought 10 today @ 100, sold 6 @ 100: 4 remain; ltp 102, prev 90.
+      final orders = [
+        _o('1', OrderSide.buy, 10, 10000, now),
+        _o('2', OrderSide.sell, 6, 10000, now),
+      ];
+      expect(dayOf(orders, 4, 10200, 9000), 800);
+    });
+
+    test('selling carried shares today is measured from previous close', () {
+      // 10 carried @ cost 100 (prev close 110), buy 5 today @ 120, sell 8
+      // today @ 125, 7 left, ltp 130.
+      // Value now 910 + sold 1000 - bought 600 - value at prev close 1100.
+      final orders = [
+        _o('1', OrderSide.buy, 10, 10000, yesterday),
+        _o('2', OrderSide.buy, 5, 12000, now),
+        _o('3', OrderSide.sell, 8, 12500, now),
+      ];
+      expect(dayOf(orders, 7, 13000, 11000), 21000);
+    });
+
+    test('carried shares sold out today still count in day P&L', () {
+      // 10 carried, prev close 100, all sold today @ 104: day P&L = 40.
+      final orders = [
+        _o('1', OrderSide.buy, 10, 9000, yesterday),
+        _o('2', OrderSide.sell, 10, 10400, now),
+      ];
+      expect(dayOf(orders, 0, 10600, 10000), 4000);
     });
 
     testWidgets('summary card uses today\'s buy price', (tester) async {
@@ -126,6 +152,47 @@ void main() {
       );
       await tester.pump();
       expect(s.dayPnlPaise, 12500 + 15 * 100);
+      feed.dispose();
+    });
+
+    testWidgets('summary counts a position sold out today', (tester) async {
+      final feed = MockPriceFeed();
+      feed.updateQuote(
+        const Quote(
+          symbol: 'TCS',
+          ltpPaise: 10600,
+          prevClosePaise: 10000,
+          seq: 1 << 20,
+        ),
+      );
+      final orders = [
+        _o('2', OrderSide.sell, 10, 10400, now, realized: 14000),
+        _o('1', OrderSide.buy, 10, 9000, yesterday),
+      ];
+      await tester.pumpWidget(
+        RepositoryProvider<MarketFeed>.value(
+          value: feed,
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: AggregateSummaryCard(
+                holdings: const [],
+                cashPaise: 0,
+                orders: orders,
+                now: () => now,
+              ),
+            ),
+          ),
+        ),
+      );
+      final s = tester.state<AggregateSummaryCardState>(
+        find.byType(AggregateSummaryCard),
+      );
+      // Sold 10 @ 104 against prev close 100: today 40.00, not the 140.00
+      // realized against the cost of 90.
+      expect(s.dayPnlPaise, 4000);
+      expect(s.realizedPnlPaise, 14000);
       feed.dispose();
     });
   });

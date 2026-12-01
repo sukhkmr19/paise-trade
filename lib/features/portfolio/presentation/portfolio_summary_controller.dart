@@ -47,12 +47,14 @@ class PortfolioSummaryController extends ChangeNotifier {
 
   void _attach() {
     final now = _now();
-    final todayBuys = day.todayBuys(_orders, now);
+    final flows = day.todayFlows(_orders, now);
     invested = 0;
     current = 0;
     realized = Order.totalRealizedPaise(_orders);
-    dayPnl = day.todayRealizedPaise(_orders, now);
+    dayPnl = 0;
+    final held = <String>{};
     for (final h in _holdings) {
+      held.add(h.symbol);
       final q = _feed.watch(h.symbol).value;
       final mark = markPaise(h, q);
       invested += h.totalCostPaise;
@@ -60,13 +62,28 @@ class PortfolioSummaryController extends ChangeNotifier {
       _mark[h.symbol] = mark;
       if (q.isAvailable) {
         dayPnl += day.dayPnlPaise(
-          h,
-          todayBuys[h.symbol] ?? day.TodayBuys.none,
-          mark,
-          q.prevClosePaise,
+          heldQty: h.quantity,
+          flow: flows[h.symbol] ?? day.TodayFlow.none,
+          ltpPaise: mark,
+          prevClosePaise: q.prevClosePaise,
         );
       }
       _listen(h, q.isAvailable);
+    }
+    // Symbols fully sold today: no row left, but they still made today's P&L.
+    for (final e in flows.entries) {
+      if (held.contains(e.key)) continue;
+      final q = _feed.watch(e.key).value;
+      dayPnl += q.isAvailable
+          ? day.dayPnlPaise(
+              heldQty: 0,
+              flow: e.value,
+              ltpPaise: q.ltpPaise,
+              prevClosePaise: q.prevClosePaise,
+            )
+          : Order.totalRealizedPaise(
+              _orders.where((o) => o.symbol == e.key && o.side == OrderSide.sell),
+            );
     }
   }
 

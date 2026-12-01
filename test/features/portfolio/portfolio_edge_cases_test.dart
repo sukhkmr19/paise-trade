@@ -18,9 +18,15 @@ void main() {
     await repo.placeBuyOrder(symbol: 'TCS', quantity: 10, pricePaise: 10000);
     await repo.placeSellOrder(symbol: 'TCS', quantity: 10, pricePaise: 12000);
     final orders = (await repo.getSnapshot()).orders;
-    expect(todayRealizedPaise(orders, DateTime.now()), 10 * 2000);
-    // A sell from another day does not count.
-    expect(todayRealizedPaise(orders, DateTime(2000)), 0);
+    int dayPnl(DateTime now) => dayPnlPaise(
+      heldQty: 0,
+      flow: todayFlows(orders, now)['TCS'] ?? TodayFlow.none,
+      ltpPaise: 13000,
+      prevClosePaise: 9000,
+    );
+    expect(dayPnl(DateTime.now()), 10 * 2000);
+    // Orders from another day do not count.
+    expect(dayPnl(DateTime(2000)), 0);
   });
 
   test(
