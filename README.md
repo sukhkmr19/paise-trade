@@ -48,7 +48,7 @@ If the review values minimal scope, these are the parts to cut first. Each one l
 
 ## How I built this
 
-I used an LLM to generate a first working version (the `baseline` commit), then reworked it by hand in small commits: the feature-first structure, integer-paise money, the per-symbol price notifiers with once-per-frame batching, and the atomic store. I also removed parts that turned out to be unneeded (simulated reconnects, golden tests). The later history shows those decisions one at a time. More on this in [docs/HOW_LLMS_WERE_USED.md](docs/HOW_LLMS_WERE_USED.md).
+I built this with Claude Code as a coding agent, which is why commits carry its name. The `baseline` commit is its first working version. After that I directed the changes, reviewed them, and committed each one only after `flutter analyze` and the tests passed. The main changes were the feature-first structure, integer-paise money, per-symbol price notifiers batched once per frame, and the atomic store. I also cut parts that did not earn their place, such as simulated reconnects and golden tests. More on this in [docs/HOW_LLMS_WERE_USED.md](docs/HOW_LLMS_WERE_USED.md).
 
 ## UI references
 
