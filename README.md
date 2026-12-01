@@ -17,7 +17,7 @@ No backend, code generation step or environment file is needed.
 
 ## For reviewers: start here
 
-Every expected scenario in the brief has an automated test. `test/acceptance/spec_scenarios_test.dart` runs them against the real app widget tree, grouped as `Feature 1` to `Feature 4`. Current status: `flutter analyze` reports no issues and all 174 tests pass.
+Every expected scenario in the brief has an automated test. `test/acceptance/spec_scenarios_test.dart` runs them against the real app widget tree, grouped as `Feature 1` to `Feature 4`. Current status: `flutter analyze` reports no issues and all 177 tests pass.
 
 | Brief scenario | Where it lives | Test |
 |---|---|---|
@@ -59,7 +59,7 @@ Dense rows and watchlist tabs follow Zerodha Kite. The holdings summary card fol
 
 - A wallet of ₹10,00,000, no holdings and no orders.
 - 10 NSE large caps (RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, SBIN, ITC, LT, BHARTIARTL, AXISBANK) with fixed seed prices.
-- Two watchlists: "Main Watchlist" and "Banking".
+- Two watchlists: "Main Watchlist" and "Banking". If you delete all of them, the page offers to create a new one.
 - The feed ticks each stock 2 times per second. The tune icon on the Market tab opens a debug sheet where you can set 1–20 ticks per second per stock, pause/resume the feed, turn on the performance overlay, or reset the feed.
 - The **AT** avatar in the app bar opens your **Profile & Wallet** screen with wallet top-up presets (capped at ₹10,00,00,000.00), account reset, and feed simulation controls.
 
@@ -71,7 +71,7 @@ Dense rows and watchlist tabs follow Zerodha Kite. The holdings summary card fol
 - **One atomic store.** Wallet, holdings and orders are saved as one JSON value under a single key. Writes run one at a time, so two quick orders cannot overwrite each other. If a save fails, the in-memory state is rolled back and the user sees an error.
 - **P&L.**
   - Overall P&L is (LTP − average cost) × qty.
-  - Today's P&L follows Zerodha's definition: carried shares are measured from the previous close, shares bought today from their buy price, and the realized P&L of today's sells is added.
+  - Today's P&L is computed from cash flows: value now − value at previous close of the shares held at the start of the day − bought today + sold today. Carried shares are measured from the previous close, also when they are sold today, and shares bought today from their buy price.
   - Realized P&L is recorded on each sell order.
 - **UI toolkit.** The app imports `package:material_ui`, the official Material package from [flutter/packages](https://github.com/flutter/packages/tree/main/packages/material_ui). `package:flutter/material.dart` carries `@Deprecated('...after v3.47.0...')` in the SDK (see `packages/flutter/lib/material.dart` in your Flutter install).
 
