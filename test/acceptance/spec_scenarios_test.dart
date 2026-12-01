@@ -13,7 +13,7 @@ import 'package:trading_app/features/portfolio/data/portfolio_repository_impl.da
 import 'package:trading_app/features/watchlist/data/watchlist_repository_impl.dart';
 
 class TestApp {
-  final PriceFeed feed;
+  final MockPriceFeed feed;
   final LocalStore store;
   final PortfolioRepositoryImpl portfolio;
   final WatchlistRepositoryImpl watchlists;
@@ -25,7 +25,7 @@ class TestApp {
 /// Boots the app. Prefs are NOT reset, so calling boot() twice in one test
 /// simulates an app restart on the same device storage.
 Future<TestApp> boot(WidgetTester tester) async {
-  final feed = PriceFeed();
+  final feed = MockPriceFeed();
   addTearDown(feed.dispose);
   final app = TestApp(
     feed,
@@ -49,7 +49,7 @@ Future<void> tab(WidgetTester tester, String name) async {
   await tester.pumpAndSettle();
 }
 
-String price(PriceFeed f, String s) =>
+String price(MockPriceFeed f, String s) =>
     PaiseMoney.fromPaise(f.latest(s).ltpPaise).format();
 
 void main() {

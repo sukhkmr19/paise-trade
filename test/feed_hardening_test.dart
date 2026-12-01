@@ -8,14 +8,14 @@ import 'package:trading_app/features/market/data/random_walk.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 
 /// Total ticks generated so far (every tick bumps its quote's seq).
-int ticksSoFar(PriceFeed feed) =>
+int ticksSoFar(MockPriceFeed feed) =>
     AppConstants.symbols.fold(0, (sum, s) => sum + feed.latest(s).seq);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('generates the configured tick rate', (tester) async {
-    final feed = PriceFeed(ticksPerSecPerStock: 20, autoStart: true);
+    final feed = MockPriceFeed(ticksPerSecPerStock: 20, autoStart: true);
     await tester.pump(const Duration(seconds: 1));
     // 10 symbols x 20 ticks/s = 200 ticks in one second (+/- rounding)
     expect(ticksSoFar(feed), inInclusiveRange(195, 200));
@@ -25,7 +25,7 @@ void main() {
   testWidgets('no frame is requested when nobody watches the symbol', (
     tester,
   ) async {
-    final feed = PriceFeed();
+    final feed = MockPriceFeed();
     feed.generateNextTickForSymbol('TCS');
     expect(SchedulerBinding.instance.transientCallbackCount, 0);
     expect(feed.watch('TCS').value.seq, 1, reason: 'published immediately');
@@ -41,7 +41,7 @@ void main() {
   });
 
   test('flush publishes only the latest tick per symbol, maps reused', () {
-    final feed = PriceFeed();
+    final feed = MockPriceFeed();
     final seen = <int>[];
     void l() => seen.add(feed.watch('ITC').value.seq);
     feed.watch('ITC').addListener(l);
@@ -60,7 +60,7 @@ void main() {
   });
 
   test('unknown symbol does not throw; quote is marked unavailable', () {
-    final feed = PriceFeed();
+    final feed = MockPriceFeed();
     expect(() => feed.watch('DELISTED'), returnsNormally);
     final q = feed.latest('DELISTED');
     expect(q.isAvailable, isFalse);
@@ -69,7 +69,7 @@ void main() {
   });
 
   test('dispose stops the generator and releases quotes', () {
-    final feed = PriceFeed(autoStart: true);
+    final feed = MockPriceFeed(autoStart: true);
     expect(feed.isRunning, isTrue);
     feed.dispose();
     expect(feed.isRunning, isFalse);
@@ -122,7 +122,7 @@ void main() {
   testWidgets('feed pauses in background and resumes in foreground', (
     tester,
   ) async {
-    final feed = PriceFeed(autoStart: true);
+    final feed = MockPriceFeed(autoStart: true);
     addTearDown(feed.dispose);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);

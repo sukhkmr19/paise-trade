@@ -19,7 +19,7 @@ void main() {
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-      final feed = PriceFeed();
+      final feed = MockPriceFeed();
       SharedPreferences.setMockInitialValues({});
       final store = LocalStore(prefs: await SharedPreferences.getInstance());
       final repo = PortfolioRepositoryImpl(localStore: store);

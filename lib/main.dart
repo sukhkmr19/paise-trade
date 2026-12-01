@@ -8,7 +8,7 @@ import 'package:trading_app/features/watchlist/data/watchlist_repository_impl.da
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final feed = PriceFeed(autoStart: true);
+  final feed = MockPriceFeed(autoStart: true);
 
   final localStore = await LocalStore.create();
 

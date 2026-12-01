@@ -46,7 +46,7 @@ void main() {
 
   test('submit is blocked when the symbol has no live price', () async {
     SharedPreferences.setMockInitialValues({});
-    final feed = PriceFeed();
+    final feed = MockPriceFeed();
     addTearDown(feed.dispose);
     final portfolio = PortfolioCubit(
       repository: PortfolioRepositoryImpl(

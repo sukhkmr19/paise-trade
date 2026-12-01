@@ -7,6 +7,8 @@ import 'package:trading_app/features/portfolio/domain/order.dart';
 import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
 import 'package:trading_app/features/trading/domain/order_validator.dart';
 
+const _validator = OrderValidator();
+
 /// Why the ticket currently cannot submit. The UI maps it to text.
 sealed class TicketIssue {
   const TicketIssue();
@@ -66,8 +68,6 @@ class TicketState {
     this.submitted = false,
     this.outcome,
   });
-
-  static const _validator = OrderValidator();
 
   bool get isBuy => side == OrderSide.buy;
   int get quantity => int.tryParse(qtyText.trim()) ?? 0;
@@ -131,8 +131,6 @@ class TicketCubit extends Cubit<TicketState> {
   final MarketFeed feed;
   final PortfolioCubit portfolio;
   late final StreamSubscription<PortfolioState> _portfolioSub;
-
-  static const _validator = OrderValidator();
 
   TicketCubit({
     required this.symbol,

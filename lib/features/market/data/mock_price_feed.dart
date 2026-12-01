@@ -17,7 +17,7 @@ class _QuoteNotifier extends ValueNotifier<Quote> {
 
 /// Simulated feed: generates ticks every 50 ms and publishes them to
 /// watchers at most once per frame.
-class PriceFeed
+class MockPriceFeed
     with WidgetsBindingObserver
     implements MarketFeed, FeedSimulationControls {
   static const Duration cadence = Duration(milliseconds: 50);
@@ -34,7 +34,7 @@ class PriceFeed
   bool _isRunning = false;
   bool _wasPausedByAppLifecycle = false;
 
-  PriceFeed._internal({Random? random, bool autoStart = true})
+  MockPriceFeed._internal({Random? random, bool autoStart = true})
     : _walk = RandomWalk(random) {
     _seed();
     if (autoStart) start();
@@ -47,12 +47,12 @@ class PriceFeed
 
   /// Creates a feed. One instance is created in `main` and injected; there
   /// is no global singleton.
-  factory PriceFeed({
+  factory MockPriceFeed({
     int ticksPerSecPerStock = 2,
     Random? random,
     bool autoStart = false,
   }) {
-    final feed = PriceFeed._internal(random: random, autoStart: false);
+    final feed = MockPriceFeed._internal(random: random, autoStart: false);
     feed._ticksPerSecPerStock = ticksPerSecPerStock.clamp(1, 20);
     if (autoStart) feed.start();
     return feed;

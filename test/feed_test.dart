@@ -6,11 +6,11 @@ import 'package:trading_app/features/market/domain/quote.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('PriceFeed Tests', () {
-    late PriceFeed feed;
+  group('MockPriceFeed Tests', () {
+    late MockPriceFeed feed;
 
     setUp(() {
-      feed = PriceFeed(ticksPerSecPerStock: 2, autoStart: false);
+      feed = MockPriceFeed(ticksPerSecPerStock: 2, autoStart: false);
     });
 
     tearDown(() {

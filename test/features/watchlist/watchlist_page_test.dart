@@ -18,11 +18,11 @@ void main() {
   late WatchlistRepository repo;
   late WatchlistCubit cubit;
 
-  late PriceFeed feed;
+  late MockPriceFeed feed;
   tearDown(() => feed.dispose());
 
   setUp(() async {
-    feed = PriceFeed();
+    feed = MockPriceFeed();
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     store = LocalStore(prefs: prefs);

@@ -14,10 +14,10 @@ import 'package:trading_app/features/market/domain/market_feed.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  late PriceFeed feed;
+  late MockPriceFeed feed;
 
   setUp(() {
-    feed = PriceFeed(ticksPerSecPerStock: 2, autoStart: false);
+    feed = MockPriceFeed(ticksPerSecPerStock: 2, autoStart: false);
   });
 
   tearDown(() {

@@ -76,7 +76,7 @@ void main() {
       final repo = PortfolioRepositoryImpl(
         localStore: LocalStore(prefs: prefs),
       );
-      expect((await repo.getWallet()).balancePaise, 100000000);
+      expect(((await repo.getSnapshot()).wallet).balancePaise, 100000000);
       expect(
         prefs.getString('${LocalStore.portfolioKey}_unreadable'),
         '{not json',

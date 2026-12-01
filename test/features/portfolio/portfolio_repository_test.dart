@@ -19,9 +19,9 @@ void main() {
   test(
     'Initial state: wallet balance is ₹10,00,000 (100,000,000 paise)',
     () async {
-      final wallet = await repository.getWallet();
-      final holdings = await repository.getHoldings();
-      final orders = await repository.getOrders();
+      final wallet = (await repository.getSnapshot()).wallet;
+      final holdings = (await repository.getSnapshot()).holdings;
+      final orders = (await repository.getSnapshot()).orders;
 
       expect(wallet.balancePaise, equals(100000000));
       expect(holdings, isEmpty);
@@ -43,9 +43,9 @@ void main() {
       expect(order.side, equals(OrderSide.buy));
       expect(order.quantity, equals(10));
 
-      final wallet = await repository.getWallet();
-      final holdings = await repository.getHoldings();
-      final orders = await repository.getOrders();
+      final wallet = (await repository.getSnapshot()).wallet;
+      final holdings = (await repository.getSnapshot()).holdings;
+      final orders = (await repository.getSnapshot()).orders;
 
       expect(
         wallet.balancePaise,
@@ -90,8 +90,8 @@ void main() {
 
     expect(sellOrder.side, equals(OrderSide.sell));
 
-    final wallet = await repository.getWallet();
-    var holdings = await repository.getHoldings();
+    final wallet = (await repository.getSnapshot()).wallet;
+    var holdings = (await repository.getSnapshot()).holdings;
 
     // Balance = (100,000,000 - 2,000,000) + 1,000,000 = 99,000,000 paise
     expect(wallet.balancePaise, equals(99000000));
@@ -108,7 +108,7 @@ void main() {
       pricePaise: 300000,
     );
 
-    holdings = await repository.getHoldings();
+    holdings = (await repository.getSnapshot()).holdings;
     expect(holdings, isEmpty); // Removed when 0
   });
 

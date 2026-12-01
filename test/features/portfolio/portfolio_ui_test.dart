@@ -20,11 +20,11 @@ void main() {
   late PortfolioRepositoryImpl repository;
   late PortfolioCubit portfolioCubit;
 
-  late PriceFeed feed;
+  late MockPriceFeed feed;
   tearDown(() => feed.dispose());
 
   setUp(() async {
-    feed = PriceFeed();
+    feed = MockPriceFeed();
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     localStore = LocalStore(prefs: prefs);
@@ -59,7 +59,7 @@ void main() {
   testWidgets('HoldingsPage displays empty state when portfolio is empty', (
     tester,
   ) async {
-    await repository.getWallet(); // ensure store initialized
+    (await repository.getSnapshot()).wallet; // ensure store initialized
     await portfolioCubit.loadPortfolio();
 
     await tester.pumpWidget(createWidgetUnderTest(const HoldingsPage()));
@@ -71,7 +71,7 @@ void main() {
   testWidgets('OrdersPage displays empty state when order history is empty', (
     tester,
   ) async {
-    await repository.getWallet();
+    (await repository.getSnapshot()).wallet;
     await portfolioCubit.loadPortfolio();
 
     await tester.pumpWidget(createWidgetUnderTest(const OrdersPage()));
@@ -83,7 +83,7 @@ void main() {
   testWidgets(
     'BuySellTicketPage allows placing Buy order and updating holdings/orders',
     (tester) async {
-      await repository.getWallet();
+      (await repository.getSnapshot()).wallet;
       await portfolioCubit.loadPortfolio();
 
       await tester.pumpWidget(

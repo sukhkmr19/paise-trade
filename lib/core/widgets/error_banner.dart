@@ -8,12 +8,19 @@ class ErrorBanner extends StatelessWidget {
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final EdgeInsetsGeometry margin;
 
   const ErrorBanner({
     super.key,
     required this.message,
     this.actionLabel,
     this.onAction,
+    this.margin = const EdgeInsets.fromLTRB(
+      AppSpace.gutter,
+      AppSpace.sm,
+      AppSpace.gutter,
+      AppSpace.sm,
+    ),
   });
 
   @override
@@ -21,12 +28,7 @@ class ErrorBanner extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(
-          AppSpace.gutter,
-          AppSpace.sm,
-          AppSpace.gutter,
-          AppSpace.sm,
-        ),
+        margin: margin,
         padding: const EdgeInsets.fromLTRB(
           AppSpace.md,
           AppSpace.sm,

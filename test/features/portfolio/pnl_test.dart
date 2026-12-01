@@ -74,7 +74,7 @@ void main() {
     });
 
     testWidgets('summary card uses today\'s buy price', (tester) async {
-      final feed = PriceFeed();
+      final feed = MockPriceFeed();
       feed.updateQuote(
         const Quote(
           symbol: 'TCS',
@@ -153,9 +153,9 @@ void main() {
         pricePaise: 12000,
       );
       expect(sell.realizedPnlPaise, 24000 - 20002);
-      final h = (await repo.getHoldings()).single;
+      final h = ((await repo.getSnapshot()).holdings).single;
       expect(h.totalCostPaise, 10001);
-      final stored = await repo.getOrders();
+      final stored = (await repo.getSnapshot()).orders;
       expect(stored.first.realizedPnlPaise, 3998);
       expect(stored.last.realizedPnlPaise, isNull);
     });
@@ -169,10 +169,10 @@ void main() {
         pricePaise: 9000,
       );
       expect(last.realizedPnlPaise, 9000 - 10001);
-      expect(await repo.getHoldings(), isEmpty);
+      expect((await repo.getSnapshot()).holdings, isEmpty);
       // Total realized equals total sell value minus total buy cost.
       expect(
-        Order.totalRealizedPaise(await repo.getOrders()),
+        Order.totalRealizedPaise((await repo.getSnapshot()).orders),
         24000 + 9000 - 30003,
       );
     });

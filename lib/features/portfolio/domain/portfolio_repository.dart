@@ -40,10 +40,6 @@ class InsufficientSharesException implements Exception {
       'Insufficient shares: Available: $availableShares, Requested: $requestedShares';
 }
 
-/// Abstract contract for portfolio data operations (Wallet, Holdings, Order History).
-///
-/// Ensures offline-first atomic persistence where wallet balance, holdings positions,
-/// and order execution records are mutated and stored together in local storage.
 /// Everything the portfolio screens need, read from storage in one go.
 class PortfolioSnapshot {
   final Wallet wallet;
@@ -57,15 +53,6 @@ class PortfolioSnapshot {
 abstract class PortfolioRepository {
   /// Wallet, holdings and orders from a single storage read.
   Future<PortfolioSnapshot> getSnapshot();
-
-  /// Retrieves the current wallet balance record.
-  Future<Wallet> getWallet();
-
-  /// Retrieves all current stock holdings positions.
-  Future<List<Holding>> getHoldings();
-
-  /// Retrieves the chronological order execution history (newest first).
-  Future<List<Order>> getOrders();
 
   /// Executes a BUY order for [quantity] shares of [symbol] at [pricePaise].
   ///

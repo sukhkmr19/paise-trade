@@ -84,21 +84,6 @@ class PortfolioRepositoryImpl implements PortfolioRepository {
   }
 
   @override
-  Future<Wallet> getWallet() async => (await _snapshot()).$1;
-
-  @override
-  Future<List<Holding>> getHoldings() async => (await _snapshot()).$2;
-
-  @override
-  Future<List<Order>> getOrders() async {
-    // New orders are inserted first, so this sort is ~O(n) on stored data;
-    // kept for data written by older versions (appended oldest-first).
-    final orders = (await _snapshot()).$3;
-    orders.sort((a, b) => b.timestamp.compareTo(a.timestamp));
-    return orders;
-  }
-
-  @override
   Future<Order> placeBuyOrder({
     required String symbol,
     required int quantity,

@@ -9,7 +9,7 @@ import 'package:trading_app/features/trading/domain/order_validator.dart';
 import 'package:trading_app/features/trading/presentation/ticket_cubit.dart';
 
 void main() {
-  late PriceFeed feed;
+  late MockPriceFeed feed;
   late PortfolioRepositoryImpl repo;
   late PortfolioCubit portfolio;
   late TicketCubit ticket;
@@ -21,7 +21,7 @@ void main() {
     );
     portfolio = PortfolioCubit(repository: repo);
     await portfolio.loadPortfolio();
-    feed = PriceFeed();
+    feed = MockPriceFeed();
     ticket = TicketCubit(symbol: 'TCS', feed: feed, portfolio: portfolio);
   });
 
@@ -79,7 +79,7 @@ void main() {
     expect(outcome, isA<OrderPlaced>());
     expect(ticket.state.outcome, isA<OrderPlaced>());
     expect(ticket.state.submitted, isTrue);
-    expect((await repo.getOrders()).length, 1);
+    expect(((await repo.getSnapshot()).orders).length, 1);
     expect(ticket.state.heldQuantity, 1);
   });
 
@@ -90,7 +90,7 @@ void main() {
     expect(await second, isNull);
     expect(await first, isA<OrderPlaced>());
     await ticket.submit(); // after success: still ignored
-    final orders = await repo.getOrders();
+    final orders = (await repo.getSnapshot()).orders;
     expect(orders.length, 1);
     expect(orders.single.quantity, 2);
   });
@@ -105,7 +105,7 @@ void main() {
       ((outcome! as SubmitBlocked).issue as Rejected).rejection,
       isA<InsufficientBalance>(),
     );
-    expect(await repo.getOrders(), isEmpty);
+    expect((await repo.getSnapshot()).orders, isEmpty);
     expect(ticket.state.isSubmitting, isFalse);
   });
 
@@ -124,6 +124,6 @@ void main() {
     expect(ticket.state.rejection, isA<InsufficientHolding>());
     final outcome = await ticket.submit();
     expect(outcome, isA<SubmitBlocked>());
-    expect((await repo.getOrders()).length, 1); // only the setup buy
+    expect(((await repo.getSnapshot()).orders).length, 1); // only the setup buy
   });
 }

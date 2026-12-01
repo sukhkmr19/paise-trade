@@ -9,14 +9,14 @@ class WatchlistState extends Equatable {
   final String? activeWatchlistId;
 
   /// Last failure (typed); UI maps it to localized text.
-  final Object? errorMessage;
+  final Object? error;
   final WatchlistNameError? nameError;
 
   const WatchlistState({
     this.status = WatchlistStatus.initial,
     this.watchlists = const [],
     this.activeWatchlistId,
-    this.errorMessage,
+    this.error,
     this.nameError,
   });
 
@@ -34,7 +34,7 @@ class WatchlistState extends Equatable {
     WatchlistStatus? status,
     List<Watchlist>? watchlists,
     String? activeWatchlistId,
-    Object? errorMessage,
+    Object? error,
     WatchlistNameError? nameError,
     bool clearErrorMessage = false,
     bool clearNameError = false,
@@ -43,9 +43,7 @@ class WatchlistState extends Equatable {
       status: status ?? this.status,
       watchlists: watchlists ?? this.watchlists,
       activeWatchlistId: activeWatchlistId ?? this.activeWatchlistId,
-      errorMessage: clearErrorMessage
-          ? null
-          : (errorMessage ?? this.errorMessage),
+      error: clearErrorMessage ? null : (error ?? this.error),
       nameError: clearNameError ? null : (nameError ?? this.nameError),
     );
   }
@@ -55,7 +53,7 @@ class WatchlistState extends Equatable {
     status,
     watchlists,
     activeWatchlistId,
-    errorMessage,
+    error,
     nameError,
   ];
 }

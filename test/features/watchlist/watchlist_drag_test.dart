@@ -17,7 +17,7 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
-    final feed = PriceFeed();
+    final feed = MockPriceFeed();
     addTearDown(feed.dispose);
     final cubit = WatchlistCubit(
       repository: WatchlistRepositoryImpl(

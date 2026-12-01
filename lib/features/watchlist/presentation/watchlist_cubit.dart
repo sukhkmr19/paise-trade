@@ -39,7 +39,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
         ),
       );
     } catch (e) {
-      emit(state.copyWith(status: WatchlistStatus.error, errorMessage: e));
+      emit(state.copyWith(status: WatchlistStatus.error, error: e));
     }
   }
 
@@ -93,7 +93,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
       );
       return true;
     } catch (e) {
-      emit(state.copyWith(errorMessage: e));
+      emit(state.copyWith(error: e));
       return false;
     }
   }
@@ -126,7 +126,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
       );
       return true;
     } catch (e) {
-      emit(state.copyWith(errorMessage: e));
+      emit(state.copyWith(error: e));
       return false;
     }
   }
@@ -149,7 +149,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
         ),
       );
     } catch (e) {
-      emit(state.copyWith(errorMessage: e));
+      emit(state.copyWith(error: e));
     }
   }
 
@@ -158,7 +158,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
       final updatedList = await repository.addStock(watchlistId, symbol);
       emit(state.copyWith(watchlists: updatedList, clearErrorMessage: true));
     } catch (e) {
-      emit(state.copyWith(errorMessage: e));
+      emit(state.copyWith(error: e));
     }
   }
 
@@ -170,7 +170,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
       final updatedList = await repository.removeStock(watchlistId, symbol);
       emit(state.copyWith(watchlists: updatedList, clearErrorMessage: true));
     } catch (e) {
-      emit(state.copyWith(errorMessage: e));
+      emit(state.copyWith(error: e));
     }
   }
 
@@ -187,7 +187,7 @@ class WatchlistCubit extends Cubit<WatchlistState> {
       );
       emit(state.copyWith(watchlists: updatedList, clearErrorMessage: true));
     } catch (e) {
-      emit(state.copyWith(errorMessage: e));
+      emit(state.copyWith(error: e));
     }
   }
 

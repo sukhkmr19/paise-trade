@@ -26,7 +26,9 @@ void main() {
 
   test('unreadable storage is reported, then defaults are used', () async {
     final (s, r) = await store({LocalStore.portfolioKey: '{not json'});
-    final wallet = await PortfolioRepositoryImpl(localStore: s).getWallet();
+    final wallet = (await PortfolioRepositoryImpl(
+      localStore: s,
+    ).getSnapshot()).wallet;
     expect(wallet.balancePaise, 100000000);
     expect(r.contexts, contains('LocalStore: unreadable v1_portfolio'));
   });
@@ -49,7 +51,7 @@ void main() {
         ],
       }),
     });
-    await PortfolioRepositoryImpl(localStore: s).getHoldings();
+    await PortfolioRepositoryImpl(localStore: s).getSnapshot();
     await WatchlistRepositoryImpl(localStore: s).getWatchlists();
     expect(
       r.contexts,
@@ -63,7 +65,7 @@ void main() {
 
   test('a healthy store reports nothing', () async {
     final (s, r) = await store({});
-    await PortfolioRepositoryImpl(localStore: s).getHoldings();
+    await PortfolioRepositoryImpl(localStore: s).getSnapshot();
     await WatchlistRepositoryImpl(localStore: s).getWatchlists();
     expect(r.contexts, isEmpty);
   });

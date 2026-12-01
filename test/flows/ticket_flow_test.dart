@@ -11,7 +11,7 @@ void main() {
   testWidgets('Tapping a market row opens the Buy/Sell ticket for that stock', (
     tester,
   ) async {
-    final feed = PriceFeed();
+    final feed = MockPriceFeed();
 
     addTearDown(feed.dispose);
     SharedPreferences.setMockInitialValues({});
@@ -36,7 +36,7 @@ void main() {
   testWidgets('Buy from ticket -> confirmation -> holding appears', (
     tester,
   ) async {
-    final feed = PriceFeed();
+    final feed = MockPriceFeed();
 
     addTearDown(feed.dispose);
     SharedPreferences.setMockInitialValues({});
@@ -59,11 +59,11 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.byType(OrderConfirmationPage), findsOneWidget);
-    final holdings = await portfolioRepo.getHoldings();
+    final holdings = (await portfolioRepo.getSnapshot()).holdings;
     expect(holdings.single.symbol, 'TCS');
     expect(holdings.single.quantity, 1);
     expect(holdings.single.totalCostPaise, 412050); // seed LTP, exact paise
-    final wallet = await portfolioRepo.getWallet();
+    final wallet = (await portfolioRepo.getSnapshot()).wallet;
     expect(wallet.balancePaise, 100000000 - 412050);
   });
 }

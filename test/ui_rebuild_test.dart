@@ -15,7 +15,7 @@ import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart
 import 'package:trading_app/features/trading/presentation/buy_sell_ticket_page.dart';
 import 'package:trading_app/features/trading/presentation/order_confirmation_page.dart';
 
-Widget host(PriceFeed feed, Widget child, {PortfolioCubit? cubit}) {
+Widget host(MockPriceFeed feed, Widget child, {PortfolioCubit? cubit}) {
   Widget app = MaterialApp(
     theme: AppTheme.dark(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -30,7 +30,7 @@ void main() {
   testWidgets('a tick does not rebuild the static symbol/name part', (
     tester,
   ) async {
-    final feed = PriceFeed();
+    final feed = MockPriceFeed();
     await tester.pumpWidget(host(feed, const QuoteTile(symbol: 'TCS')));
     final nameBefore = tester.element(
       find.text('Tata Consultancy Services Ltd'),
@@ -55,7 +55,7 @@ void main() {
   testWidgets('each quote row has one spoken label with price and direction', (
     tester,
   ) async {
-    final feed = PriceFeed();
+    final feed = MockPriceFeed();
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(host(feed, const QuoteTile(symbol: 'INFY')));
     expect(
@@ -78,7 +78,7 @@ void main() {
       ),
     );
     await cubit.loadPortfolio();
-    final feed = PriceFeed();
+    final feed = MockPriceFeed();
     await tester.pumpWidget(
       host(feed, const BuySellTicketPage(symbol: 'ITC'), cubit: cubit),
     );
@@ -98,7 +98,7 @@ void main() {
   testWidgets('OrderConfirmationPage aligns receipt values flush right', (
     tester,
   ) async {
-    final feed = PriceFeed();
+    final feed = MockPriceFeed();
     addTearDown(feed.dispose);
     final order = Order(
       id: 'ord-1',
@@ -125,7 +125,7 @@ void main() {
   });
 
   testWidgets('QuoteTile with flash: false omits FlashCell', (tester) async {
-    final feed = PriceFeed();
+    final feed = MockPriceFeed();
     addTearDown(feed.dispose);
     await tester.pumpWidget(
       host(feed, const QuoteTile(symbol: 'TCS', flash: false)),
@@ -143,7 +143,7 @@ void main() {
       ),
     );
     await cubit.loadPortfolio();
-    final feed = PriceFeed();
+    final feed = MockPriceFeed();
     addTearDown(feed.dispose);
     await tester.pumpWidget(
       host(feed, const BuySellTicketPage(symbol: 'DELISTED'), cubit: cubit),
@@ -162,7 +162,7 @@ void main() {
       ),
     );
     await cubit.loadPortfolio();
-    final feed = PriceFeed();
+    final feed = MockPriceFeed();
     addTearDown(feed.dispose);
     await tester.pumpWidget(
       host(feed, const BuySellTicketPage(symbol: 'TCS'), cubit: cubit),

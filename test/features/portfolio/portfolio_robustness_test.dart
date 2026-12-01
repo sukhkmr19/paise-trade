@@ -19,10 +19,13 @@ void main() {
       for (var i = 0; i < 20; i++)
         r.placeBuyOrder(symbol: 'TCS', quantity: 1, pricePaise: 10000),
     ]);
-    final h = (await r.getHoldings()).single;
+    final h = ((await r.getSnapshot()).holdings).single;
     expect(h.quantity, 20);
-    expect((await r.getWallet()).balancePaise, 100000000 - 20 * 10000);
-    final ids = (await r.getOrders()).map((o) => o.id).toSet();
+    expect(
+      ((await r.getSnapshot()).wallet).balancePaise,
+      100000000 - 20 * 10000,
+    );
+    final ids = ((await r.getSnapshot()).orders).map((o) => o.id).toSet();
     expect(ids.length, 20, reason: 'order ids must be unique');
   });
 
@@ -47,9 +50,13 @@ void main() {
         ],
       }),
     });
-    expect((await r.getHoldings()).map((h) => h.symbol), ['TCS']);
-    expect(await r.getOrders(), isEmpty, reason: 'unknown side is not a buy');
-    expect((await r.getWallet()).balancePaise, 5000);
+    expect(((await r.getSnapshot()).holdings).map((h) => h.symbol), ['TCS']);
+    expect(
+      (await r.getSnapshot()).orders,
+      isEmpty,
+      reason: 'unknown side is not a buy',
+    );
+    expect(((await r.getSnapshot()).wallet).balancePaise, 5000);
   });
 
   test('repository rejects out-of-range quantity/price itself', () async {
@@ -62,7 +69,7 @@ void main() {
       () => r.placeBuyOrder(symbol: 'TCS', quantity: 1, pricePaise: 1 << 40),
       throwsArgumentError,
     );
-    expect((await r.getWallet()).balancePaise, 100000000);
+    expect(((await r.getSnapshot()).wallet).balancePaise, 100000000);
   });
 
   test(
@@ -82,7 +89,7 @@ void main() {
         'orders': <Object>[],
       });
       await r.placeSellOrder(symbol: 'LT', quantity: 999999, pricePaise: 100);
-      final h = (await r.getHoldings()).single;
+      final h = ((await r.getSnapshot()).holdings).single;
       expect(h.quantity, 1);
       // 999999999000000 * 999999 / 1000000 = 999998999000001 (floor) removed
       expect(h.totalCostPaise, 999999999000000 - 999998999000001);

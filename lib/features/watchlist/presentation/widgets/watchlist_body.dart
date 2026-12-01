@@ -30,7 +30,7 @@ class WatchlistBody extends StatelessWidget {
         if (state.watchlists.isEmpty && state.status == WatchlistStatus.error) {
           return AppEmptyState.error(
             title: l10n.loadFailedTitle,
-            description: userMessage(l10n, state.errorMessage),
+            description: userMessage(l10n, state.error),
             retryLabel: l10n.retry,
             onRetry: cubit.loadWatchlists,
           );
@@ -47,9 +47,9 @@ class WatchlistBody extends StatelessWidget {
         }
         return Column(
           children: [
-            if (state.errorMessage != null)
+            if (state.error != null)
               ErrorBanner(
-                message: userMessage(l10n, state.errorMessage),
+                message: userMessage(l10n, state.error),
                 actionLabel: l10n.retry,
                 onAction: cubit.loadWatchlists,
               ),

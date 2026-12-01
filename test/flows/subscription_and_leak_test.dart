@@ -8,10 +8,10 @@ import 'package:trading_app/features/market/data/mock_price_feed.dart';
 import 'package:trading_app/features/portfolio/data/portfolio_repository_impl.dart';
 import 'package:trading_app/features/watchlist/data/watchlist_repository_impl.dart';
 
-Future<PriceFeed> boot(WidgetTester tester) async {
+Future<MockPriceFeed> boot(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({});
   final store = LocalStore(prefs: await SharedPreferences.getInstance());
-  final feed = PriceFeed();
+  final feed = MockPriceFeed();
   addTearDown(feed.dispose);
   await tester.pumpWidget(
     MyApp(
@@ -27,7 +27,11 @@ Future<PriceFeed> boot(WidgetTester tester) async {
 
 /// A tick on a symbol only requests a frame while some widget listens to it,
 /// so a scheduled frame callback means "someone is still subscribed".
-Future<bool> isWatched(WidgetTester tester, PriceFeed feed, String s) async {
+Future<bool> isWatched(
+  WidgetTester tester,
+  MockPriceFeed feed,
+  String s,
+) async {
   feed.generateNextTickForSymbol(s);
   final watched = SchedulerBinding.instance.transientCallbackCount > 0;
   await tester.pumpAndSettle();

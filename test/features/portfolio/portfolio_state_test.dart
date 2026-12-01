@@ -13,7 +13,6 @@ import 'package:trading_app/features/portfolio/data/portfolio_repository_impl.da
 import 'package:trading_app/features/portfolio/domain/holding.dart';
 import 'package:trading_app/features/portfolio/domain/order.dart';
 import 'package:trading_app/features/portfolio/domain/portfolio_repository.dart';
-import 'package:trading_app/features/portfolio/domain/wallet.dart';
 import 'package:trading_app/features/portfolio/presentation/holdings_page.dart';
 import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
 import 'package:trading_app/features/watchlist/data/watchlist_repository_impl.dart';
@@ -41,12 +40,6 @@ class FlakyRepo implements PortfolioRepository {
     return inner.getSnapshot();
   }
 
-  @override
-  Future<Wallet> getWallet() => inner.getWallet();
-  @override
-  Future<List<Holding>> getHoldings() => inner.getHoldings();
-  @override
-  Future<List<Order>> getOrders() => inner.getOrders();
   @override
   Future<Order> placeBuyOrder({
     required String symbol,
@@ -173,7 +166,9 @@ void main() {
     final cubit = PortfolioCubit(repository: repo);
     await tester.pumpWidget(
       MultiRepositoryProvider(
-        providers: [RepositoryProvider<MarketFeed>.value(value: PriceFeed())],
+        providers: [
+          RepositoryProvider<MarketFeed>.value(value: MockPriceFeed()),
+        ],
         child: BlocProvider.value(
           value: cubit,
           child: MaterialApp(
@@ -201,7 +196,7 @@ void main() {
   testWidgets('dismissing the ticket while saving does not pop other routes', (
     tester,
   ) async {
-    final feed = PriceFeed();
+    final feed = MockPriceFeed();
     final store = LocalStore(prefs: prefs);
     final repo = GatedRepo(PortfolioRepositoryImpl(localStore: store));
     await tester.pumpWidget(
@@ -232,7 +227,7 @@ void main() {
       isTrue,
       reason: 'home screen still there',
     );
-    expect((await repo.getHoldings()).single.symbol, 'TCS');
+    expect(((await repo.getSnapshot()).holdings).single.symbol, 'TCS');
   });
 
   testWidgets('share counts are pluralised', (tester) async {

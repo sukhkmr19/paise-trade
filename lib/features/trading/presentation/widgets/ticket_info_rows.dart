@@ -8,7 +8,7 @@ import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/market_widgets.dart';
 import 'package:trading_app/features/trading/presentation/order_error_text.dart';
 import 'package:trading_app/features/trading/presentation/ticket_cubit.dart';
-import 'package:trading_app/features/trading/presentation/widgets/error_banner.dart';
+import 'package:trading_app/core/widgets/error_banner.dart';
 
 /// Live summary: error banner, price/balance rows and order value. The only
 /// subtree that depends on price ticks, side, or typed quantity.
@@ -27,7 +27,7 @@ class TicketSummary extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (error != null) ...[
-                TicketErrorBanner(text: error),
+                ErrorBanner(message: error, margin: EdgeInsets.zero),
                 const SizedBox(height: AppSpace.md),
               ],
               TicketInfoRow(

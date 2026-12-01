@@ -34,11 +34,6 @@ class _MyAppState extends State<MyApp> {
   bool _showPerformanceOverlay = false;
 
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
     // Providers sit ABOVE MaterialApp so every route (modal ticket sheet,
     // confirmation page) can read the feed, repositories and cubits.
