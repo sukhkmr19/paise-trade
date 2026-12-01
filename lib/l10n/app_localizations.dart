@@ -313,7 +313,7 @@ abstract class AppLocalizations {
   /// No description provided for @orderReceipt.
   ///
   /// In en, this message translates to:
-  /// **'Order Execution Receipt'**
+  /// **'Order details'**
   String get orderReceipt;
 
   /// No description provided for @orderExecutedSuccessfully.
@@ -325,7 +325,7 @@ abstract class AppLocalizations {
   /// No description provided for @executedLtp.
   ///
   /// In en, this message translates to:
-  /// **'Executed LTP'**
+  /// **'Traded price'**
   String get executedLtp;
 
   /// No description provided for @updatedWalletBalance.

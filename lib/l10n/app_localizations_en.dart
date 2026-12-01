@@ -118,13 +118,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmSellOrder => 'CONFIRM SELL ORDER';
 
   @override
-  String get orderReceipt => 'Order Execution Receipt';
+  String get orderReceipt => 'Order details';
 
   @override
   String get orderExecutedSuccessfully => 'Order Executed Successfully!';
 
   @override
-  String get executedLtp => 'Executed LTP';
+  String get executedLtp => 'Traded price';
 
   @override
   String get updatedWalletBalance => 'Updated Wallet Balance';
