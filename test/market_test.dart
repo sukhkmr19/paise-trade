@@ -91,6 +91,14 @@ void main() {
 
         await tester.pump(const Duration(milliseconds: 100));
         expect(find.text('Test Child'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(FlashCell),
+            matching: find.byType(DecoratedBox),
+          ),
+          findsNothing,
+          reason: 'tick flash changes text colour only, never background',
+        );
       },
     );
   });
@@ -236,5 +244,25 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('QuoteTile renders directional up/down arrow on price ticks', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrapWithLocalizations(const QuoteTile(symbol: 'RELIANCE')),
+    );
+    final base = feed.latest('RELIANCE');
+    feed.updateQuote(
+      base.copyWith(ltpPaise: base.ltpPaise + 100, seq: 1, dir: 1),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+    expect(find.text('▲'), findsWidgets);
+
+    feed.updateQuote(
+      base.copyWith(ltpPaise: base.ltpPaise - 100, seq: 2, dir: -1),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+    expect(find.text('▼'), findsWidgets);
   });
 }

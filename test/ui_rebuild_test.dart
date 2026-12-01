@@ -17,7 +17,7 @@ import 'package:trading_app/features/trading/presentation/order_confirmation_pag
 
 Widget host(MockPriceFeed feed, Widget child, {PortfolioCubit? cubit}) {
   Widget app = MaterialApp(
-    theme: AppTheme.dark(),
+    theme: AppTheme.light(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(body: child),
@@ -174,5 +174,103 @@ void main() {
     await tester.pump();
     final fieldAfter = tester.widget<TextField>(find.byType(TextField));
     expect(identical(fieldBefore, fieldAfter), isTrue);
+  });
+
+  testWidgets(
+    'BuySellTicketPage keeps EditableTextState mounted across errors',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final cubit = PortfolioCubit(
+        repository: PortfolioRepositoryImpl(
+          localStore: LocalStore(prefs: await SharedPreferences.getInstance()),
+        ),
+      );
+      await cubit.loadPortfolio();
+      final feed = MockPriceFeed();
+      addTearDown(feed.dispose);
+      await tester.pumpWidget(
+        host(feed, const BuySellTicketPage(symbol: 'TCS'), cubit: cubit),
+      );
+      final editableBefore = tester.state<EditableTextState>(
+        find.byType(EditableText),
+      );
+
+      await tester.enterText(find.byType(TextField), '9999999');
+      await tester.pump();
+      final editableError = tester.state<EditableTextState>(
+        find.byType(EditableText),
+      );
+      expect(identical(editableBefore, editableError), isTrue);
+
+      await tester.enterText(find.byType(TextField), '');
+      await tester.pump();
+      final editableEmpty = tester.state<EditableTextState>(
+        find.byType(EditableText),
+      );
+      expect(identical(editableBefore, editableEmpty), isTrue);
+    },
+  );
+
+  testWidgets('modal ticket pauses background row rebuilds until dismissed', (
+    tester,
+  ) async {
+    final feed = MockPriceFeed();
+    addTearDown(feed.dispose);
+    var open = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: RepositoryProvider<MarketFeed>.value(
+          value: feed,
+          child: Builder(
+            builder: (context) {
+              final active = ModalRoute.isCurrentOf(context) ?? true;
+              return Scaffold(
+                body: TickerMode(
+                  enabled: active,
+                  child: Column(
+                    children: [
+                      const QuoteTile(symbol: 'TCS'),
+                      ElevatedButton(
+                        onPressed: () {
+                          open = true;
+                          showModalBottomSheet<void>(
+                            context: context,
+                            builder: (_) => const SizedBox(height: 120),
+                          );
+                        },
+                        child: const Text('Open'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    final rowElBefore = tester.element(find.text('₹4,120.50'));
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(open, isTrue);
+
+    // While covered by the modal sheet, background QuoteTile ignores ticks.
+    feed.updateQuote(
+      feed.latest('TCS').copyWith(ltpPaise: 425000, seq: 2, dir: 1),
+    );
+    await tester.pump();
+    expect(
+      identical(rowElBefore, tester.element(find.text('₹4,120.50'))),
+      isTrue,
+    );
+
+    // Dismissing the modal re-enables TickerMode and reflects latest quote.
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(find.text('₹4,250.00'), findsOneWidget);
   });
 }

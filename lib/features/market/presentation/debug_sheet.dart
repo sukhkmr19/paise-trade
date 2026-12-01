@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/core/constants.dart';
 import 'package:trading_app/core/l10n/l10n_extension.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
+import 'package:trading_app/core/theme/app_spacing.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/app_button.dart';
 import 'package:trading_app/features/market/domain/market_feed.dart';
@@ -123,6 +124,37 @@ class _DebugSheetState extends State<DebugSheet> {
             },
           ),
           const SizedBox(height: 12),
+          Builder(
+            builder: (context) {
+              final controls = context.read<FeedSimulationControls>();
+              final running = controls.isRunning;
+              return OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 48),
+                  side: const BorderSide(color: AppColors.borderStrong),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                ),
+                onPressed: () {
+                  setState(() {
+                    running ? controls.pause() : controls.start();
+                  });
+                },
+                icon: Icon(
+                  running
+                      ? Icons.pause_circle_outline
+                      : Icons.play_circle_outline,
+                  color: AppColors.textPrimary,
+                ),
+                label: Text(
+                  running ? l10n.pauseFeed : l10n.resumeFeed,
+                  style: AppTypography.h3,
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 10),
           AppButton(
             label: l10n.resetFeed,
             backgroundColor: AppColors.loss,

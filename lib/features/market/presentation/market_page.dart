@@ -12,18 +12,21 @@ import 'package:trading_app/core/widgets/market_widgets.dart';
 import 'package:trading_app/features/market/domain/market_feed.dart';
 import 'package:trading_app/features/market/presentation/debug_sheet.dart';
 import 'package:trading_app/features/market/presentation/quote_tile.dart';
+import 'package:trading_app/features/profile/presentation/profile_page.dart';
 
 /// Market overview: market breadth on top, then one dense live row per stock.
 class MarketPage extends StatelessWidget {
   final bool showPerformanceOverlay;
   final ValueChanged<bool>? onTogglePerformanceOverlay;
   final ValueChanged<String>? onStockSelected;
+  final VoidCallback? onOpenProfile;
 
   const MarketPage({
     super.key,
     this.showPerformanceOverlay = false,
     this.onTogglePerformanceOverlay,
     this.onStockSelected,
+    this.onOpenProfile,
   });
 
   void _openDebugSheet(BuildContext context) {
@@ -54,10 +57,28 @@ class MarketPage extends StatelessWidget {
         titleSpacing: AppSpace.gutter,
         title: Row(
           children: [
+            Container(
+              width: 28,
+              height: 28,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  colors: [AppColors.primary, AppColors.gain],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: const Icon(
+                Icons.show_chart,
+                size: 16,
+                color: AppColors.onPrimary,
+              ),
+            ),
+            const SizedBox(width: AppSpace.sm),
             Flexible(
               child: Text(l10n.appTitle, overflow: TextOverflow.ellipsis),
             ),
-            const SizedBox(width: AppSpace.md),
+            const SizedBox(width: AppSpace.sm),
             LiveDot(label: l10n.live),
           ],
         ),
@@ -67,6 +88,8 @@ class MarketPage extends StatelessWidget {
             tooltip: l10n.debugFeedSettings,
             onPressed: () => _openDebugSheet(context),
           ),
+          if (onOpenProfile != null)
+            ProfileAvatarButton(onPressed: onOpenProfile!),
           const SizedBox(width: AppSpace.xs),
         ],
       ),

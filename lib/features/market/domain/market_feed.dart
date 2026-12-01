@@ -12,9 +12,12 @@ abstract interface class MarketFeed {
   Quote latest(String symbol);
 }
 
-/// Debug-only controls of the simulated feed.
+/// Debug and simulation controls of the live price feed.
 abstract interface class FeedSimulationControls {
   int get ticksPerSecPerStock;
   set ticksPerSecPerStock(int value);
+  bool get isRunning;
+  void start();
+  void pause();
   void reset();
 }

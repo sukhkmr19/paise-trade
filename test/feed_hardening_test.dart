@@ -139,4 +139,43 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(ticksSoFar(feed), greaterThan(before));
   });
+
+  testWidgets('distributes ticks smoothly without single-stock starvation', (
+    tester,
+  ) async {
+    final feed = MockPriceFeed(
+      ticksPerSecPerStock: 2,
+      random: Random(42),
+      autoStart: true,
+    );
+    addTearDown(feed.dispose);
+
+    final lastTickStep = <String, int>{};
+    var maxGapSteps = 0;
+    var minGapSteps = 1 << 20;
+    var step = 0;
+    for (final s in AppConstants.symbols) {
+      feed.watch(s).addListener(() {
+        final prev = lastTickStep[s];
+        if (prev != null) {
+          final gap = step - prev;
+          if (gap > maxGapSteps) maxGapSteps = gap;
+          if (gap < minGapSteps) minGapSteps = gap;
+        }
+        lastTickStep[s] = step;
+      });
+    }
+
+    // Step through 10 seconds (200 cadences = 20 rounds across 10 stocks).
+    for (var i = 0; i < 200; i++) {
+      step = i;
+      await tester.pump(MockPriceFeed.cadence);
+    }
+
+    for (final s in AppConstants.symbols) {
+      expect(feed.latest(s).seq, inInclusiveRange(19, 21));
+    }
+    expect(minGapSteps, greaterThanOrEqualTo(4)); // never bursts back-to-back
+    expect(maxGapSteps, lessThanOrEqualTo(19)); // strict < 1s bound at 2/s
+  });
 }

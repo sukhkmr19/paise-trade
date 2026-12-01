@@ -1,19 +1,35 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_spacing.dart';
+import 'package:trading_app/core/widgets/market_widgets.dart';
 import 'package:trading_app/features/market/domain/quote.dart';
 
-/// Briefly tints its background on a price tick: gain colour when the price
-/// rose, loss colour when it fell, fading out over [AppMotion.flash].
+/// Briefly tints the directional tick indicator on a price tick: gain colour
+/// when the price rose, loss colour when it fell, smoothly easing back to
+/// [baseColor] over [AppMotion.flash] with no background box.
 ///
+/// Tracks the most recent non-zero tick direction ([currentDir]) so an explicit
+/// up/down arrow remains clear without rapidly strobing numeric price digits.
 /// Allocation-free per tick: one controller and one curve are created in
 /// [initState]; a tick only swaps the start colour and restarts the
 /// controller. Honors the OS "reduce motion" setting (no flash).
 class FlashCell extends StatefulWidget {
   final Quote quote;
-  final Widget child;
+  final Color baseColor;
+  final Widget? child;
+  final Widget Function(BuildContext context, Color textColor, int dir)?
+  builder;
 
-  const FlashCell({super.key, required this.quote, required this.child});
+  const FlashCell({
+    super.key,
+    required this.quote,
+    this.baseColor = AppColors.textMuted,
+    this.child,
+    this.builder,
+  }) : assert(
+         (child != null) ^ (builder != null),
+         'Provide either child or builder, not both.',
+       );
 
   @override
   State<FlashCell> createState() => FlashCellState();
@@ -22,16 +38,19 @@ class FlashCell extends StatefulWidget {
 @visibleForTesting
 class FlashCellState extends State<FlashCell>
     with SingleTickerProviderStateMixin {
-  static const _radius = BorderRadius.all(Radius.circular(AppRadius.sm));
-
   late final AnimationController _controller;
   late final CurvedAnimation _curve;
-  Color _from = Colors.transparent;
+  late Color _from = widget.baseColor;
   int _lastSeq = -1;
+  int _lastDir = 0;
 
-  /// Current tint (exposed for tests).
+  /// Current flash colour (exposed for tests).
   Color get currentColor =>
-      Color.lerp(_from, Colors.transparent, _curve.value) ?? Colors.transparent;
+      Color.lerp(_from, widget.baseColor, _curve.value) ?? widget.baseColor;
+
+  /// Latest non-zero tick direction, falling back to day change direction.
+  int get currentDir =>
+      _lastDir != 0 ? _lastDir : widget.quote.changePaise.sign;
 
   @override
   void initState() {
@@ -39,22 +58,29 @@ class FlashCellState extends State<FlashCell>
     _controller = AnimationController(
       vsync: this,
       duration: AppMotion.flash,
-      value: 1, // start "faded out"
+      value: 1, // start at baseColor
     );
     _curve = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
     _lastSeq = widget.quote.seq;
+    _lastDir = widget.quote.dir;
   }
 
   @override
   void didUpdateWidget(FlashCell oldWidget) {
     super.didUpdateWidget(oldWidget);
     final q = widget.quote;
-    if (q.seq == _lastSeq || q.dir == 0) return;
+    if (q.seq == _lastSeq) return;
     _lastSeq = q.seq;
+    if (q.dir == 0) {
+      if (q.seq == 0) {
+        _lastDir = 0;
+        _controller.value = 1;
+      }
+      return;
+    }
+    _lastDir = q.dir;
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
-    _from = (q.dir > 0 ? AppColors.gain : AppColors.loss).withValues(
-      alpha: 0.28,
-    );
+    _from = q.dir > 0 ? AppColors.gain : AppColors.loss;
     _controller.forward(from: 0);
   }
 
@@ -67,21 +93,55 @@ class FlashCellState extends State<FlashCell>
 
   @override
   Widget build(BuildContext context) {
-    // Own RepaintBoundary isolates the 260ms fade animation to just the price
-    // pill so sibling static text and CustomPaint in QuoteTile never repaint.
+    // Own RepaintBoundary isolates the fade animation to just the tick arrow
+    // slot so sibling static labels and CustomPaint in QuoteTile never repaint.
     return RepaintBoundary(
       child: AnimatedBuilder(
         animation: _curve,
         builder: (context, child) {
           final color = currentColor;
-          if (color.a == 0) return child!;
-          return DecoratedBox(
-            decoration: BoxDecoration(color: color, borderRadius: _radius),
-            child: child,
+          if (widget.builder != null) {
+            return widget.builder!(context, color, currentDir);
+          }
+          return DefaultTextStyle.merge(
+            style: TextStyle(color: color),
+            child: child!,
           );
         },
         child: widget.child,
       ),
+    );
+  }
+}
+
+/// Shared animated directional tick indicator rendered via [DirectionArrow.vector]
+/// so 90 Hz colour fades never re-layout text glyphs or mark semantics dirty.
+class FlashDirectionArrow extends StatelessWidget {
+  final Quote quote;
+  final double size;
+  final EdgeInsetsGeometry padding;
+
+  const FlashDirectionArrow({
+    super.key,
+    required this.quote,
+    required this.size,
+    required this.padding,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return FlashCell(
+      quote: quote,
+      builder: (_, color, dir) => dir == 0
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: padding,
+              child: DirectionArrow.vector(
+                direction: dir,
+                color: color,
+                size: size,
+              ),
+            ),
     );
   }
 }

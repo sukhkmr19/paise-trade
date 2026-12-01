@@ -51,16 +51,26 @@ class QuoteTile extends StatelessWidget {
                 // Static part: built once, not on every tick.
                 Expanded(
                   child: ExcludeSemantics(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Row(
                       children: [
-                        Text(symbol, style: AppTypography.h3),
-                        const SizedBox(height: AppSpace.xxs),
-                        Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.caption,
+                        if (!compact) ...[
+                          StockEmblem(symbol: symbol, size: 36),
+                          const SizedBox(width: AppSpace.md),
+                        ],
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(symbol, style: AppTypography.h3),
+                              const SizedBox(height: AppSpace.xxs),
+                              Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.caption,
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -76,13 +86,6 @@ class QuoteTile extends StatelessWidget {
                       final ltpText = quote.isAvailable
                           ? PaiseMoney.fromPaise(quote.ltpPaise).format()
                           : '--';
-                      final ltpWidget = Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpace.xs,
-                          vertical: 1,
-                        ),
-                        child: Text(ltpText, style: AppTypography.num),
-                      );
                       return Semantics(
                         // One spoken label per row.
                         label: quote.isAvailable
@@ -112,19 +115,24 @@ class QuoteTile extends StatelessWidget {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
-                                  if (flash)
-                                    FlashCell(quote: quote, child: ltpWidget)
-                                  else
-                                    ltpWidget,
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (flash)
+                                        FlashDirectionArrow(
+                                          quote: quote,
+                                          size: 10,
+                                          padding: const EdgeInsets.only(
+                                            right: AppSpace.xs,
+                                          ),
+                                        ),
+                                      Text(ltpText, style: AppTypography.num),
+                                    ],
+                                  ),
                                   const SizedBox(height: AppSpace.xxs),
-                                  Padding(
-                                    padding: const EdgeInsets.only(
-                                      right: AppSpace.xs,
-                                    ),
-                                    child: ChangeText(
-                                      changePaise: quote.changePaise,
-                                      changePercent: quote.changePercent,
-                                    ),
+                                  ChangeText(
+                                    changePaise: quote.changePaise,
+                                    changePercent: quote.changePercent,
                                   ),
                                 ],
                               ),

@@ -17,8 +17,129 @@ String signedPercent(double pct) {
   return '$sign${pct.abs().toStringAsFixed(2)}%';
 }
 
-/// "+₹31.10 (+1.06%)" coloured by direction. Direction is also carried by
-/// the sign, so it does not rely on colour alone.
+/// Directional triangle arrow ("▲" for positive, "▼" for negative).
+///
+/// Use [DirectionArrow.vector] inside high-frequency animations such as
+/// [FlashCell] so colour fades repaint a lightweight vector path instead of
+/// re-laying out text glyphs on every frame.
+class DirectionArrow extends StatelessWidget {
+  final int direction;
+  final Color? color;
+  final double size;
+  final bool _vector;
+
+  const DirectionArrow({
+    super.key,
+    required this.direction,
+    this.color,
+    this.size = 11,
+  }) : _vector = false;
+
+  const DirectionArrow.vector({
+    super.key,
+    required this.direction,
+    this.color,
+    this.size = 11,
+  }) : _vector = true;
+
+  @override
+  Widget build(BuildContext context) {
+    if (direction == 0) return const SizedBox.shrink();
+    final c = color ?? AppColors.forSign(direction);
+    if (_vector) {
+      return SizedBox.square(
+        dimension: size,
+        child: CustomPaint(
+          painter: _DirectionTrianglePainter(up: direction > 0, color: c),
+        ),
+      );
+    }
+    return Text(
+      direction > 0 ? '▲' : '▼',
+      style: TextStyle(
+        fontSize: size,
+        height: 1,
+        fontWeight: FontWeight.w700,
+        color: c,
+      ),
+    );
+  }
+}
+
+class _DirectionTrianglePainter extends CustomPainter {
+  final bool up;
+  final Color color;
+
+  const _DirectionTrianglePainter({required this.up, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final insetX = w * 0.08;
+    final insetY = h * 0.14;
+    final path = up
+        ? (Path()
+            ..moveTo(w / 2, insetY)
+            ..lineTo(w - insetX, h - insetY)
+            ..lineTo(insetX, h - insetY)
+            ..close())
+        : (Path()
+            ..moveTo(insetX, insetY)
+            ..lineTo(w - insetX, insetY)
+            ..lineTo(w / 2, h - insetY)
+            ..close());
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_DirectionTrianglePainter old) =>
+      old.up != up || old.color != color;
+}
+
+/// Compact rounded stock emblem with two-letter monogram and a soft tonal tint.
+class StockEmblem extends StatelessWidget {
+  final String symbol;
+  final double size;
+
+  const StockEmblem({super.key, required this.symbol, this.size = 36});
+
+  static const _palette = [
+    Color(0xFF00A87E),
+    Color(0xFF5367FF),
+    Color(0xFF0E7490),
+    Color(0xFF6D28D9),
+    Color(0xFFEA580C),
+    Color(0xFF0369A1),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = _palette[symbol.hashCode.abs() % _palette.length];
+    final code = symbol.length >= 2 ? symbol.substring(0, 2) : symbol;
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: tint.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(size * 0.28),
+        border: Border.all(color: tint.withValues(alpha: 0.2)),
+      ),
+      child: Text(
+        code,
+        style: TextStyle(
+          fontSize: size * 0.34,
+          fontWeight: FontWeight.w700,
+          color: tint,
+          letterSpacing: 0.3,
+        ),
+      ),
+    );
+  }
+}
+
+/// "+₹31.10 (+1.06%)" coloured by direction with an explicit up/down arrow.
 class ChangeText extends StatelessWidget {
   final int changePaise;
   final double changePercent;
@@ -37,10 +158,19 @@ class ChangeText extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = AppColors.forSign(changePaise);
     final pct = signedPercent(changePercent);
-    return Text(
-      showAmount ? '${signedRupees(changePaise)}  $pct' : pct,
-      maxLines: 1,
-      style: style.copyWith(color: color),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (changePaise != 0) ...[
+          DirectionArrow(direction: changePaise, color: color, size: 9),
+          const SizedBox(width: 3),
+        ],
+        Text(
+          showAmount ? '${signedRupees(changePaise)}  $pct' : pct,
+          maxLines: 1,
+          style: style.copyWith(color: color),
+        ),
+      ],
     );
   }
 }
@@ -118,41 +248,116 @@ class _RangePainter extends CustomPainter {
     final y = size.height / 2;
     final track = Paint()
       ..color = AppColors.borderStrong
-      ..strokeWidth = 2
+      ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(Offset(1, y), Offset(size.width - 1, y), track);
     final x = 1 + (size.width - 2) * t;
-    canvas.drawCircle(Offset(x, y), 3, Paint()..color = AppColors.textPrimary);
+    final fill = Paint()
+      ..color = AppColors.gain
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(1, y), Offset(x, y), fill);
+    canvas.drawCircle(
+      Offset(x, y),
+      3.2,
+      Paint()..color = AppColors.textPrimary,
+    );
   }
 
   @override
   bool shouldRepaint(_RangePainter old) => old.t != t;
 }
 
-/// Small pulsing-free "live" indicator (static dot; no gratuitous motion).
+/// Full-width low..high performance slider indicator with a dark pointer arrow,
+/// styled after modern equity detail views without any chart.
+class PerformanceRangeTrack extends StatelessWidget {
+  final int lowPaise;
+  final int highPaise;
+  final int ltpPaise;
+
+  const PerformanceRangeTrack({
+    super.key,
+    required this.lowPaise,
+    required this.highPaise,
+    required this.ltpPaise,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final span = highPaise - lowPaise < 1 ? 1 : highPaise - lowPaise;
+    final t = ((ltpPaise - lowPaise) / span).clamp(0.0, 1.0);
+    return SizedBox(
+      height: 18,
+      width: double.infinity,
+      child: CustomPaint(painter: _PerformanceTrackPainter(t)),
+    );
+  }
+}
+
+class _PerformanceTrackPainter extends CustomPainter {
+  final double t;
+  const _PerformanceTrackPainter(this.t);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const lineY = 5.0;
+    final track = Paint()
+      ..color = AppColors.gain
+      ..strokeWidth = 3.5
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(
+      const Offset(4, lineY),
+      Offset(size.width - 4, lineY),
+      track,
+    );
+
+    final x = 4 + (size.width - 8) * t;
+    final tri = Path()
+      ..moveTo(x, lineY + 3.5)
+      ..lineTo(x - 5, lineY + 11.5)
+      ..lineTo(x + 5, lineY + 11.5)
+      ..close();
+    canvas.drawPath(tri, Paint()..color = AppColors.textPrimary);
+  }
+
+  @override
+  bool shouldRepaint(_PerformanceTrackPainter old) => old.t != t;
+}
+
+/// Small static "live" badge without motion.
 class LiveDot extends StatelessWidget {
   final String label;
   const LiveDot({super.key, required this.label});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 6,
-          height: 6,
-          decoration: const BoxDecoration(
-            color: AppColors.gain,
-            shape: BoxShape.circle,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.gainSubtle,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: const BoxDecoration(
+              color: AppColors.gain,
+              shape: BoxShape.circle,
+            ),
           ),
-        ),
-        const SizedBox(width: AppSpace.xs + 2),
-        Text(
-          label.toUpperCase(),
-          style: AppTypography.overline.copyWith(color: AppColors.gain),
-        ),
-      ],
+          const SizedBox(width: AppSpace.xs + 1),
+          Text(
+            label.toUpperCase(),
+            style: AppTypography.overline.copyWith(
+              color: AppColors.gain,
+              letterSpacing: 0.6,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
