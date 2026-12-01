@@ -7,7 +7,9 @@ import 'package:trading_app/core/theme/app_spacing.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 import 'package:trading_app/core/widgets/market_widgets.dart';
 import 'package:trading_app/features/market/domain/market_feed.dart';
+import 'package:trading_app/features/portfolio/domain/day_pnl.dart' as day;
 import 'package:trading_app/features/portfolio/domain/holding.dart';
+import 'package:trading_app/features/portfolio/domain/order.dart';
 import 'package:trading_app/features/portfolio/presentation/mark_price.dart';
 
 /// Portfolio summary: one focal number (current value) plus invested,
@@ -20,10 +22,18 @@ class AggregateSummaryCard extends StatefulWidget {
   final List<Holding> holdings;
   final int cashPaise;
 
+  /// Order history: today's buys for day P&L, sells for realized P&L.
+  final List<Order> orders;
+
+  /// Clock for "today"; injectable for tests.
+  final DateTime Function() now;
+
   const AggregateSummaryCard({
     super.key,
     required this.holdings,
     required this.cashPaise,
+    this.orders = const [],
+    this.now = DateTime.now,
   });
 
   @override
@@ -41,11 +51,13 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
   late MarketFeed _feed;
   int _invested = 0;
   int _current = 0;
-  int _day = 0; // today's P&L vs previous close
+  int _day = 0; // today's P&L (prev close for carried, buy price for today)
+  int _realized = 0;
 
   int get currentPaise => _current;
   int get investedPaise => _invested;
   int get dayPnlPaise => _day;
+  int get realizedPnlPaise => _realized;
 
   bool _attached = false;
 
@@ -71,7 +83,9 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
   @override
   void didUpdateWidget(AggregateSummaryCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.holdings, widget.holdings) && _attached) {
+    if ((!identical(oldWidget.holdings, widget.holdings) ||
+            !identical(oldWidget.orders, widget.orders)) &&
+        _attached) {
       _detach();
       _attach();
     }
@@ -89,13 +103,22 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
     _invested = 0;
     _current = 0;
     _day = 0;
+    _realized = Order.totalRealizedPaise(widget.orders);
+    final today = day.todayBuys(widget.orders, widget.now());
     for (final h in widget.holdings) {
       _invested += h.totalCostPaise;
       final mark = markPaise(h, _feed.latest(h.symbol));
       _mark[h.symbol] = mark;
       _current += h.quantity * mark;
       final q = _feed.latest(h.symbol);
-      if (q.isAvailable) _day += h.quantity * (mark - q.prevClosePaise);
+      if (q.isAvailable) {
+        _day += day.dayPnlPaise(
+          h,
+          today[h.symbol] ?? day.TodayBuys.none,
+          mark,
+          q.prevClosePaise,
+        );
+      }
       final listenable = _feed.watch(h.symbol);
       void onTick() {
         final next = markPaise(h, listenable.value);
@@ -103,6 +126,7 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
         if (next == prev) return;
         _mark[h.symbol] = next;
         _current += h.quantity * (next - prev);
+        // Day P&L is linear in ltp with slope = quantity.
         if (listenable.value.isAvailable) _day += h.quantity * (next - prev);
         _liveRevision.value++;
       }
@@ -186,6 +210,20 @@ class AggregateSummaryCardState extends State<AggregateSummaryCard> {
                             ),
                           ),
                           Text(l10n.dayPnl, style: AppTypography.caption),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpace.xs),
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: AppSpace.sm,
+                        children: [
+                          Text(
+                            signedRupees(_realized),
+                            style: AppTypography.numSmall.copyWith(
+                              color: AppColors.forSign(_realized),
+                            ),
+                          ),
+                          Text(l10n.realizedPnl, style: AppTypography.caption),
                         ],
                       ),
                     ],

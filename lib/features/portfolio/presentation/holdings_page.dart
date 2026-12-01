@@ -189,6 +189,7 @@ class _HoldingsListState extends State<_HoldingsList> {
               child: AggregateSummaryCard(
                 holdings: state.holdings,
                 cashPaise: state.wallet.balancePaise,
+                orders: state.orders,
               ),
             ),
           ),
