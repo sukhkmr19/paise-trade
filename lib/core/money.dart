@@ -5,12 +5,6 @@ class PaiseMoney implements Comparable<PaiseMoney> {
 
   const PaiseMoney.fromPaise(this.paise);
 
-  factory PaiseMoney.fromRupees(double rupees) {
-    return PaiseMoney.fromPaise((rupees * 100).round());
-  }
-
-  double get rupees => paise / 100.0;
-
   /// Formats [paise] using Indian numbering (e.g. `₹10,00,000.00`,
   /// `-₹2,945.35`) in pure integer arithmetic.
   ///
