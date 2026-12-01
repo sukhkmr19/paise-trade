@@ -12,8 +12,6 @@ abstract class AppConstants {
     'AXISBANK',
   ];
 
-  static const List<String> availableSymbols = symbols;
-
   static const Map<String, String> stockFullNames = {
     'RELIANCE': 'Reliance Industries Ltd',
     'TCS': 'Tata Consultancy Services Ltd',

@@ -77,12 +77,20 @@ void main() {
       final watchlistId = initial[0].id;
       final originalSymbols = List<String>.from(initial[0].symbols);
 
-      // Reorder index 0 ('RELIANCE') to position 2
+      // newIndex is the final position (onReorderItem semantics).
       final updated = await repo.reorderStocks(watchlistId, 0, 2);
       final newSymbols = updated[0].symbols;
 
       expect(newSymbols[0], equals(originalSymbols[1]));
-      expect(newSymbols[1], equals(originalSymbols[0]));
+      expect(newSymbols[2], equals(originalSymbols[0]));
+    });
+
+    test('an item can be moved to the last position', () async {
+      final initial = await repo.getWatchlists();
+      final id = initial[0].id;
+      final symbols = initial[0].symbols;
+      final updated = await repo.reorderStocks(id, 0, symbols.length - 1);
+      expect(updated[0].symbols.last, symbols.first);
     });
   });
 }

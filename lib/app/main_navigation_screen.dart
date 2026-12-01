@@ -8,13 +8,8 @@ import 'package:trading_app/features/portfolio/presentation/orders_page.dart';
 import 'package:trading_app/features/trading/presentation/buy_sell_ticket_page.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_page.dart';
 
-/// [MainNavigationScreen] handles bottom tab navigation and lazy tab mounting.
-/// Adheres to the Single Responsibility Principle (SRP) by isolating navigation concerns.
-///
-/// **Lazy Tab Mounting Pattern**:
-/// Prevents eager initialization of all 4 tabs on app launch. Tabs are mounted on-demand
-/// when selected for the first time (`_activatedTabs` set), eliminating memory overhead
-/// and unneeded widget calculations for inactive tabs.
+/// Bottom navigation. A tab is built the first time it is opened, and hidden
+/// tabs have tickers disabled.
 class MainNavigationScreen extends StatefulWidget {
   final bool showPerformanceOverlay;
   final ValueChanged<bool> onTogglePerformanceOverlay;

@@ -41,7 +41,7 @@ class _DebugSheetState extends State<DebugSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final symbolCount = AppConstants.availableSymbols.length;
+    final symbolCount = AppConstants.symbols.length;
     final totalTicksPerSec = (_ticksPerSec * symbolCount).round();
     final isStressMode = _ticksPerSec >= 15;
 

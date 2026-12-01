@@ -172,13 +172,9 @@ class WatchlistRepositoryImpl implements WatchlistRepository {
     final symbols = List<String>.from(watchlist.symbols);
     if (oldIndex < 0 || oldIndex >= symbols.length) return current;
 
-    var targetIndex = newIndex;
-    if (oldIndex < targetIndex) {
-      targetIndex -= 1;
-    }
-    if (targetIndex < 0 || targetIndex >= symbols.length) {
-      targetIndex = targetIndex.clamp(0, symbols.length - 1);
-    }
+    // [newIndex] is the final position (ReorderableList.onReorderItem
+    // already accounts for the removed item), so no further adjustment.
+    final targetIndex = newIndex.clamp(0, symbols.length - 1);
 
     final symbol = symbols.removeAt(oldIndex);
     symbols.insert(targetIndex, symbol);

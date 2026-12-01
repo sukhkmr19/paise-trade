@@ -74,8 +74,7 @@ class PortfolioState extends Equatable {
     return [for (final k in keyed) k.$1];
   }
 
-  /// [clearError] must be explicit: changing the sort no longer silently
-  /// wipes an error.
+  /// Errors are kept unless [clearError] is true.
   PortfolioState copyWith({
     Wallet? wallet,
     List<Holding>? holdings,

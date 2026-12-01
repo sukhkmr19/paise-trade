@@ -93,7 +93,7 @@ void main() {
       feed.pause();
       expect(feed.isRunning, isFalse);
 
-      feed.resume();
+      feed.start();
       expect(feed.isRunning, isTrue);
     });
 

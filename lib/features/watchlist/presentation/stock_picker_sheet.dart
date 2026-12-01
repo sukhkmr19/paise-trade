@@ -55,7 +55,7 @@ class _StockPickerSheetState extends State<StockPickerSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final q = _query.toLowerCase().trim();
-    final symbols = AppConstants.availableSymbols.where((s) {
+    final symbols = AppConstants.symbols.where((s) {
       final name = (AppConstants.stockFullNames[s] ?? '').toLowerCase();
       return q.isEmpty || s.toLowerCase().contains(q) || name.contains(q);
     }).toList();

@@ -3,9 +3,7 @@ import 'package:trading_app/core/theme/app_colors.dart';
 import 'package:trading_app/core/theme/app_spacing.dart';
 import 'package:trading_app/core/theme/app_typography.dart';
 
-/// Common Reusable Action Button Component for **ApexTrader**.
-///
-/// Features built-in loading spinner state, double-tap prevention, and custom color themes (Primary, Buy, Sell).
+/// Full-width primary button with a loading state.
 class AppButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;

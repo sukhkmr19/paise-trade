@@ -109,7 +109,7 @@ void main() {
       final originalFirst = cubit.state.activeWatchlist!.symbols[0];
 
       await cubit.reorderStocks(activeId, 0, 2);
-      expect(cubit.state.activeWatchlist!.symbols[1], equals(originalFirst));
+      expect(cubit.state.activeWatchlist!.symbols[2], equals(originalFirst));
     });
 
     test(

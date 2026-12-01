@@ -4,7 +4,7 @@ import 'package:trading_app/features/market/domain/quote.dart';
 
 /// Pure price model: next quote from the previous one (no timers, no UI).
 ///
-/// Random walk of +/-0.15% per tick, snapped to the 5-paise NSE tick size,
+/// Random walk of +/-0.15% per tick, snapped to a fixed 5-paise step (simplification; NSE tick size depends on price),
 /// floored at Rs 1. Tracks day high/low. Deterministic with a seeded [Random].
 class RandomWalk {
   final Random _random;

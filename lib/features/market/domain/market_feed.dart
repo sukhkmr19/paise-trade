@@ -1,12 +1,8 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:trading_app/features/market/domain/quote.dart';
 
-/// Single source of truth for live prices across the app.
-///
-/// Every screen (market, watchlists, ticket, holdings) reads prices only
-/// through this contract, so two widgets can never disagree about a price.
-/// `ValueListenable` is used (instead of a Stream) so each price cell can
-/// listen to exactly one symbol and rebuild alone.
+/// The one source of live prices. One listenable per symbol, so a price
+/// cell rebuilds only for its own symbol.
 abstract interface class MarketFeed {
   /// Live quote for [symbol]; listeners fire at most once per frame.
   ValueListenable<Quote> watch(String symbol);

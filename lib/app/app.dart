@@ -11,8 +11,7 @@ import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart
 import 'package:trading_app/features/watchlist/domain/watchlist_repository.dart';
 import 'package:trading_app/features/watchlist/presentation/watchlist_cubit.dart';
 
-/// [MyApp] serves as the Root Application Widget for **ApexTrader** adhering to the Single Responsibility Principle (SRP).
-/// It handles global theme configuration, localization (l10n), and top-level Dependency Injection (MultiBlocProvider).
+/// Root widget: provides repositories and cubits above [MaterialApp].
 class MyApp extends StatefulWidget {
   final MarketFeed marketFeed;
   final FeedSimulationControls feedControls;

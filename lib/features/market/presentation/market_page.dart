@@ -47,7 +47,7 @@ class MarketPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    const symbols = AppConstants.availableSymbols;
+    const symbols = AppConstants.symbols;
 
     return Scaffold(
       appBar: AppBar(

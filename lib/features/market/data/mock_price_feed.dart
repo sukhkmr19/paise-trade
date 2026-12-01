@@ -15,17 +15,8 @@ class _QuoteNotifier extends ValueNotifier<Quote> {
   bool get isObserved => hasListeners;
 }
 
-/// Simulated market data feed implementing [MarketFeed].
-///
-/// Responsibilities are split: price maths lives in [RandomWalk]; this
-/// class only schedules ticks, batches them per frame and pauses with the
-/// app lifecycle.
-///
-/// * Generation runs on a fixed 50 ms cadence and produces however many
-///   ticks the configured rate requires, so timer callbacks stay at 20/s
-///   no matter the rate or symbol count.
-/// * Pending ticks are published once per frame, and a frame is only
-///   requested when a pending symbol is actually being watched.
+/// Simulated feed: generates ticks every 50 ms and publishes them to
+/// watchers at most once per frame.
 class PriceFeed
     with WidgetsBindingObserver
     implements MarketFeed, FeedSimulationControls {
@@ -107,7 +98,7 @@ class PriceFeed
   bool get isRunning => _isRunning;
 
   /// Unknown symbols (e.g. a delisted stock in old saved data) get a stable
-  /// "unavailable" quote instead of throwing and crashing a screen (#36).
+  /// "unavailable" quote instead of throwing and crashing a screen.
   _QuoteNotifier _notifierFor(String symbol) => _quotes.putIfAbsent(
     symbol,
     () => _QuoteNotifier(Quote.unavailable(symbol)),
@@ -130,9 +121,6 @@ class PriceFeed
     _timer = null;
     _isRunning = false;
   }
-
-  void resume() => start();
-  void stop() => pause();
 
   void _startTimer() {
     _timer?.cancel();
@@ -182,7 +170,7 @@ class PriceFeed
   }
 
   /// Publishes pending quotes (latest per symbol). Reuses two maps instead
-  /// of allocating a copy every frame (#4).
+  /// of allocating a copy every frame.
   void flush() {
     if (_pending.isEmpty) return;
     final batch = _pending;
@@ -207,7 +195,7 @@ class PriceFeed
       }
     } else if (state == AppLifecycleState.resumed && _wasPausedByAppLifecycle) {
       _wasPausedByAppLifecycle = false;
-      resume();
+      start();
     }
   }
 

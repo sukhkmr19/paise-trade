@@ -41,8 +41,8 @@ class AggregateSummaryCard extends StatefulWidget {
 }
 
 /// Keeps a running total: a tick adjusts it by qty x (new - old) in O(1)
-/// instead of re-summing every holding (#22). Listeners are attached once
-/// per holdings change, not on every build (#21).
+/// instead of re-summing every holding. Listeners are attached once
+/// per holdings change, not on every build.
 @visibleForTesting
 class AggregateSummaryCardState extends State<AggregateSummaryCard> {
   final Map<String, VoidCallback> _listeners = {};
