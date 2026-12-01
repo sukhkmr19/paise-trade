@@ -1,6 +1,7 @@
 import 'package:trading_app/core/money.dart';
 import 'package:trading_app/features/portfolio/domain/portfolio_repository.dart';
 import 'package:trading_app/features/trading/domain/order_validator.dart';
+import 'package:trading_app/features/trading/presentation/ticket_cubit.dart';
 import 'package:trading_app/l10n/app_localizations.dart';
 
 /// Maps domain rejections to user-facing text: rupees, never raw paise.
@@ -33,4 +34,12 @@ String errorText(AppLocalizations l10n, Object e) => switch (e) {
     InsufficientHolding(heldQuantity: availableShares),
   ),
   _ => l10n.orderFailed,
+};
+
+/// Maps the ticket's current blocking issue to user-facing text.
+String issueText(AppLocalizations l10n, TicketIssue issue) => switch (issue) {
+  WaitingForPrices() => l10n.waitingForPrices,
+  PriceUnavailable() => l10n.priceUnavailable,
+  EmptyQuantity() => l10n.invalidQuantity,
+  Rejected(:final rejection) => rejectionText(l10n, rejection),
 };
