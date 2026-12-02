@@ -4,14 +4,24 @@ Flutter take-home: watchlists, live prices from a simulated feed, buy/sell order
 
 ## Run
 
-Requires Flutter 3.47 or later (Dart 3.14). Built and tested on Flutter 3.50 stable.
+Requires Flutter stable with Dart 3.14 or later (`sdk: ^3.14.0` in `pubspec.yaml`). Built and tested on Flutter 3.50.0 stable.
 
 ```bash
+git clone https://github.com/sukhkmr19/paise-trade.git
+cd paise-trade
 flutter pub get && flutter run
-flutter test
 ```
 
-No backend, code generation step or environment file is needed.
+No backend, code generation step or environment file is needed. Tested on an Android phone and on macOS; iOS, web, Windows and Linux runners are included.
+
+For smooth live prices, run in release mode: `flutter run --release`. Debug builds are slower.
+
+Tests and static analysis:
+
+```bash
+flutter test
+flutter analyze
+```
 
 CI (`.github/workflows/ci.yml`) runs `flutter analyze`, `flutter test` and a debug APK build on every push.
 
