@@ -19,7 +19,7 @@ CI (`.github/workflows/ci.yml`) runs `flutter analyze`, `flutter test` and a deb
 
 ## For reviewers: start here
 
-Every expected scenario in the brief has an automated test. `test/acceptance/spec_scenarios_test.dart` runs them against the real app widget tree, grouped as `Feature 1` to `Feature 4`. Current status: `flutter analyze` reports no issues and all 177 tests pass.
+Every expected scenario in the brief has an automated test. `test/acceptance/spec_scenarios_test.dart` runs them against the real app widget tree, grouped as `Feature 1` to `Feature 4`. Current status: `flutter analyze` reports no issues and all 178 tests pass.
 
 | Brief scenario | Where it lives | Test |
 |---|---|---|
@@ -69,8 +69,8 @@ Dense rows and watchlist tabs follow Zerodha Kite. The holdings summary card fol
 
 - **Money is integer paise.** Prices, balances, costs and P&L are `int` paise, and formatting uses integer arithmetic. The only `double` values are display-only percentages and the feed's tick-rate carry.
 - **Prices stay out of Cubits.** The feed exposes one `ValueNotifier<Quote>` per symbol. Updates for watched symbols are batched and published once per frame, so a tick rebuilds only that symbol's cells. Price listeners pause whenever their tab is offscreen or covered by a modal sheet.
-- **Cubits hold user-driven state** (watchlists, wallet, holdings, orders) over repository interfaces.
-- **One atomic store.** Wallet, holdings and orders are saved as one JSON value under a single key. Writes run one at a time, so two quick orders cannot overwrite each other. If a save fails, the in-memory state is rolled back and the user sees an error.
+- **Cubits hold user-driven state** (watchlists, wallet, holdings, orders) over repository interfaces. `TicketCubit` listens to `PortfolioCubit`, so the ticket validates against the same wallet and holdings the app shows.
+- **One atomic store.** Wallet, holdings and orders are saved as one JSON value under a single key. Writes run one at a time, so two quick orders cannot overwrite each other. If a save fails, the in-memory state is rolled back and the user sees an error. Once an order is saved, it is reported as placed even if the refresh after it fails, so it cannot be placed twice by mistake.
 - **P&L.**
   - Overall P&L is (LTP − average cost) × qty.
   - Today's P&L is computed from cash flows: value now − value at previous close of the shares held at the start of the day − bought today + sold today. Carried shares are measured from the previous close, also when they are sold today, and shares bought today from their buy price.
@@ -81,6 +81,8 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). AI use: [docs/HOW_LLM
 
 ## Known limitations
 
+- Storage is SharedPreferences holding one JSON value, and every order rewrites it. A production app would use SQLite (for example drift) with transactions.
+- No server: order checks and the price feed run on the device, as the brief asks (no real backend).
 - Market orders only. There are no limit or stop-loss orders, and no order states such as OPEN, REJECTED or CANCELLED: every accepted order fills at once.
 - An order fills at the feed's latest price, which can be one tick newer than the price on screen (up to one frame old).
 - No market hours or after-market orders (AMO).

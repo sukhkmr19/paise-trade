@@ -111,6 +111,27 @@ void main() {
     expect(store.loads, 2); // 1 inside the order, 1 snapshot refresh
   });
 
+  test(
+    'a saved order is returned even if the refresh after it fails',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final inner = PortfolioRepositoryImpl(
+        localStore: LocalStore(prefs: await SharedPreferences.getInstance()),
+      );
+      final cubit = PortfolioCubit(repository: FlakyRepo(inner));
+      final order = await cubit.executeOrder(
+        symbol: 'TCS',
+        side: OrderSide.buy,
+        quantity: 1,
+        pricePaise: 10000,
+      );
+      expect(order.quantity, 1);
+      expect((await inner.getSnapshot()).orders.single.id, order.id);
+      expect(cubit.state.error, isNotNull);
+      await cubit.close();
+    },
+  );
+
   test('concurrent executeOrder calls all apply', () async {
     final cubit = PortfolioCubit(
       repository: PortfolioRepositoryImpl(localStore: LocalStore(prefs: prefs)),

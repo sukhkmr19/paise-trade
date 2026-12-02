@@ -101,8 +101,9 @@ class PortfolioCubit extends Cubit<PortfolioState> {
     required int quantity,
     required int pricePaise,
   }) async {
+    final Order order;
     try {
-      final order = side == OrderSide.buy
+      order = side == OrderSide.buy
           ? await repository.placeBuyOrder(
               symbol: symbol,
               quantity: quantity,
@@ -113,6 +114,13 @@ class PortfolioCubit extends Cubit<PortfolioState> {
               quantity: quantity,
               pricePaise: pricePaise,
             );
+    } catch (e) {
+      emit(state.copyWith(isLoading: false, error: e));
+      rethrow;
+    }
+    // The order is saved at this point. A failed refresh must not report it
+    // as failed, or the user would place it again.
+    try {
       final snap = await repository.getSnapshot();
       emit(
         state.copyWith(
@@ -123,11 +131,10 @@ class PortfolioCubit extends Cubit<PortfolioState> {
           clearError: true,
         ),
       );
-      return order;
     } catch (e) {
       emit(state.copyWith(isLoading: false, error: e));
-      rethrow;
     }
+    return order;
   }
 
   /// Adds [amountPaise] to the wallet balance and updates [PortfolioState].
