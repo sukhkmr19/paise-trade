@@ -52,6 +52,39 @@ void main() {
     feed.dispose();
   });
 
+  testWidgets('a tick on one stock does not rebuild another row', (
+    tester,
+  ) async {
+    final feed = MockPriceFeed();
+    addTearDown(feed.dispose);
+    await tester.pumpWidget(
+      host(
+        feed,
+        const Column(
+          children: [
+            QuoteTile(symbol: 'RELIANCE'),
+            QuoteTile(symbol: 'TCS'),
+          ],
+        ),
+      ),
+    );
+    final relianceBefore = tester.widget(find.text('₹2,945.35'));
+
+    feed.updateQuote(
+      feed.latest('TCS').copyWith(ltpPaise: 413000, seq: 1, dir: 1),
+    );
+    await tester.pump();
+
+    // TCS changed on screen...
+    expect(find.text('₹4,130.00'), findsOneWidget);
+    // ...while RELIANCE's price widget is the very same instance: not rebuilt.
+    expect(
+      identical(tester.widget(find.text('₹2,945.35')), relianceBefore),
+      isTrue,
+    );
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('each quote row has one spoken label with price and direction', (
     tester,
   ) async {
