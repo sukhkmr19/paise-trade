@@ -35,11 +35,11 @@ Every expected scenario in the brief has an automated test. `test/acceptance/spe
 | Reorder keeps the right price on each row | rows keyed by symbol, each bound to that symbol's `ValueNotifier` | spec: *after a reorder each row still shows its own live price*, `watchlist_drag_test.dart` |
 | A removed stock stops updating and stays gone after restart | `watchlist_cubit.dart` | spec: *a removed stock is gone, also after restart*, `subscription_and_leak_test.dart` |
 | The same stock in two watchlists shows the same price | one notifier per symbol in `mock_price_feed.dart` | spec: *identical prices* |
-| Empty states, and tapping a row opens the ticket | `app_empty_state.dart`, `ticket_flow_test.dart` | spec |
+| Empty states, and tapping a row opens the ticket | `app_empty_state.dart`, `watchlist_stock_list.dart` | spec, `ticket_flow_test.dart` |
 | Only the changed cells rebuild | `live_value_builder.dart`, `flash_cell.dart` | `ui_rebuild_test.dart` |
 | Stress: 20 ticks/s per stock (200/s overall) | updates batched once per frame | spec: *stress: 20 ticks/s per stock* |
 | Prices are current after leaving and returning | listeners pause offscreen and read the latest value when they resume | spec, `subscription_and_leak_test.dart` |
-| Insufficient balance, oversell, and fractional/zero/negative quantity are blocked | `trading/domain/order_validator.dart` | `order_validator_test.dart`, `ticket_cubit_test.dart` |
+| Insufficient balance, oversell, and fractional/zero/negative quantity are blocked | digits-only quantity field, then `trading/domain/order_validator.dart` | `order_validator_test.dart`, `ticket_cubit_test.dart` |
 | Decimal math stays exact | `core/money.dart` (integer paise; a holding stores total cost, not a rounded average) | `money_test.dart`, `pnl_test.dart` |
 | A holding is removed when its quantity reaches 0; holdings re-sort live on P&L | `portfolio_cubit.dart`, `holdings_order_controller.dart` | spec, `holdings_live_sort_test.dart` |
 | The summary equals the sum of the rows | `valuation.dart`, `portfolio_summary_controller.dart` | `summary_card_test.dart` |
@@ -55,7 +55,7 @@ Parts of it may be, and on purpose. I treated the brief as if real money were mo
 - **Profile & Wallet screen.** Without top-ups, the wallet runs dry after a few large buys. This screen lets me add funds and test with large quantities and crore-scale balances, which is where integer overflow and number formatting would break.
 - **Localized strings, an Orders history page, realized P&L and Today's P&L in Zerodha's style.** These are product polish beyond the four features.
 
-If the review values minimal scope, these are the parts to cut first. Each one lives in its own file, so it can be removed without touching the core feature code. Things I deliberately left out are listed under **Known limitations** below.
+If the review values minimal scope, these are the parts to cut first. The Profile & Wallet screen and the Orders page live in their own folders and can be removed without touching the four features. Localized strings and the extra P&L lines are woven into the screens, so removing them means small edits in several files. Things I deliberately left out are listed under **Known limitations** below.
 
 ## How I built this
 
@@ -75,7 +75,7 @@ Dense rows and watchlist tabs follow Zerodha Kite. The holdings summary card fol
 
 ## Key decisions
 
-- **Money is integer paise.** Prices, balances, costs and P&L are `int` paise, and formatting uses integer arithmetic. The only `double` values are display-only percentages and the feed's tick-rate carry.
+- **Money is integer paise.** Prices, balances, costs and P&L are `int` paise, and formatting uses integer arithmetic. `double` is used only for display percentages, the feed's tick-rate carry, and the mock feed's random move, which is rounded to a whole 5-paise step before it becomes a price.
 - **Prices stay out of Cubits.** The feed exposes one `ValueNotifier<Quote>` per symbol. Updates for watched symbols are batched and published once per frame, so a tick rebuilds only that symbol's cells. Price listeners pause whenever their tab is offscreen or covered by a modal sheet.
 - **Cubits hold user-driven state** (watchlists, wallet, holdings, orders) over repository interfaces. `TicketCubit` listens to `PortfolioCubit`, so the ticket validates against the same wallet and holdings the app shows.
 - **One atomic store.** Wallet, holdings and orders are saved as one JSON value under a single key. Writes run one at a time, so two quick orders cannot overwrite each other. If a save fails, the in-memory state is rolled back and the user sees an error. Once an order is saved, it is reported as placed even if the refresh after it fails, so it cannot be placed twice by mistake.
