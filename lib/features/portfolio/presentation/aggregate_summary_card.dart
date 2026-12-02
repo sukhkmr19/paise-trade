@@ -1,15 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:trading_app/core/l10n/l10n_extension.dart';
-import 'package:trading_app/core/money.dart';
-import 'package:trading_app/core/theme/app_colors.dart';
-import 'package:trading_app/core/theme/app_spacing.dart';
-import 'package:trading_app/core/theme/app_typography.dart';
-import 'package:trading_app/core/widgets/market_widgets.dart';
-import 'package:trading_app/features/market/domain/market_feed.dart';
-import 'package:trading_app/features/portfolio/domain/holding.dart';
-import 'package:trading_app/features/portfolio/domain/order.dart';
-import 'package:trading_app/features/portfolio/presentation/portfolio_summary_controller.dart';
+import 'package:paise_trade/core/l10n/l10n_extension.dart';
+import 'package:paise_trade/core/money.dart';
+import 'package:paise_trade/core/theme/app_colors.dart';
+import 'package:paise_trade/core/theme/app_spacing.dart';
+import 'package:paise_trade/core/theme/app_typography.dart';
+import 'package:paise_trade/core/widgets/market_widgets.dart';
+import 'package:paise_trade/features/market/domain/market_feed.dart';
+import 'package:paise_trade/features/portfolio/domain/holding.dart';
+import 'package:paise_trade/features/portfolio/domain/order.dart';
+import 'package:paise_trade/features/portfolio/presentation/portfolio_summary_controller.dart';
 
 /// Portfolio summary: one focal number (current value) plus invested,
 /// total P&L and free cash.

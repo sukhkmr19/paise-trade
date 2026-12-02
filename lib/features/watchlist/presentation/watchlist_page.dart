@@ -1,12 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:trading_app/core/l10n/l10n_extension.dart';
-import 'package:trading_app/core/theme/app_colors.dart';
-import 'package:trading_app/features/profile/presentation/profile_page.dart';
-import 'package:trading_app/features/watchlist/presentation/watchlist_cubit.dart';
-import 'package:trading_app/features/watchlist/presentation/watchlist_state.dart';
-import 'package:trading_app/features/watchlist/presentation/widgets/watchlist_body.dart';
-import 'package:trading_app/features/watchlist/presentation/widgets/watchlist_dialogs.dart';
+import 'package:paise_trade/core/l10n/l10n_extension.dart';
+import 'package:paise_trade/core/theme/app_colors.dart';
+import 'package:paise_trade/features/profile/presentation/profile_page.dart';
+import 'package:paise_trade/features/watchlist/presentation/watchlist_cubit.dart';
+import 'package:paise_trade/features/watchlist/presentation/watchlist_state.dart';
+import 'package:paise_trade/features/watchlist/presentation/widgets/watchlist_body.dart';
+import 'package:paise_trade/features/watchlist/presentation/widgets/watchlist_dialogs.dart';
 
 /// Screen for managing multiple watchlists, reordering stocks via drag-and-drop,
 /// adding stocks via modal picker, and launching order tickets.

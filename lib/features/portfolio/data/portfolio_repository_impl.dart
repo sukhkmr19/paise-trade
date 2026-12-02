@@ -1,13 +1,13 @@
-import 'package:trading_app/core/async/serial_executor.dart';
-import 'package:trading_app/core/constants.dart';
-import 'package:trading_app/core/storage/local_store.dart';
-import 'package:trading_app/core/storage/persistence_exception.dart';
-import 'package:trading_app/features/portfolio/domain/holding.dart';
-import 'package:trading_app/features/portfolio/domain/order.dart';
-import 'package:trading_app/features/portfolio/domain/wallet.dart';
-import 'package:trading_app/features/portfolio/domain/order_rejection.dart';
-import 'package:trading_app/features/portfolio/domain/portfolio_repository.dart';
-import 'package:trading_app/features/portfolio/data/portfolio_json.dart';
+import 'package:paise_trade/core/async/serial_executor.dart';
+import 'package:paise_trade/core/constants.dart';
+import 'package:paise_trade/core/storage/local_store.dart';
+import 'package:paise_trade/core/storage/persistence_exception.dart';
+import 'package:paise_trade/features/portfolio/domain/holding.dart';
+import 'package:paise_trade/features/portfolio/domain/order.dart';
+import 'package:paise_trade/features/portfolio/domain/wallet.dart';
+import 'package:paise_trade/features/portfolio/domain/order_rejection.dart';
+import 'package:paise_trade/features/portfolio/domain/portfolio_repository.dart';
+import 'package:paise_trade/features/portfolio/data/portfolio_json.dart';
 
 /// Production implementation of [PortfolioRepository] backed by [LocalStore].
 ///

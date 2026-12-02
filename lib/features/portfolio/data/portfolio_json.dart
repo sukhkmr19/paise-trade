@@ -1,7 +1,7 @@
-import 'package:trading_app/core/constants.dart';
-import 'package:trading_app/features/portfolio/domain/holding.dart';
-import 'package:trading_app/features/portfolio/domain/order.dart';
-import 'package:trading_app/features/portfolio/domain/wallet.dart';
+import 'package:paise_trade/core/constants.dart';
+import 'package:paise_trade/features/portfolio/domain/holding.dart';
+import 'package:paise_trade/features/portfolio/domain/order.dart';
+import 'package:paise_trade/features/portfolio/domain/wallet.dart';
 
 /// JSON mapping for portfolio entities. Lives in the data layer so the
 /// domain entities stay free of any persistence format.

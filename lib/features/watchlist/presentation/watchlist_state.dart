@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:trading_app/features/watchlist/domain/watchlist.dart';
+import 'package:paise_trade/features/watchlist/domain/watchlist.dart';
 
 enum WatchlistStatus { initial, loading, loaded, error }
 

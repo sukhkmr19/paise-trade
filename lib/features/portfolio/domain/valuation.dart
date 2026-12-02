@@ -1,5 +1,5 @@
-import 'package:trading_app/features/market/domain/quote.dart';
-import 'package:trading_app/features/portfolio/domain/holding.dart';
+import 'package:paise_trade/features/market/domain/quote.dart';
+import 'package:paise_trade/features/portfolio/domain/holding.dart';
 
 /// Price used to value a holding. Rows, the summary and sorting all use this
 /// rule. A symbol with no live price is valued at cost (P&L 0), not at zero.

@@ -2,13 +2,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:trading_app/core/l10n/l10n_extension.dart';
-import 'package:trading_app/core/storage/local_store.dart';
-import 'package:trading_app/features/market/data/mock_price_feed.dart';
-import 'package:trading_app/features/market/domain/market_feed.dart';
-import 'package:trading_app/features/watchlist/data/watchlist_repository_impl.dart';
-import 'package:trading_app/features/watchlist/presentation/watchlist_cubit.dart';
-import 'package:trading_app/features/watchlist/presentation/watchlist_page.dart';
+import 'package:paise_trade/core/l10n/l10n_extension.dart';
+import 'package:paise_trade/core/storage/local_store.dart';
+import 'package:paise_trade/features/market/data/mock_price_feed.dart';
+import 'package:paise_trade/features/market/domain/market_feed.dart';
+import 'package:paise_trade/features/watchlist/data/watchlist_repository_impl.dart';
+import 'package:paise_trade/features/watchlist/presentation/watchlist_cubit.dart';
+import 'package:paise_trade/features/watchlist/presentation/watchlist_page.dart';
 
 /// Drives the real ReorderableListView: dragging the first row below the
 /// last one must put it last (guards against double index adjustment).

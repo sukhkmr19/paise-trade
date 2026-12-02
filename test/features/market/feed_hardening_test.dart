@@ -2,10 +2,10 @@ import 'dart:math';
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:trading_app/core/constants.dart';
-import 'package:trading_app/features/market/data/mock_price_feed.dart';
-import 'package:trading_app/features/market/data/random_walk.dart';
-import 'package:trading_app/features/market/domain/quote.dart';
+import 'package:paise_trade/core/constants.dart';
+import 'package:paise_trade/features/market/data/mock_price_feed.dart';
+import 'package:paise_trade/features/market/data/random_walk.dart';
+import 'package:paise_trade/features/market/domain/quote.dart';
 
 /// Total ticks generated so far (every tick bumps its quote's seq).
 int ticksSoFar(MockPriceFeed feed) =>

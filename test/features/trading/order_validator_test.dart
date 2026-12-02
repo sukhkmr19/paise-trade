@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:trading_app/features/portfolio/domain/order.dart';
-import 'package:trading_app/features/trading/domain/order_validator.dart';
+import 'package:paise_trade/features/portfolio/domain/order.dart';
+import 'package:paise_trade/features/trading/domain/order_validator.dart';
 
 void main() {
   const v = OrderValidator();

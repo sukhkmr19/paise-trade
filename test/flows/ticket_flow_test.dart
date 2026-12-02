@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:trading_app/app/app.dart';
-import 'package:trading_app/core/storage/local_store.dart';
-import 'package:trading_app/features/market/data/mock_price_feed.dart';
-import 'package:trading_app/features/portfolio/data/portfolio_repository_impl.dart';
-import 'package:trading_app/features/trading/presentation/order_confirmation_page.dart';
-import 'package:trading_app/features/watchlist/data/watchlist_repository_impl.dart';
+import 'package:paise_trade/app/app.dart';
+import 'package:paise_trade/core/storage/local_store.dart';
+import 'package:paise_trade/features/market/data/mock_price_feed.dart';
+import 'package:paise_trade/features/portfolio/data/portfolio_repository_impl.dart';
+import 'package:paise_trade/features/trading/presentation/order_confirmation_page.dart';
+import 'package:paise_trade/features/watchlist/data/watchlist_repository_impl.dart';
 
 void main() {
   testWidgets('Tapping a market row opens the Buy/Sell ticket for that stock', (

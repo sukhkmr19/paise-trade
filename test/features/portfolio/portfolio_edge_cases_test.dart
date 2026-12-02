@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:trading_app/core/storage/local_store.dart';
-import 'package:trading_app/features/market/data/mock_price_feed.dart';
-import 'package:trading_app/features/portfolio/data/portfolio_json.dart';
-import 'package:trading_app/features/portfolio/data/portfolio_repository_impl.dart';
-import 'package:trading_app/features/portfolio/domain/day_pnl.dart';
-import 'package:trading_app/features/portfolio/domain/order.dart';
-import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
-import 'package:trading_app/features/trading/presentation/ticket_cubit.dart';
+import 'package:paise_trade/core/storage/local_store.dart';
+import 'package:paise_trade/features/market/data/mock_price_feed.dart';
+import 'package:paise_trade/features/portfolio/data/portfolio_json.dart';
+import 'package:paise_trade/features/portfolio/data/portfolio_repository_impl.dart';
+import 'package:paise_trade/features/portfolio/domain/day_pnl.dart';
+import 'package:paise_trade/features/portfolio/domain/order.dart';
+import 'package:paise_trade/features/portfolio/presentation/portfolio_cubit.dart';
+import 'package:paise_trade/features/trading/presentation/ticket_cubit.dart';
 
 void main() {
   test("a same-day round trip counts in today's P&L", () async {

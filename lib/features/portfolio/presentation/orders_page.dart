@@ -1,18 +1,18 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:trading_app/core/l10n/l10n_extension.dart';
-import 'package:trading_app/core/l10n/user_message.dart';
-import 'package:trading_app/core/money.dart';
-import 'package:trading_app/core/theme/app_colors.dart';
-import 'package:trading_app/core/theme/app_spacing.dart';
-import 'package:trading_app/core/theme/app_typography.dart';
-import 'package:trading_app/core/widgets/app_empty_state.dart';
-import 'package:trading_app/core/widgets/error_banner.dart';
-import 'package:trading_app/core/widgets/market_widgets.dart';
-import 'package:trading_app/features/portfolio/domain/order.dart';
-import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
-import 'package:trading_app/features/profile/presentation/profile_page.dart';
+import 'package:paise_trade/core/l10n/l10n_extension.dart';
+import 'package:paise_trade/core/l10n/user_message.dart';
+import 'package:paise_trade/core/money.dart';
+import 'package:paise_trade/core/theme/app_colors.dart';
+import 'package:paise_trade/core/theme/app_spacing.dart';
+import 'package:paise_trade/core/theme/app_typography.dart';
+import 'package:paise_trade/core/widgets/app_empty_state.dart';
+import 'package:paise_trade/core/widgets/error_banner.dart';
+import 'package:paise_trade/core/widgets/market_widgets.dart';
+import 'package:paise_trade/features/portfolio/domain/order.dart';
+import 'package:paise_trade/features/portfolio/presentation/portfolio_cubit.dart';
+import 'package:paise_trade/features/profile/presentation/profile_page.dart';
 
 /// Executed orders, newest first. Lazily built, keyed rows.
 class OrdersPage extends StatelessWidget {

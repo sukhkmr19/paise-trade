@@ -1,18 +1,18 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:trading_app/core/constants.dart';
-import 'package:trading_app/core/l10n/l10n_extension.dart';
-import 'package:trading_app/core/money.dart';
-import 'package:trading_app/core/theme/app_colors.dart';
-import 'package:trading_app/core/theme/app_spacing.dart';
-import 'package:trading_app/core/theme/app_typography.dart';
-import 'package:trading_app/core/widgets/app_empty_state.dart';
-import 'package:trading_app/core/widgets/live_value_builder.dart';
-import 'package:trading_app/core/widgets/market_widgets.dart';
-import 'package:trading_app/features/market/domain/market_feed.dart';
-import 'package:trading_app/features/market/domain/quote.dart';
-import 'package:trading_app/features/watchlist/presentation/watchlist_cubit.dart';
-import 'package:trading_app/features/watchlist/presentation/watchlist_state.dart';
+import 'package:paise_trade/core/constants.dart';
+import 'package:paise_trade/core/l10n/l10n_extension.dart';
+import 'package:paise_trade/core/money.dart';
+import 'package:paise_trade/core/theme/app_colors.dart';
+import 'package:paise_trade/core/theme/app_spacing.dart';
+import 'package:paise_trade/core/theme/app_typography.dart';
+import 'package:paise_trade/core/widgets/app_empty_state.dart';
+import 'package:paise_trade/core/widgets/live_value_builder.dart';
+import 'package:paise_trade/core/widgets/market_widgets.dart';
+import 'package:paise_trade/features/market/domain/market_feed.dart';
+import 'package:paise_trade/features/market/domain/quote.dart';
+import 'package:paise_trade/features/watchlist/presentation/watchlist_cubit.dart';
+import 'package:paise_trade/features/watchlist/presentation/watchlist_state.dart';
 
 /// Searchable picker that toggles stocks in a watchlist, showing stock
 /// emblems, live prices, selected progress, and clear Add/Added pills.

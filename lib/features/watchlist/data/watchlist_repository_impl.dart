@@ -1,9 +1,9 @@
-import 'package:trading_app/core/async/serial_executor.dart';
-import 'package:trading_app/core/storage/local_store.dart';
-import 'package:trading_app/core/storage/persistence_exception.dart';
-import 'package:trading_app/features/watchlist/domain/watchlist.dart';
-import 'package:trading_app/features/watchlist/domain/watchlist_repository.dart';
-import 'package:trading_app/features/watchlist/data/watchlist_json.dart';
+import 'package:paise_trade/core/async/serial_executor.dart';
+import 'package:paise_trade/core/storage/local_store.dart';
+import 'package:paise_trade/core/storage/persistence_exception.dart';
+import 'package:paise_trade/features/watchlist/domain/watchlist.dart';
+import 'package:paise_trade/features/watchlist/domain/watchlist_repository.dart';
+import 'package:paise_trade/features/watchlist/data/watchlist_json.dart';
 
 class WatchlistRepositoryImpl implements WatchlistRepository {
   final LocalStore localStore;

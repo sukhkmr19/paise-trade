@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:trading_app/core/l10n/l10n_extension.dart';
-import 'package:trading_app/core/theme/app_colors.dart';
-import 'package:trading_app/core/theme/app_spacing.dart';
-import 'package:trading_app/core/theme/app_typography.dart';
-import 'package:trading_app/features/watchlist/domain/watchlist.dart';
+import 'package:paise_trade/core/l10n/l10n_extension.dart';
+import 'package:paise_trade/core/theme/app_colors.dart';
+import 'package:paise_trade/core/theme/app_spacing.dart';
+import 'package:paise_trade/core/theme/app_typography.dart';
+import 'package:paise_trade/features/watchlist/domain/watchlist.dart';
 
 /// Name entry dialog for creating/renaming a watchlist, with quick
 /// suggestion pills when creating a new list.

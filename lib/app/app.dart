@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:trading_app/core/l10n/l10n_extension.dart';
-import 'package:trading_app/app/main_navigation_screen.dart';
-import 'package:trading_app/core/theme/app_theme.dart';
-import 'package:trading_app/features/market/domain/market_feed.dart';
-import 'package:trading_app/features/portfolio/domain/portfolio_repository.dart';
-import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
-import 'package:trading_app/features/watchlist/domain/watchlist_repository.dart';
-import 'package:trading_app/features/watchlist/presentation/watchlist_cubit.dart';
+import 'package:paise_trade/core/l10n/l10n_extension.dart';
+import 'package:paise_trade/app/main_navigation_screen.dart';
+import 'package:paise_trade/core/theme/app_theme.dart';
+import 'package:paise_trade/features/market/domain/market_feed.dart';
+import 'package:paise_trade/features/portfolio/domain/portfolio_repository.dart';
+import 'package:paise_trade/features/portfolio/presentation/portfolio_cubit.dart';
+import 'package:paise_trade/features/watchlist/domain/watchlist_repository.dart';
+import 'package:paise_trade/features/watchlist/presentation/watchlist_cubit.dart';
 
 /// Root widget: provides repositories and cubits above [MaterialApp].
 class MyApp extends StatefulWidget {

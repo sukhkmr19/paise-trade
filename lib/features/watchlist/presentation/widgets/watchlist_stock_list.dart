@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:trading_app/core/l10n/l10n_extension.dart';
-import 'package:trading_app/core/theme/app_colors.dart';
-import 'package:trading_app/core/theme/app_spacing.dart';
-import 'package:trading_app/core/theme/app_typography.dart';
-import 'package:trading_app/features/watchlist/domain/watchlist.dart';
-import 'package:trading_app/features/watchlist/presentation/watchlist_cubit.dart';
-import 'package:trading_app/features/watchlist/presentation/widgets/watchlist_stock_row_tile.dart';
+import 'package:paise_trade/core/l10n/l10n_extension.dart';
+import 'package:paise_trade/core/theme/app_colors.dart';
+import 'package:paise_trade/core/theme/app_spacing.dart';
+import 'package:paise_trade/core/theme/app_typography.dart';
+import 'package:paise_trade/features/watchlist/domain/watchlist.dart';
+import 'package:paise_trade/features/watchlist/presentation/watchlist_cubit.dart';
+import 'package:paise_trade/features/watchlist/presentation/widgets/watchlist_stock_row_tile.dart';
 
 /// Reorderable stock rows; swipe to remove with an Undo snackbar.
 class WatchlistStockList extends StatelessWidget {

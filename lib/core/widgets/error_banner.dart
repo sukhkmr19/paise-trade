@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:trading_app/core/theme/app_colors.dart';
-import 'package:trading_app/core/theme/app_spacing.dart';
-import 'package:trading_app/core/theme/app_typography.dart';
+import 'package:paise_trade/core/theme/app_colors.dart';
+import 'package:paise_trade/core/theme/app_spacing.dart';
+import 'package:paise_trade/core/theme/app_typography.dart';
 
 /// Inline, recoverable error shown above content that is still usable.
 class ErrorBanner extends StatelessWidget {

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:trading_app/core/theme/app_colors.dart';
-import 'package:trading_app/core/theme/app_spacing.dart';
-import 'package:trading_app/core/widgets/market_widgets.dart';
-import 'package:trading_app/features/market/domain/quote.dart';
+import 'package:paise_trade/core/theme/app_colors.dart';
+import 'package:paise_trade/core/theme/app_spacing.dart';
+import 'package:paise_trade/core/widgets/market_widgets.dart';
+import 'package:paise_trade/features/market/domain/quote.dart';
 
 /// Briefly tints the directional tick indicator on a price tick: gain colour
 /// when the price rose, loss colour when it fell, smoothly easing back to

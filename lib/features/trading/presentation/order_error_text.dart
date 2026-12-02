@@ -1,7 +1,7 @@
-import 'package:trading_app/core/money.dart';
-import 'package:trading_app/features/trading/domain/order_validator.dart';
-import 'package:trading_app/features/trading/presentation/ticket_cubit.dart';
-import 'package:trading_app/l10n/app_localizations.dart';
+import 'package:paise_trade/core/money.dart';
+import 'package:paise_trade/features/trading/domain/order_validator.dart';
+import 'package:paise_trade/features/trading/presentation/ticket_cubit.dart';
+import 'package:paise_trade/l10n/app_localizations.dart';
 
 /// Maps domain rejections to user-facing text: rupees, never raw paise.
 String rejectionText(AppLocalizations l10n, OrderRejection r) => switch (r) {

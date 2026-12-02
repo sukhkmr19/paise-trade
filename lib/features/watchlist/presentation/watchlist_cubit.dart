@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:trading_app/features/watchlist/domain/watchlist.dart';
-import 'package:trading_app/features/watchlist/domain/watchlist_repository.dart';
-import 'package:trading_app/features/watchlist/presentation/watchlist_state.dart';
+import 'package:paise_trade/features/watchlist/domain/watchlist.dart';
+import 'package:paise_trade/features/watchlist/domain/watchlist_repository.dart';
+import 'package:paise_trade/features/watchlist/presentation/watchlist_state.dart';
 
 /// What [WatchlistCubit.removeWithUndo] removed, so it can be put back.
 class StockRestoreToken {

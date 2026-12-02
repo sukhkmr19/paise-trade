@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:trading_app/features/watchlist/domain/watchlist.dart';
-import 'package:trading_app/features/watchlist/data/watchlist_json.dart';
+import 'package:paise_trade/features/watchlist/domain/watchlist.dart';
+import 'package:paise_trade/features/watchlist/data/watchlist_json.dart';
 
 void main() {
   group('Watchlist Tests', () {

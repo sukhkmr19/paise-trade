@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:trading_app/core/constants.dart';
+import 'package:paise_trade/core/constants.dart';
 
 /// Represents the virtual cash wallet balance of the user account.
 ///

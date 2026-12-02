@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:trading_app/features/portfolio/domain/holding.dart';
-import 'package:trading_app/features/portfolio/domain/order.dart';
-import 'package:trading_app/features/portfolio/domain/wallet.dart';
-import 'package:trading_app/features/portfolio/data/portfolio_json.dart';
+import 'package:paise_trade/features/portfolio/domain/holding.dart';
+import 'package:paise_trade/features/portfolio/domain/order.dart';
+import 'package:paise_trade/features/portfolio/domain/wallet.dart';
+import 'package:paise_trade/features/portfolio/data/portfolio_json.dart';
 
 void main() {
   group('Holding Tests', () {

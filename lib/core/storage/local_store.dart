@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:trading_app/core/constants.dart';
-import 'package:trading_app/core/logging/error_reporter.dart';
+import 'package:paise_trade/core/constants.dart';
+import 'package:paise_trade/core/logging/error_reporter.dart';
 
 /// Thin, versioned JSON store over SharedPreferences.
 ///

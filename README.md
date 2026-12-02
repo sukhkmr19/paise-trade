@@ -1,4 +1,4 @@
-# Trading app
+# PaiseTrade
 
 Flutter take-home: watchlists, live prices from a simulated feed, buy/sell orders, and holdings with P&L.
 

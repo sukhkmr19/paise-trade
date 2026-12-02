@@ -1,4 +1,4 @@
-import 'package:trading_app/features/watchlist/domain/watchlist.dart';
+import 'package:paise_trade/features/watchlist/domain/watchlist.dart';
 
 /// Domain contract for watchlist persistence. Implemented in the data layer.
 abstract class WatchlistRepository {

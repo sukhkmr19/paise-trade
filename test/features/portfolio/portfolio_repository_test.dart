@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:trading_app/core/storage/local_store.dart';
-import 'package:trading_app/features/portfolio/data/portfolio_repository_impl.dart';
-import 'package:trading_app/features/portfolio/domain/order_rejection.dart';
-import 'package:trading_app/features/portfolio/domain/order.dart';
+import 'package:paise_trade/core/storage/local_store.dart';
+import 'package:paise_trade/features/portfolio/data/portfolio_repository_impl.dart';
+import 'package:paise_trade/features/portfolio/domain/order_rejection.dart';
+import 'package:paise_trade/features/portfolio/domain/order.dart';
 
 void main() {
   late LocalStore localStore;

@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:trading_app/core/widgets/market_widgets.dart';
-import 'package:trading_app/core/l10n/l10n_extension.dart';
-import 'package:trading_app/features/market/data/mock_price_feed.dart';
-import 'package:trading_app/features/market/domain/quote.dart';
-import 'package:trading_app/features/market/presentation/debug_sheet.dart';
-import 'package:trading_app/features/market/presentation/flash_cell.dart';
-import 'package:trading_app/features/market/presentation/market_page.dart';
-import 'package:trading_app/features/market/presentation/quote_tile.dart';
+import 'package:paise_trade/core/widgets/market_widgets.dart';
+import 'package:paise_trade/core/l10n/l10n_extension.dart';
+import 'package:paise_trade/features/market/data/mock_price_feed.dart';
+import 'package:paise_trade/features/market/domain/quote.dart';
+import 'package:paise_trade/features/market/presentation/debug_sheet.dart';
+import 'package:paise_trade/features/market/presentation/flash_cell.dart';
+import 'package:paise_trade/features/market/presentation/market_page.dart';
+import 'package:paise_trade/features/market/presentation/quote_tile.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:trading_app/features/market/domain/market_feed.dart';
+import 'package:paise_trade/features/market/domain/market_feed.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

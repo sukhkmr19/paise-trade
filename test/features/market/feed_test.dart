@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:trading_app/core/constants.dart';
-import 'package:trading_app/features/market/data/mock_price_feed.dart';
-import 'package:trading_app/features/market/domain/quote.dart';
+import 'package:paise_trade/core/constants.dart';
+import 'package:paise_trade/features/market/data/mock_price_feed.dart';
+import 'package:paise_trade/features/market/domain/quote.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

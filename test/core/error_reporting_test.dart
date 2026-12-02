@@ -2,10 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:trading_app/core/logging/error_reporter.dart';
-import 'package:trading_app/core/storage/local_store.dart';
-import 'package:trading_app/features/portfolio/data/portfolio_repository_impl.dart';
-import 'package:trading_app/features/watchlist/data/watchlist_repository_impl.dart';
+import 'package:paise_trade/core/logging/error_reporter.dart';
+import 'package:paise_trade/core/storage/local_store.dart';
+import 'package:paise_trade/features/portfolio/data/portfolio_repository_impl.dart';
+import 'package:paise_trade/features/watchlist/data/watchlist_repository_impl.dart';
 
 class RecordingReporter implements ErrorReporter {
   final contexts = <String>[];

@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:trading_app/features/market/domain/market_feed.dart';
-import 'package:trading_app/features/portfolio/domain/holding.dart';
-import 'package:trading_app/features/portfolio/domain/valuation.dart';
+import 'package:paise_trade/features/market/domain/market_feed.dart';
+import 'package:paise_trade/features/portfolio/domain/holding.dart';
+import 'package:paise_trade/features/portfolio/domain/valuation.dart';
 
 /// Display order of holdings. Price-based sorts are re-evaluated every
 /// [interval] and only notify when the order actually changes, so a row that

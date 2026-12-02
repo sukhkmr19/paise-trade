@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:trading_app/core/l10n/l10n_extension.dart';
-import 'package:trading_app/core/theme/app_colors.dart';
-import 'package:trading_app/features/trading/presentation/order_error_text.dart';
-import 'package:trading_app/features/trading/presentation/ticket_cubit.dart';
+import 'package:paise_trade/core/l10n/l10n_extension.dart';
+import 'package:paise_trade/core/theme/app_colors.dart';
+import 'package:paise_trade/features/trading/presentation/order_error_text.dart';
+import 'package:paise_trade/features/trading/presentation/ticket_cubit.dart';
 
 /// Shows the snackbar for a ticket outcome that is not a navigation.
 void showTicketSnack(

@@ -1,4 +1,4 @@
-import 'package:trading_app/features/portfolio/domain/order.dart';
+import 'package:paise_trade/features/portfolio/domain/order.dart';
 
 /// What happened in one symbol today, in integer paise.
 class TodayFlow {

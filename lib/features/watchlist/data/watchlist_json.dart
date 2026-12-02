@@ -1,4 +1,4 @@
-import 'package:trading_app/features/watchlist/domain/watchlist.dart';
+import 'package:paise_trade/features/watchlist/domain/watchlist.dart';
 
 /// JSON mapping for [Watchlist]; kept in the data layer.
 extension WatchlistJson on Watchlist {

@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:trading_app/features/market/domain/market_feed.dart';
-import 'package:trading_app/features/portfolio/domain/day_pnl.dart' as day;
-import 'package:trading_app/features/portfolio/domain/holding.dart';
-import 'package:trading_app/features/portfolio/domain/order.dart';
-import 'package:trading_app/features/portfolio/domain/valuation.dart';
+import 'package:paise_trade/features/market/domain/market_feed.dart';
+import 'package:paise_trade/features/portfolio/domain/day_pnl.dart' as day;
+import 'package:paise_trade/features/portfolio/domain/holding.dart';
+import 'package:paise_trade/features/portfolio/domain/order.dart';
+import 'package:paise_trade/features/portfolio/domain/valuation.dart';
 
 /// Live portfolio totals. A tick adjusts them by qty x (new - old) in O(1)
 /// instead of re-summing every holding, using the same [markPaise] rule as

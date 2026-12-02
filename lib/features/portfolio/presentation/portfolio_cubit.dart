@@ -1,10 +1,10 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:trading_app/features/portfolio/domain/portfolio_repository.dart';
-import 'package:trading_app/features/portfolio/domain/holding.dart';
-import 'package:trading_app/features/portfolio/domain/order.dart';
-import 'package:trading_app/features/portfolio/domain/valuation.dart';
-import 'package:trading_app/features/portfolio/domain/wallet.dart';
+import 'package:paise_trade/features/portfolio/domain/portfolio_repository.dart';
+import 'package:paise_trade/features/portfolio/domain/holding.dart';
+import 'package:paise_trade/features/portfolio/domain/order.dart';
+import 'package:paise_trade/features/portfolio/domain/valuation.dart';
+import 'package:paise_trade/features/portfolio/domain/wallet.dart';
 
 /// Immutable state for [PortfolioCubit].
 class PortfolioState extends Equatable {

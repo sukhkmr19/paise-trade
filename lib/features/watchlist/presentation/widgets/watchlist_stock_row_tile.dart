@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:trading_app/core/l10n/l10n_extension.dart';
-import 'package:trading_app/core/theme/app_colors.dart';
-import 'package:trading_app/core/theme/app_spacing.dart';
-import 'package:trading_app/features/market/presentation/quote_tile.dart';
+import 'package:paise_trade/core/l10n/l10n_extension.dart';
+import 'package:paise_trade/core/theme/app_colors.dart';
+import 'package:paise_trade/core/theme/app_spacing.dart';
+import 'package:paise_trade/features/market/presentation/quote_tile.dart';
 
 /// Watchlist row: the shared live [QuoteTile] plus a drag handle.
 /// Removal is by swipe (with undo), so the row stays uncluttered.

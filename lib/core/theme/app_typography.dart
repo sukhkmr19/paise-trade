@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:trading_app/core/theme/app_colors.dart';
+import 'package:paise_trade/core/theme/app_colors.dart';
 
 /// Type scale. One family (Roboto, ships with Flutter) with intent-based
 /// sizes; every number uses tabular figures so digits never jitter.

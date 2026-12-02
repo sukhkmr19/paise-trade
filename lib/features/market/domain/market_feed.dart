@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
-import 'package:trading_app/features/market/domain/quote.dart';
+import 'package:paise_trade/features/market/domain/quote.dart';
 
 /// The one source of live prices. One listenable per symbol, so a price
 /// cell rebuilds only for its own symbol.

@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:trading_app/features/market/domain/quote.dart';
+import 'package:paise_trade/features/market/domain/quote.dart';
 
 /// Pure price model: next quote from the previous one (no timers, no UI).
 ///

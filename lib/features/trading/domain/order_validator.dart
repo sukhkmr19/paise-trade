@@ -1,7 +1,7 @@
-import 'package:trading_app/features/portfolio/domain/order.dart';
-import 'package:trading_app/features/portfolio/domain/order_rejection.dart';
+import 'package:paise_trade/features/portfolio/domain/order.dart';
+import 'package:paise_trade/features/portfolio/domain/order_rejection.dart';
 
-export 'package:trading_app/features/portfolio/domain/order_rejection.dart';
+export 'package:paise_trade/features/portfolio/domain/order_rejection.dart';
 
 /// Single source of order validation, used by the ticket UI (inline errors)
 /// and again at submit time with the price of that instant.

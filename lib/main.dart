@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:trading_app/app/app.dart';
-import 'package:trading_app/features/market/data/mock_price_feed.dart';
-import 'package:trading_app/core/storage/local_store.dart';
-import 'package:trading_app/features/portfolio/data/portfolio_repository_impl.dart';
-import 'package:trading_app/features/watchlist/data/watchlist_repository_impl.dart';
+import 'package:paise_trade/app/app.dart';
+import 'package:paise_trade/features/market/data/mock_price_feed.dart';
+import 'package:paise_trade/core/storage/local_store.dart';
+import 'package:paise_trade/features/portfolio/data/portfolio_repository_impl.dart';
+import 'package:paise_trade/features/watchlist/data/watchlist_repository_impl.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

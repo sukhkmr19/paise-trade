@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:trading_app/core/l10n/l10n_extension.dart';
-import 'package:trading_app/core/theme/app_colors.dart';
-import 'package:trading_app/features/market/presentation/market_page.dart';
-import 'package:trading_app/features/portfolio/presentation/holdings_page.dart';
-import 'package:trading_app/features/portfolio/presentation/orders_page.dart';
-import 'package:trading_app/features/profile/presentation/profile_page.dart';
-import 'package:trading_app/features/trading/presentation/buy_sell_ticket_page.dart';
-import 'package:trading_app/features/watchlist/presentation/watchlist_page.dart';
+import 'package:paise_trade/core/l10n/l10n_extension.dart';
+import 'package:paise_trade/core/theme/app_colors.dart';
+import 'package:paise_trade/features/market/presentation/market_page.dart';
+import 'package:paise_trade/features/portfolio/presentation/holdings_page.dart';
+import 'package:paise_trade/features/portfolio/presentation/orders_page.dart';
+import 'package:paise_trade/features/profile/presentation/profile_page.dart';
+import 'package:paise_trade/features/trading/presentation/buy_sell_ticket_page.dart';
+import 'package:paise_trade/features/watchlist/presentation/watchlist_page.dart';
 
 /// Bottom navigation. A tab is built the first time it is opened, and hidden
 /// tabs have tickers disabled.

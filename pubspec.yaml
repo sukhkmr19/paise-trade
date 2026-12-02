@@ -1,4 +1,4 @@
-name: trading_app
+name: paise_trade
 description: "Flutter trading app take-home: watchlists, live prices, orders, holdings."
 publish_to: 'none'
 

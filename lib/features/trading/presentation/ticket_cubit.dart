@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:trading_app/features/market/domain/market_feed.dart';
-import 'package:trading_app/features/market/domain/quote.dart';
-import 'package:trading_app/features/portfolio/domain/order.dart';
-import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
-import 'package:trading_app/features/trading/domain/order_validator.dart';
+import 'package:paise_trade/features/market/domain/market_feed.dart';
+import 'package:paise_trade/features/market/domain/quote.dart';
+import 'package:paise_trade/features/portfolio/domain/order.dart';
+import 'package:paise_trade/features/portfolio/presentation/portfolio_cubit.dart';
+import 'package:paise_trade/features/trading/domain/order_validator.dart';
 
 const _validator = OrderValidator();
 

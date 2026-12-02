@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:trading_app/core/money.dart';
+import 'package:paise_trade/core/money.dart';
 
 void main() {
   group('PaiseMoney Tests', () {

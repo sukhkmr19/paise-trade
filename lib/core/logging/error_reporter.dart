@@ -17,7 +17,7 @@ class LogErrorReporter implements ErrorReporter {
   void report(Object error, StackTrace stack, {required String context}) {
     developer.log(
       context,
-      name: 'trading_app',
+      name: 'paise_trade',
       error: error,
       stackTrace: stack,
       level: 900, // WARNING

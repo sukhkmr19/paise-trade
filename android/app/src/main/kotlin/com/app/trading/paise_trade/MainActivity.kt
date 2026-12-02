@@ -1,4 +1,4 @@
-package com.app.trading.trading_app
+package com.app.trading.paise_trade
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -2,19 +2,19 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:trading_app/core/l10n/l10n_extension.dart';
-import 'package:trading_app/core/theme/app_spacing.dart';
-import 'package:trading_app/features/market/domain/market_feed.dart';
-import 'package:trading_app/features/portfolio/domain/order.dart';
-import 'package:trading_app/features/portfolio/presentation/portfolio_cubit.dart';
-import 'package:trading_app/features/trading/presentation/order_confirmation_page.dart';
-import 'package:trading_app/features/trading/presentation/ticket_cubit.dart';
-import 'package:trading_app/features/trading/presentation/widgets/confirm_bar.dart';
-import 'package:trading_app/features/trading/presentation/widgets/quantity_stepper.dart';
-import 'package:trading_app/features/trading/presentation/widgets/side_toggle.dart';
-import 'package:trading_app/features/trading/presentation/widgets/ticket_snack.dart';
-import 'package:trading_app/features/trading/presentation/widgets/ticket_header.dart';
-import 'package:trading_app/features/trading/presentation/widgets/ticket_info_rows.dart';
+import 'package:paise_trade/core/l10n/l10n_extension.dart';
+import 'package:paise_trade/core/theme/app_spacing.dart';
+import 'package:paise_trade/features/market/domain/market_feed.dart';
+import 'package:paise_trade/features/portfolio/domain/order.dart';
+import 'package:paise_trade/features/portfolio/presentation/portfolio_cubit.dart';
+import 'package:paise_trade/features/trading/presentation/order_confirmation_page.dart';
+import 'package:paise_trade/features/trading/presentation/ticket_cubit.dart';
+import 'package:paise_trade/features/trading/presentation/widgets/confirm_bar.dart';
+import 'package:paise_trade/features/trading/presentation/widgets/quantity_stepper.dart';
+import 'package:paise_trade/features/trading/presentation/widgets/side_toggle.dart';
+import 'package:paise_trade/features/trading/presentation/widgets/ticket_snack.dart';
+import 'package:paise_trade/features/trading/presentation/widgets/ticket_header.dart';
+import 'package:paise_trade/features/trading/presentation/widgets/ticket_info_rows.dart';
 
 /// Interactive Buy/Sell order ticket. Renders [TicketCubit] state and
 /// dispatches intents; navigation and snackbars react to emitted outcomes.

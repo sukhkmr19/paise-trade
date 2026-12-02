@@ -4,10 +4,10 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
-import 'package:trading_app/core/constants.dart';
-import 'package:trading_app/features/market/data/random_walk.dart';
-import 'package:trading_app/features/market/domain/market_feed.dart';
-import 'package:trading_app/features/market/domain/quote.dart';
+import 'package:paise_trade/core/constants.dart';
+import 'package:paise_trade/features/market/data/random_walk.dart';
+import 'package:paise_trade/features/market/domain/market_feed.dart';
+import 'package:paise_trade/features/market/domain/quote.dart';
 
 /// [ValueNotifier] that can tell whether anyone is listening.
 class _QuoteNotifier extends ValueNotifier<Quote> {

@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
-import 'package:trading_app/core/storage/local_store.dart';
-import 'package:trading_app/core/storage/persistence_exception.dart';
-import 'package:trading_app/features/portfolio/data/portfolio_repository_impl.dart';
-import 'package:trading_app/features/watchlist/data/watchlist_repository_impl.dart';
+import 'package:paise_trade/core/storage/local_store.dart';
+import 'package:paise_trade/core/storage/persistence_exception.dart';
+import 'package:paise_trade/features/portfolio/data/portfolio_repository_impl.dart';
+import 'package:paise_trade/features/watchlist/data/watchlist_repository_impl.dart';
 
 /// A platform store whose disk writes always fail (e.g. disk full).
 class FailingStore extends SharedPreferencesStorePlatform {
