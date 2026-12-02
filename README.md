@@ -15,6 +15,8 @@ flutter test
 
 No backend, code generation step or environment file is needed.
 
+CI (`.github/workflows/ci.yml`) runs `flutter analyze`, `flutter test` and a debug APK build on every push.
+
 ## For reviewers: start here
 
 Every expected scenario in the brief has an automated test. `test/acceptance/spec_scenarios_test.dart` runs them against the real app widget tree, grouped as `Feature 1` to `Feature 4`. Current status: `flutter analyze` reports no issues and all 177 tests pass.
@@ -43,7 +45,7 @@ Parts of it may be, and on purpose. I treated the brief as if real money were mo
 - **Rollback when a save fails, and serialized writes.** A trading app should never show an order that was not persisted.
 - **Price listeners pause while hidden.** Without this, three tabs subscribed to a 200 ticks/s feed waste frames.
 - **Profile & Wallet screen.** Without top-ups, the wallet runs dry after a few large buys. This screen lets me add funds and test with large quantities and crore-scale balances, which is where integer overflow and number formatting would break.
-- **Localized strings and Today's P&L in Zerodha's style.** These are product polish beyond the four features.
+- **Localized strings, an Orders history page, realized P&L and Today's P&L in Zerodha's style.** These are product polish beyond the four features.
 
 If the review values minimal scope, these are the parts to cut first. Each one lives in its own file, so it can be removed without touching the core feature code. Things I deliberately left out are listed under **Known limitations** below.
 
