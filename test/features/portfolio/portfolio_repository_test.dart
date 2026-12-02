@@ -16,6 +16,27 @@ void main() {
     repository = PortfolioRepositoryImpl(localStore: localStore);
   });
 
+  test('wallet, holdings and order history survive a restart', () async {
+    await repository.placeBuyOrder(
+      symbol: 'TCS',
+      quantity: 3,
+      pricePaise: 412050,
+    );
+    await repository.placeSellOrder(
+      symbol: 'TCS',
+      quantity: 1,
+      pricePaise: 413000,
+    );
+
+    // A new repository over the same storage = the app after a restart.
+    final restarted = PortfolioRepositoryImpl(localStore: localStore);
+    final snap = await restarted.getSnapshot();
+
+    expect(snap.wallet.balancePaise, 100000000 - 3 * 412050 + 413000);
+    expect(snap.holdings.single.quantity, 2);
+    expect(snap.orders.map((o) => o.side), [OrderSide.sell, OrderSide.buy]);
+  });
+
   test(
     'Initial state: wallet balance is ₹10,00,000 (100,000,000 paise)',
     () async {
