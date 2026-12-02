@@ -17,7 +17,7 @@ CI (`.github/workflows/ci.yml`) runs `flutter analyze`, `flutter test` and a deb
 
 ## For reviewers: start here
 
-Every expected scenario in the brief has an automated test. `test/acceptance/spec_scenarios_test.dart` runs them against the real app widget tree, grouped as `Feature 1` to `Feature 4`. Current status: `flutter analyze` reports no issues and all 178 tests pass.
+Every expected scenario in the brief has an automated test. `test/acceptance/spec_scenarios_test.dart` runs them against the real app widget tree, grouped as `Feature 1` to `Feature 4`. Current status: `flutter analyze` reports no issues and all 181 tests pass.
 
 | Brief scenario | Where it lives | Test |
 |---|---|---|
