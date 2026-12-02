@@ -256,6 +256,48 @@ void main() {
     expect(((await repo.getSnapshot()).holdings).single.symbol, 'TCS');
   });
 
+  testWidgets('price ticks update holdings without re-fetching them', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final store = LocalStore(prefs: prefs);
+    final inner = PortfolioRepositoryImpl(localStore: store);
+    await inner.placeBuyOrder(symbol: 'TCS', quantity: 2, pricePaise: 412050);
+    await inner.placeBuyOrder(symbol: 'INFY', quantity: 3, pricePaise: 186520);
+    final repo = FlakyRepo(inner)..healthy = true;
+    final feed = MockPriceFeed();
+    addTearDown(feed.dispose);
+    await tester.pumpWidget(
+      MyApp(
+        marketFeed: feed,
+        feedControls: feed,
+        watchlistRepository: WatchlistRepositoryImpl(localStore: store),
+        portfolioRepository: repo,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Portfolio'));
+    await tester.pumpAndSettle();
+    final readsBefore = repo.snapshots;
+    final infyValue = tester.widget(find.text('₹5,595.60'));
+
+    // TCS moves 412050 -> 413050: P&L becomes +₹20.00 on 2 shares.
+    feed.updateQuote(
+      feed.latest('TCS').copyWith(ltpPaise: 413050, seq: 1 << 20, dir: 1),
+    );
+    await tester.pump();
+
+    expect(find.textContaining('20.00'), findsWidgets);
+    expect(repo.snapshots, readsBefore, reason: 'no storage re-fetch');
+    expect(
+      identical(tester.widget(find.text('₹5,595.60')), infyValue),
+      isTrue,
+      reason: 'INFY row not rebuilt by a TCS tick',
+    );
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('share counts are pluralised', (tester) async {
     late AppLocalizations l10n;
     await tester.pumpWidget(
