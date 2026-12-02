@@ -126,7 +126,16 @@ class QuoteTile extends StatelessWidget {
                                             right: AppSpace.xs,
                                           ),
                                         ),
-                                      Text(ltpText, style: AppTypography.num),
+                                      if (flash)
+                                        FlashHighlight(
+                                          quote: quote,
+                                          child: Text(
+                                            ltpText,
+                                            style: AppTypography.num,
+                                          ),
+                                        )
+                                      else
+                                        Text(ltpText, style: AppTypography.num),
                                     ],
                                   ),
                                   const SizedBox(height: AppSpace.xxs),

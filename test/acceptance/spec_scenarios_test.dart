@@ -160,10 +160,12 @@ void main() {
       final app = await boot(tester);
       Color tint() => tester
           .state<FlashCellState>(
-            find.descendant(
-              of: find.byKey(const ValueKey('SBIN')),
-              matching: find.byType(FlashCell),
-            ),
+            find
+                .descendant(
+                  of: find.byKey(const ValueKey('SBIN')),
+                  matching: find.byType(FlashCell),
+                )
+                .first,
           )
           .currentColor;
       final q = app.feed.latest('SBIN');
@@ -180,6 +182,14 @@ void main() {
       final down = tint();
       expect(up.g, greaterThan(up.r), reason: 'up flash is green-ish');
       expect(down.r, greaterThan(down.g), reason: 'down flash is red-ish');
+      // The price itself gets a background flash too, not just the arrow.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('SBIN')),
+          matching: find.byType(FlashHighlight),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('leaving and returning to Market shows current prices', (

@@ -7,6 +7,16 @@ import 'package:paise_trade/core/theme/app_spacing.dart';
 import 'package:paise_trade/core/theme/app_typography.dart';
 import 'package:paise_trade/features/trading/presentation/ticket_cubit.dart';
 
+/// "025" -> "25". A lone "0" stays, so the zero-quantity error can show.
+final stripLeadingZeros = TextInputFormatter.withFunction((oldValue, newValue) {
+  final text = newValue.text.replaceFirst(RegExp(r'^0+(?=\d)'), '');
+  if (text == newValue.text) return newValue;
+  return TextEditingValue(
+    text: text,
+    selection: TextSelection.collapsed(offset: text.length),
+  );
+});
+
 /// Quantity label, -/+ stepper around the text field, and quick-pick chips.
 /// The TextField instance is built once here and never rebuilt by ticks.
 class QuantityStepper extends StatelessWidget {
@@ -25,6 +35,7 @@ class QuantityStepper extends StatelessWidget {
       keyboardType: TextInputType.number,
       inputFormatters: [
         FilteringTextInputFormatter.digitsOnly,
+        stripLeadingZeros,
         LengthLimitingTextInputFormatter(7),
       ],
       style: AppTypography.num.copyWith(

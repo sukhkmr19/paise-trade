@@ -70,6 +70,10 @@ class WatchlistStockList extends StatelessWidget {
       ..showSnackBar(
         SnackBar(
           content: Text(l10n.stockRemoved(symbol)),
+          // With an action, SnackBar persists by default; undo is only
+          // offered for a few seconds.
+          persist: false,
+          duration: const Duration(seconds: 4),
           action: SnackBarAction(
             label: l10n.undo,
             onPressed: () => unawaited(cubit.restoreStock(token)),

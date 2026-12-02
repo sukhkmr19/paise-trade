@@ -293,14 +293,17 @@ class _HoldingRowTile extends StatelessWidget {
                               ),
                             ),
                             Flexible(
-                              child: Text(
-                                context.l10n.ltpValue(
-                                  PaiseMoney.fromPaise(ltp).format(),
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.numSmall.copyWith(
-                                  color: AppColors.textMuted,
+                              child: FlashHighlight(
+                                quote: quote,
+                                child: Text(
+                                  context.l10n.ltpValue(
+                                    PaiseMoney.fromPaise(ltp).format(),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.numSmall.copyWith(
+                                    color: AppColors.textMuted,
+                                  ),
                                 ),
                               ),
                             ),

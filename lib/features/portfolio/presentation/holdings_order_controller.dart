@@ -35,7 +35,8 @@ class HoldingsOrderController extends ValueNotifier<List<Holding>> {
   }
 
   List<Holding> _compute() => sortHoldings(_holdings, _option, {
-    for (final h in _holdings) h.symbol: markPaise(h, _feed.watch(h.symbol).value),
+    for (final h in _holdings)
+      h.symbol: markPaise(h, _feed.watch(h.symbol).value),
   });
 
   void _resortIfChanged() {

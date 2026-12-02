@@ -82,7 +82,9 @@ class PortfolioSummaryController extends ChangeNotifier {
               prevClosePaise: q.prevClosePaise,
             )
           : Order.totalRealizedPaise(
-              _orders.where((o) => o.symbol == e.key && o.side == OrderSide.sell),
+              _orders.where(
+                (o) => o.symbol == e.key && o.side == OrderSide.sell,
+              ),
             );
     }
   }

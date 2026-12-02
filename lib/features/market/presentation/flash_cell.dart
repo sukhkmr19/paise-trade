@@ -145,3 +145,30 @@ class FlashDirectionArrow extends StatelessWidget {
     );
   }
 }
+
+/// Briefly tints the background behind a price on every tick: green when it
+/// rose, red when it fell, fading out over [AppMotion.flash].
+class FlashHighlight extends StatelessWidget {
+  final Quote quote;
+  final Widget child;
+
+  const FlashHighlight({super.key, required this.quote, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return FlashCell(
+      quote: quote,
+      baseColor: const Color(0x00000000),
+      builder: (_, color, _) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: color.a * 0.2),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 3),
+          child: child,
+        ),
+      ),
+    );
+  }
+}

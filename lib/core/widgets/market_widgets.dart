@@ -13,8 +13,10 @@ String signedRupees(int paise) {
 
 /// Formats a percent with explicit sign and 2 decimals: "+1.06%".
 String signedPercent(double pct) {
-  final sign = pct > 0 ? '+' : (pct < 0 ? '-' : '');
-  return '$sign${pct.abs().toStringAsFixed(2)}%';
+  final text = pct.abs().toStringAsFixed(2);
+  // A change that rounds to 0.00 gets no sign, never "-0.00%".
+  final sign = text == '0.00' ? '' : (pct > 0 ? '+' : '-');
+  return '$sign$text%';
 }
 
 /// Directional triangle arrow ("▲" for positive, "▼" for negative).

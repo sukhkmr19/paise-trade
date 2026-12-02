@@ -202,6 +202,20 @@ void main() {
     );
   });
 
+  testWidgets('the removed-stock undo bar goes away on its own', (
+    tester,
+  ) async {
+    await cubit.loadWatchlists();
+    await tester.pumpWidget(buildTestApp());
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('RELIANCE'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Undo'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Undo'), findsNothing);
+  });
+
   testWidgets('Undo after the watchlist was deleted does not crash', (
     tester,
   ) async {

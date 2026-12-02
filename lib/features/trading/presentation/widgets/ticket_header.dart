@@ -117,11 +117,14 @@ class _LivePrice extends StatelessWidget {
               size: 12,
               padding: const EdgeInsets.only(right: AppSpace.xs),
             ),
-            Text(
-              ltp,
-              style: AppTypography.num.copyWith(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
+            FlashHighlight(
+              quote: quote,
+              child: Text(
+                ltp,
+                style: AppTypography.num.copyWith(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
