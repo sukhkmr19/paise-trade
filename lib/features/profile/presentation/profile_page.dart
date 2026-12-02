@@ -41,7 +41,7 @@ class ProfileAvatarButton extends StatelessWidget {
           border: Border.all(color: AppColors.primary.withValues(alpha: 0.35)),
         ),
         child: const Text(
-          'AT',
+          'PT',
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w700,
@@ -256,7 +256,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         ),
                       ),
                       child: Text(
-                        'AT',
+                        'PT',
                         style: AppTypography.h2.copyWith(
                           color: AppColors.primary,
                         ),

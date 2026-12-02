@@ -97,7 +97,7 @@ abstract class AppLocalizations {
   /// The title of the application
   ///
   /// In en, this message translates to:
-  /// **'ApexTrader'**
+  /// **'PaiseTrade'**
   String get appTitle;
 
   /// No description provided for @market.
@@ -809,7 +809,7 @@ abstract class AppLocalizations {
   /// No description provided for @traderAccountName.
   ///
   /// In en, this message translates to:
-  /// **'Apex Trader'**
+  /// **'PaiseTrade'**
   String get traderAccountName;
 
   /// No description provided for @traderAccountSubtitle.

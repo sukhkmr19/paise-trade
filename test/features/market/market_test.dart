@@ -133,13 +133,13 @@ void main() {
   });
 
   group('MarketPage Widget Tests', () {
-    testWidgets('Renders ApexTrader title, Live badge, and symbol tiles', (
+    testWidgets('Renders PaiseTrade title, Live badge, and symbol tiles', (
       tester,
     ) async {
       await tester.pumpWidget(wrapWithLocalizations(const MarketPage()));
       await tester.pumpAndSettle();
 
-      expect(find.text('ApexTrader'), findsOneWidget);
+      expect(find.text('PaiseTrade'), findsOneWidget);
       expect(find.text('LIVE'), findsOneWidget);
       expect(find.text('RELIANCE'), findsOneWidget);
       expect(find.text('TCS'), findsOneWidget);

@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'ApexTrader';
+  String get appTitle => 'PaiseTrade';
 
   @override
   String get market => 'Market';
@@ -446,7 +446,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileAndWallet => 'Profile & Wallet';
 
   @override
-  String get traderAccountName => 'Apex Trader';
+  String get traderAccountName => 'PaiseTrade';
 
   @override
   String get traderAccountSubtitle => 'Simulated NSE Trading Account';

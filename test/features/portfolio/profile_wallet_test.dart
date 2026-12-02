@@ -202,7 +202,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Profile & Wallet'), findsOneWidget);
-      expect(find.text('Apex Trader'), findsOneWidget);
+      expect(find.text('PaiseTrade'), findsOneWidget);
       expect(find.text('₹10,00,000.00'), findsOneWidget);
       feed.pause();
     });

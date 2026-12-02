@@ -10,7 +10,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'App renders ApexTrader and navigates to Watchlists & Portfolio',
+    'App renders PaiseTrade and navigates to Watchlists & Portfolio',
     (WidgetTester tester) async {
       final feed = MockPriceFeed();
 
@@ -32,7 +32,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('ApexTrader'), findsOneWidget);
+      expect(find.text('PaiseTrade'), findsOneWidget);
 
       // Tap Watchlist navigation tab
       await tester.tap(find.text('Watchlist'));

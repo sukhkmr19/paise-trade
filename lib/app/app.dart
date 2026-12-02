@@ -66,7 +66,7 @@ class _MyAppState extends State<MyApp> {
           ),
         ],
         child: MaterialApp(
-          title: 'ApexTrader',
+          title: 'PaiseTrade',
           debugShowCheckedModeBanner: false,
           showPerformanceOverlay: _showPerformanceOverlay,
           supportedLocales: AppLocalizations.supportedLocales,

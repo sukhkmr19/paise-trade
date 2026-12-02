@@ -61,7 +61,7 @@ Dense rows and watchlist tabs follow Zerodha Kite. The holdings summary card fol
 - 10 NSE large caps (RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, SBIN, ITC, LT, BHARTIARTL, AXISBANK) with fixed seed prices.
 - Two watchlists: "Main Watchlist" and "Banking". If you delete all of them, the page offers to create a new one.
 - The feed ticks each stock 2 times per second. The tune icon on the Market tab opens a debug sheet where you can set 1–20 ticks per second per stock, pause/resume the feed, turn on the performance overlay, or reset the feed.
-- The **AT** avatar in the app bar opens your **Profile & Wallet** screen with wallet top-up presets (capped at ₹10,00,00,000.00), account reset, and feed simulation controls.
+- The **PT** avatar in the app bar opens your **Profile & Wallet** screen with wallet top-up presets (capped at ₹10,00,00,000.00), account reset, and feed simulation controls.
 
 ## Key decisions
 

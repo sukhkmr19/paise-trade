@@ -249,7 +249,7 @@ void main() {
     expect(find.text('Order placed: TCS'), findsOneWidget);
     expect(
       find.text('Markets').evaluate().isNotEmpty ||
-          find.text('ApexTrader').evaluate().isNotEmpty,
+          find.text('PaiseTrade').evaluate().isNotEmpty,
       isTrue,
       reason: 'home screen still there',
     );

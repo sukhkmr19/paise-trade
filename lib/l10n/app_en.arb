@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "ApexTrader",
+  "appTitle": "PaiseTrade",
   "@appTitle": {
     "description": "The title of the application"
   },
@@ -311,7 +311,7 @@
     }
   },
   "profileAndWallet": "Profile & Wallet",
-  "traderAccountName": "Apex Trader",
+  "traderAccountName": "PaiseTrade",
   "traderAccountSubtitle": "Simulated NSE Trading Account",
   "walletBalance": "Wallet Balance",
   "addMoney": "Add Money",
