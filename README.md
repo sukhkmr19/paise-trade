@@ -2,8 +2,6 @@
 
 Flutter take-home: watchlists, live prices from a simulated feed, buy/sell orders, and holdings with P&L.
 
-Walkthrough video: [docs/walkthrough.mp4](docs/walkthrough.mp4)
-
 ## Run
 
 Requires Flutter 3.47 or later (Dart 3.14). Built and tested on Flutter 3.50 stable.
